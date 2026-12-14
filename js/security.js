@@ -17,6 +17,7 @@ window.GocodESecurity = (function () {
     "bur-base", "bur-adv", "ux", "web", "django", "git", "algo"
   ]);
   const SCHOOL_IDS = new Set(["bureautique", "design", "web", "python"]);
+  // FREE-... (inscription) et MOIS-... (déblocage mensuel) autorisés.
   const CODE_RE = /^[A-Z0-9-]{6,32}$/;
 
   function escapeHtml(value) {

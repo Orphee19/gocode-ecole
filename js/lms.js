@@ -28,24 +28,92 @@
     return window.COURSES_DATA?.byId?.[courseId] || null;
   }
 
-  function ensureLearner(code, name) {
+  const FREE_LESSONS = Math.max(1, Number(window.GOCODE?.freeLessonsPerCourse) || 3);
+  const MONTHLY_CODE = learnerKey(window.GOCODE?.monthlyUnlockCode || "MOIS-GOCODE");
+
+  function ensureLearner(code, name, extras) {
     const db = store.load();
     const id = learnerKey(code);
     if (!db.learners[id]) {
       db.learners[id] = {
         code: id,
         name: name || (id === data.demoCode ? "Apprenant démo" : "Apprenant"),
-        niveau: "n1",
+        niveau: (extras && extras.niveau) || "n1",
         badges: [],
         progress: {},
+        paidMonth: false,
+        access: "free",
         createdAt: new Date().toISOString()
       };
       store.save(db);
-    } else if (!Array.isArray(db.learners[id].badges)) {
-      db.learners[id].badges = [];
+    } else {
+      if (!Array.isArray(db.learners[id].badges)) db.learners[id].badges = [];
+      if (db.learners[id].paidMonth == null) db.learners[id].paidMonth = false;
+      if (!db.learners[id].access) db.learners[id].access = db.learners[id].paidMonth ? "paid" : "free";
       store.save(db);
     }
     return db.learners[id];
+  }
+
+  function hasPaidAccess(learner) {
+    if (!learner) return false;
+    if (learner.paidMonth || learner.access === "paid") return true;
+    return false;
+  }
+
+  function paywallHtml(reason) {
+    return `
+      <div class="panel paywall-panel">
+        <p class="eyebrow">Accès gratuit terminé</p>
+        <h2>Continuez avec le paiement du mois</h2>
+        <p>${reason || "Les 3 premières leçons du premier module sont gratuites après inscription. Pour la suite du parcours (leçons suivantes, QCM, labs, modules), réglez le mois en cours."}</p>
+        <p>Après règlement, GocodE vous envoie le code mensuel par e-mail. Entrez-le ci-dessous.</p>
+        <form id="unlock-month-form" class="advise-form" style="max-width:420px;margin-top:16px">
+          <label class="field">
+            <span>Code de déblocage mensuel</span>
+            <input name="monthCode" autocomplete="off" spellcheck="false" placeholder="Code reçu par e-mail" required>
+          </label>
+          <p id="unlock-error" class="form-status" hidden></p>
+          <button class="btn btn-primary" type="submit">Débloquer mon mois</button>
+        </form>
+        <div class="hero-actions" style="margin-top:14px">
+          <a class="btn btn-ghost" href="../inscription.html">Demander le paiement du mois</a>
+          <a class="btn btn-ghost" href="index.html">Retour à mes cours</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindUnlockForm(root) {
+    root.querySelector("#unlock-month-form")?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = event.target.elements.monthCode;
+      const raw = learnerKey(input.value);
+      const error = root.querySelector("#unlock-error");
+      const ok = raw === MONTHLY_CODE || raw === learnerKey(window.GOCODE?.demoAccessCode);
+      if (!ok) {
+        if (error) {
+          error.hidden = false;
+          error.textContent = "Code invalide. Utilisez le code mensuel reçu après paiement.";
+        }
+        return;
+      }
+      updateLearner((current) => {
+        current.paidMonth = true;
+        current.access = "paid";
+        current.paidAt = new Date().toISOString();
+      });
+      location.reload();
+    });
+  }
+
+  function canAccessLesson(learner, course, moduleIndex, lessonIndex) {
+    if (hasPaidAccess(learner)) return true;
+    return moduleIndex === 0 && lessonIndex < FREE_LESSONS;
+  }
+
+  function canAccessPremium(learner) {
+    return hasPaidAccess(learner);
   }
 
   function awardBadgeIfReady(learner, course) {
@@ -138,6 +206,7 @@
 
   function isModuleUnlocked(learner, course, index) {
     if (index === 0) return true;
+    if (!hasPaidAccess(learner)) return false;
     const previous = course.modules[index - 1];
     return moduleProgress(learner, previous.id).validationPassed;
   }
@@ -184,11 +253,19 @@
       const error = document.getElementById("lms-login-error");
       if (!code) {
         error.hidden = false;
-        error.textContent = "Code invalide. Tapez exactement DEMO-GOCODE (sans espace) ou un code reçu après paiement.";
+        error.textContent = "Code invalide. Utilisez DEMO-GOCODE, votre code d'inscription, ou le code mensuel reçu par e-mail.";
         return;
       }
       try {
         ensureLearner(code);
+        if (code === MONTHLY_CODE) {
+          const db = store.load();
+          if (db.learners[code]) {
+            db.learners[code].paidMonth = true;
+            db.learners[code].access = "paid";
+            store.save(db);
+          }
+        }
         store.setSession({ code });
       } catch (err) {
         error.hidden = false;
@@ -276,11 +353,19 @@
       } else {
         const hint = document.createElement("p");
         hint.className = "lock-hint";
-        hint.textContent = "Validez le module précédent pour débloquer celui-ci.";
+        hint.textContent = hasPaidAccess(learner)
+          ? "Validez le module précédent pour débloquer celui-ci."
+          : "Payez le mois pour débloquer la suite du parcours (après 3 leçons gratuites).";
         actions.append(hint);
       }
       list.append(card);
     });
+    if (!hasPaidAccess(learner)) {
+      const banner = document.createElement("aside");
+      banner.className = "panel paywall-banner";
+      banner.innerHTML = `<strong>Essai gratuit :</strong> 3 leçons du premier module. Ensuite, paiement du mois requis pour continuer.`;
+      list.parentNode?.insertBefore(banner, list);
+    }
   }
 
   function renderModule() {
@@ -295,18 +380,23 @@
     }
     const index = course.modules.findIndex((item) => item.id === module.id);
     if (!isModuleUnlocked(learner, course, index)) {
-      root.innerHTML = "<p class='empty panel'>Ce module est encore verrouillé.</p>";
+      root.innerHTML = hasPaidAccess(learner)
+        ? "<p class='empty panel'>Ce module est encore verrouillé. Validez le module précédent.</p>"
+        : paywallHtml("Ce module est réservé après le paiement du mois.");
+      bindUnlockForm(root);
       return;
     }
     const progress = moduleProgress(learner, module.id);
     const lessonsDone = new Set(progress.lessonsDone);
     const moduleLabs = labsForModule(module.id);
     const labsDone = new Set(progress.labsDone);
-    const labsReady = moduleLabs.every((lab) => labsDone.has(lab.id));
+    const paid = hasPaidAccess(learner);
+    const labsReady = paid && moduleLabs.every((lab) => labsDone.has(lab.id));
     root.innerHTML = `
       <p class="eyebrow">${module.month}</p>
       <h1>${module.title}</h1>
       <p class="lede">${module.summary}</p>
+      ${paid ? "" : `<p class="note" style="display:inline-block;margin-bottom:12px">Essai gratuit : ${FREE_LESSONS} premières leçons. Le reste du parcours se débloque avec le paiement du mois.</p>`}
       <div class="score-band">
         <div><strong>Leçons</strong><span>${progress.lessonsDone.length}/${module.lessons.length}</span></div>
         <div><strong>Labs code</strong><span>${progress.labsDone.length}/${moduleLabs.length || 0}</span></div>
@@ -314,44 +404,47 @@
       </div>
       <h2>Leçons</h2>
       <div class="lesson-list" id="lesson-list"></div>
-      <h2>Labs Python (temps réel)</h2>
-      <p class="lede" style="margin-bottom:12px">Écrivez le code à gauche, voyez le résultat à droite. Tous les labs du module doivent être validés avant le QCM.</p>
+      <h2>Labs &amp; pratique</h2>
+      <p class="lede" style="margin-bottom:12px">${paid ? "Tous les labs du module doivent être validés avant le QCM." : "Labs réservés après paiement du mois."}</p>
       <div class="lesson-list" id="lab-list"></div>
       <h2>Entraînement QCM</h2>
-      <p class="lede" style="margin-bottom:12px">Score minimum : ${data.passQuiz}%. ${labsReady ? "" : "Terminez d'abord les labs code."}</p>
-      <a class="btn btn-ghost ${labsReady ? "" : "is-disabled"}" href="${labsReady ? `exercice.html?module=${module.id}&type=quiz` : "#"}">Lancer le QCM</a>
+      <p class="lede" style="margin-bottom:12px">Score minimum : ${data.passQuiz}%. ${paid ? (labsReady || !moduleLabs.length ? "" : "Terminez d'abord les labs code.") : "Disponible après paiement du mois."}</p>
+      <a class="btn btn-ghost ${paid && (labsReady || !moduleLabs.length) ? "" : "is-disabled"}" href="${paid && (labsReady || !moduleLabs.length) ? `exercice.html?module=${module.id}&type=quiz` : "#"}">Lancer le QCM</a>
       <h2 style="margin-top:28px">Validation des compétences</h2>
       <p class="lede" style="margin-bottom:12px">Score minimum : ${data.passValidation}%. Débloque le module suivant.</p>
-      <a class="btn btn-primary ${progress.quizPassed ? "" : "is-disabled"}" href="${progress.quizPassed ? `exercice.html?module=${module.id}&type=validation` : "#"}">Passer la validation</a>
+      <a class="btn btn-primary ${paid && progress.quizPassed ? "" : "is-disabled"}" href="${paid && progress.quizPassed ? `exercice.html?module=${module.id}&type=validation` : "#"}">Passer la validation</a>
+      ${paid ? "" : paywallHtml()}
     `;
+    if (!paid) bindUnlockForm(root);
     const list = root.querySelector("#lesson-list");
     module.lessons.forEach((lesson, lessonIndex) => {
       const done = lessonsDone.has(lesson.id);
-      const row = document.createElement("a");
-      row.className = "lesson-row";
-      row.href = "lecon.html?module=" + module.id + "&lecon=" + lesson.id;
+      const open = canAccessLesson(learner, course, index, lessonIndex);
+      const row = document.createElement(open ? "a" : "div");
+      row.className = "lesson-row" + (open ? "" : " is-locked");
+      if (open) row.href = "lecon.html?module=" + module.id + "&lecon=" + lesson.id;
       row.innerHTML = `<span class="lesson-index">${String(lessonIndex + 1).padStart(2, "0")}</span><span><strong></strong><small></small></span><span class="lesson-state"></span>`;
       row.querySelector("strong").textContent = lesson.title;
       row.querySelector("small").textContent = lesson.minutes + " min";
-      row.querySelector(".lesson-state").textContent = done ? "Terminée" : "À lire";
+      row.querySelector(".lesson-state").textContent = open ? (done ? "Terminée" : "À lire") : "Payant · mois";
       list.append(row);
     });
     const labList = root.querySelector("#lab-list");
     moduleLabs.forEach((lab, labIndex) => {
       const done = labsDone.has(lab.id);
-      const row = document.createElement("a");
-      row.className = "lesson-row";
-      row.href = "lab.html?lab=" + encodeURIComponent(lab.id);
+      const row = document.createElement(paid ? "a" : "div");
+      row.className = "lesson-row" + (paid ? "" : " is-locked");
+      if (paid) row.href = "lab.html?lab=" + encodeURIComponent(lab.id);
       row.innerHTML = `<span class="lesson-index">${String(labIndex + 1).padStart(2, "0")}</span><span><strong></strong><small></small></span><span class="lesson-state"></span>`;
       row.querySelector("strong").textContent = lab.title;
-      row.querySelector("small").textContent = lab.minutes + " min · code live";
-      row.querySelector(".lesson-state").textContent = done ? ("Réussi · " + (progress.labScores[lab.id] || 100) + "%") : "À coder";
+      row.querySelector("small").textContent = lab.minutes + " min · pratique";
+      row.querySelector(".lesson-state").textContent = paid ? (done ? ("Réussi · " + (progress.labScores[lab.id] || 100) + "%") : "À faire") : "Payant · mois";
       labList.append(row);
     });
     if (!moduleLabs.length) {
       const empty = document.createElement("p");
       empty.className = "note";
-      empty.textContent = "Pas encore de lab sur ce module.";
+      empty.textContent = paid ? "Pas encore de lab sur ce module." : "Les activités avancées se débloquent après paiement.";
       labList.append(empty);
     }
   }
@@ -365,6 +458,13 @@
     const root = document.getElementById("lesson-root");
     if (!module || !lesson || !root) {
       if (root) root.innerHTML = "<p class='empty panel'>Leçon introuvable.</p>";
+      return;
+    }
+    const moduleIndex = course.modules.findIndex((item) => item.id === module.id);
+    const lessonIndex = module.lessons.findIndex((item) => item.id === lesson.id);
+    if (!canAccessLesson(learner, course, moduleIndex, lessonIndex)) {
+      root.innerHTML = paywallHtml("Cette leçon est au-delà des " + FREE_LESSONS + " leçons gratuites du premier module.");
+      bindUnlockForm(root);
       return;
     }
     root.innerHTML = `
@@ -403,6 +503,11 @@
       return;
     }
     const progress = moduleProgress(learner, module.id);
+    if (!canAccessPremium(learner)) {
+      root.innerHTML = paywallHtml("Les QCM et validations sont inclus après le paiement du mois.");
+      bindUnlockForm(root);
+      return;
+    }
     if (type === "validation" && !progress.quizPassed) {
       root.innerHTML = "<p class='empty panel'>Réussissez d'abord le QCM d'entraînement.</p>";
       return;

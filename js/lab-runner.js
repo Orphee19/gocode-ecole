@@ -62,6 +62,25 @@
     return code;
   }
 
+  function requirePaidLabAccess() {
+    const code = requireAuth();
+    if (!code) return false;
+    const db = loadDb();
+    const learner = db.learners[code];
+    if (learner && (learner.paidMonth || learner.access === "paid")) return true;
+    const root = document.getElementById("lab-root");
+    if (root) {
+      root.innerHTML = `
+        <div class="panel paywall-panel">
+          <p class="eyebrow">Accès gratuit terminé</p>
+          <h1>Labs réservés au mois payé</h1>
+          <p>Les labs code se débloquent après le paiement du mois. Entrez le code reçu par e-mail dans l'espace cours.</p>
+          <a class="btn btn-primary" href="index.html">Retour à mes cours</a>
+        </div>`;
+    }
+    return false;
+  }
+
   function loadDb() {
     try { return JSON.parse(localStorage.getItem(KEY)) || { learners: {} }; }
     catch { return { learners: {} }; }
@@ -244,7 +263,7 @@ except Exception:
   }
 
   function renderShell() {
-    if (!requireAuth()) return;
+    if (!requirePaidLabAccess()) return;
     if (!lab) {
       document.getElementById("lab-root").textContent = "";
       const p = document.createElement("p");

@@ -3,6 +3,22 @@
   display: none !important;
 }
 
+.paywall-panel,
+.paywall-banner {
+  background: #fff8f0;
+  border: 1px solid #f0d7c4;
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  margin: 16px 0 22px;
+}
+.paywall-banner { font-size: 0.95rem; }
+.lesson-row.is-locked {
+  opacity: 0.72;
+  pointer-events: none;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
 .lms-shell { padding: 36px 0 72px; }
 .lms-top {
   display: flex;

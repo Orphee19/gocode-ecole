@@ -9,6 +9,9 @@ window.GOCODE = {
   // Changez-le puis remplacez ce hash (voir README).
   adminPasswordHash: "35d20725b884f586d5b0bd1b8247fe18475f8c7c36f93b13ce3510dcae5bcbc8",
   demoAccessCode: "DEMO-GOCODE",
+  // Déblocage mensuel après les 3 premières leçons gratuites du module 1.
+  monthlyUnlockCode: "MOIS-GOCODE",
+  freeLessonsPerCourse: 3,
   // Brevo (Sendinblue) — transactional email.
   // 1) Compte https://app.brevo.com → SMTP & API → Create a new API key
   // 2) Senders → ajouter / vérifier gocode21@gmail.com
