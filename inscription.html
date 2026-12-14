@@ -39,6 +39,7 @@
       <div class="advise-copy">
         <h1>Dites-nous ce que vous voulez apprendre et ce que vous savez déjà faire. Nous vous aiderons à comparer <strong>les prérequis, le rythme et les tarifs.</strong></h1>
         <figure class="advise-photo" aria-hidden="true">
+          <img class="advise-photo-live" src="assets/illustrations/mentorat-en-ligne.jpg" alt="" width="720" height="900">
           <div class="advise-photo-art"></div>
           <figcaption>
             <span>En ligne · à votre rythme</span>
@@ -77,8 +78,8 @@
 
           <label class="field">
             <span>Téléphone*</span>
-            <input name="telephone" type="tel" autocomplete="tel" placeholder="+241 …" required>
-            <small class="field-hint">Indicatif du pays inclus, par exemple +241.</small>
+            <input name="telephone" id="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+241 06 00 00 00" maxlength="22" required>
+            <small class="field-hint">Indicatif inclus (+241…). Chiffres et + uniquement.</small>
             <small class="field-error" data-error-for="telephone"></small>
           </label>
 

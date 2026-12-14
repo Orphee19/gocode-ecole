@@ -9,6 +9,7 @@
   let loading = null;
 
   const editor = document.getElementById("lab-editor");
+  const lineNumbers = document.getElementById("line-numbers");
   const output = document.getElementById("lab-output");
   const testsBox = document.getElementById("lab-tests");
   const status = document.getElementById("lab-status");
@@ -16,9 +17,36 @@
   const submitBtn = document.getElementById("lab-submit");
   const resetBtn = document.getElementById("lab-reset");
   const hintBtn = document.getElementById("lab-hint");
+  const helpBtn = document.getElementById("lab-help");
+  const helpPanel = document.getElementById("lab-help-panel");
+  const helpText = document.getElementById("help-text");
+  const helpStepLabel = document.getElementById("help-step-label");
+  const helpPrev = document.getElementById("help-prev");
+  const helpNext = document.getElementById("help-next");
 
   const labId = sec.safeLabId();
   const lab = labs.byId[labId];
+  let helpStep = 0;
+
+  function syncLineNumbers() {
+    if (!editor || !lineNumbers) return;
+    const count = Math.max(1, editor.value.split("\n").length);
+    let html = "";
+    for (let i = 1; i <= count; i += 1) html += i + (i === count ? "" : "\n");
+    lineNumbers.textContent = html;
+    lineNumbers.scrollTop = editor.scrollTop;
+  }
+
+  function showHelpStep() {
+    if (!lab || !helpPanel) return;
+    const steps = lab.help && lab.help.length ? lab.help : [lab.hint || "Relisez l'énoncé attentivement."];
+    helpStep = Math.max(0, Math.min(helpStep, steps.length - 1));
+    helpPanel.hidden = false;
+    helpText.textContent = steps[helpStep];
+    helpStepLabel.textContent = "Étape " + (helpStep + 1) + " / " + steps.length;
+    helpPrev.disabled = helpStep === 0;
+    helpNext.textContent = helpStep >= steps.length - 1 ? "Revenir au début" : "Étape suivante";
+  }
 
   function sessionCode() {
     try { return JSON.parse(sessionStorage.getItem(SESSION))?.code || ""; }
@@ -231,7 +259,34 @@ except Exception:
     document.getElementById("lab-meta").textContent = lab.minutes + " min · niveau " + lab.level;
     editor.value = lab.starter;
     document.getElementById("back-module").href = "module.html?id=" + encodeURIComponent(lab.moduleId);
+    const finder = document.getElementById("lab-finder");
+    if (finder) {
+      const siblings = labs.labs.filter((item) => item.moduleId === lab.moduleId);
+      finder.replaceChildren();
+      siblings.forEach((item, index) => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = String(index + 1).padStart(2, "0") + " · " + item.title;
+        if (item.id === lab.id) option.selected = true;
+        finder.append(option);
+      });
+    }
+    syncLineNumbers();
   }
+
+  editor?.addEventListener("input", syncLineNumbers);
+  editor?.addEventListener("scroll", () => {
+    if (lineNumbers) lineNumbers.scrollTop = editor.scrollTop;
+  });
+  editor?.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    event.preventDefault();
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    editor.value = editor.value.slice(0, start) + "    " + editor.value.slice(end);
+    editor.selectionStart = editor.selectionEnd = start + 4;
+    syncLineNumbers();
+  });
 
   runBtn?.addEventListener("click", async () => {
     runBtn.disabled = true;
@@ -255,12 +310,45 @@ except Exception:
   });
 
   resetBtn?.addEventListener("click", () => {
+    if (!lab) return;
     editor.value = lab.starter;
+    syncLineNumbers();
     setOutput("Éditeur réinitialisé.", "ok");
   });
 
   hintBtn?.addEventListener("click", () => {
+    if (!lab) return;
     setOutput("Indice : " + lab.hint, "ok");
+  });
+
+  helpBtn?.addEventListener("click", () => {
+    if (!lab) return;
+    if (helpPanel && !helpPanel.hidden) {
+      helpPanel.hidden = true;
+      return;
+    }
+    helpStep = 0;
+    showHelpStep();
+  });
+
+  helpPrev?.addEventListener("click", () => {
+    if (!lab) return;
+    helpStep -= 1;
+    showHelpStep();
+  });
+
+  helpNext?.addEventListener("click", () => {
+    if (!lab) return;
+    const steps = lab.help && lab.help.length ? lab.help : [lab.hint];
+    if (helpStep >= steps.length - 1) helpStep = 0;
+    else helpStep += 1;
+    showHelpStep();
+  });
+
+  document.getElementById("lab-finder")?.addEventListener("change", (event) => {
+    const nextId = String(event.target.value || "");
+    if (!labs.byId[nextId] || nextId === labId) return;
+    location.href = "lab.html?lab=" + encodeURIComponent(nextId);
   });
 
   renderShell();

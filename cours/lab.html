@@ -32,6 +32,10 @@
         <h1 id="lab-title">Exercice</h1>
         <p id="lab-goal" class="lede"></p>
         <p id="lab-meta" class="note" style="display:inline-block"></p>
+        <label class="lab-finder">
+          <span>Trouver un exercice</span>
+          <select id="lab-finder" aria-label="Choisir un exercice du module"></select>
+        </label>
       </div>
       <p id="lab-status" class="note">Préparation de l'environnement…</p>
     </div>
@@ -43,13 +47,28 @@
           <span>Python</span>
         </header>
         <pre id="lab-prompt" class="lab-prompt"></pre>
-        <textarea id="lab-editor" spellcheck="false" aria-label="Éditeur Python"></textarea>
+        <div class="editor-shell">
+          <pre id="line-numbers" class="line-numbers" aria-hidden="true">1</pre>
+          <textarea id="lab-editor" spellcheck="false" aria-label="Éditeur Python"></textarea>
+        </div>
         <div class="lab-actions">
           <button class="btn btn-ghost btn-sm" id="lab-run" type="button">Exécuter</button>
           <button class="btn btn-primary btn-sm" id="lab-submit" type="button">Soumettre</button>
+          <button class="btn btn-ghost btn-sm" id="lab-help" type="button">Aide</button>
           <button class="btn btn-ghost btn-sm" id="lab-hint" type="button">Indice</button>
           <button class="btn btn-ghost btn-sm" id="lab-reset" type="button">Réinitialiser</button>
         </div>
+        <aside id="lab-help-panel" class="lab-help-panel" hidden>
+          <div class="lab-help-top">
+            <strong>Aide pas à pas</strong>
+            <span id="help-step-label">Étape 1</span>
+          </div>
+          <p id="help-text"></p>
+          <div class="lab-help-actions">
+            <button class="btn btn-ghost btn-sm" id="help-prev" type="button">Précédent</button>
+            <button class="btn btn-primary btn-sm" id="help-next" type="button">Étape suivante</button>
+          </div>
+        </aside>
       </section>
 
       <section class="lab-pane">

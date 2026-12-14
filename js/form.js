@@ -8,6 +8,7 @@
   const button = form.querySelector("[type='submit']");
 
   const fields = ["prenom", "nom", "email", "telephone", "niveau", "mode", "consent"];
+  const phoneInput = form.elements.telephone;
 
   function slot(name) {
     return form.querySelector('[data-error-for="' + name + '"]');
@@ -21,17 +22,62 @@
     if (node) node.textContent = message || "";
   }
 
+  function digitsOnly(value) {
+    return String(value || "").replace(/\D/g, "");
+  }
+
+  function formatPhone(value) {
+    let raw = String(value || "").replace(/[^\d+]/g, "");
+    if (raw.indexOf("+") > 0) raw = raw.replace(/\+/g, "");
+    if (raw.startsWith("++")) raw = "+" + raw.slice(2).replace(/\+/g, "");
+    const plus = raw.startsWith("+");
+    const digits = digitsOnly(raw).slice(0, 15);
+    if (!digits) return plus ? "+" : "";
+    const chunks = [];
+    if (plus) {
+      const cc = digits.slice(0, Math.min(3, digits.length));
+      const rest = digits.slice(cc.length);
+      chunks.push("+" + cc);
+      for (let i = 0; i < rest.length; i += 2) chunks.push(rest.slice(i, i + 2));
+    } else {
+      for (let i = 0; i < digits.length; i += 2) chunks.push(digits.slice(i, i + 2));
+    }
+    return chunks.join(" ").trim();
+  }
+
+  function phoneValid(value) {
+    const digits = digitsOnly(value);
+    return digits.length >= 8 && digits.length <= 15;
+  }
+
+  phoneInput?.addEventListener("input", () => {
+    const next = formatPhone(phoneInput.value);
+    if (phoneInput.value !== next) {
+      const end = next.length;
+      phoneInput.value = next;
+      phoneInput.setSelectionRange(end, end);
+    }
+    setError("telephone", "");
+  });
+
+  phoneInput?.addEventListener("paste", (event) => {
+    event.preventDefault();
+    const text = (event.clipboardData || window.clipboardData).getData("text");
+    phoneInput.value = formatPhone(text);
+    setError("telephone", "");
+  });
+
   function validate() {
     let ok = true;
     let first = null;
     const email = form.elements.email.value.trim();
-    const phone = form.elements.telephone.value.replace(/\s/g, "");
+    const phone = form.elements.telephone.value;
 
     const checks = {
       prenom: form.elements.prenom.value.trim() ? "" : "Indiquez votre prénom.",
       nom: form.elements.nom.value.trim() ? "" : "Indiquez votre nom.",
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Indiquez un e-mail valide.",
-      telephone: phone.length >= 8 ? "" : "Indiquez un numéro joignable.",
+      telephone: phoneValid(phone) ? "" : "Numéro invalide. Ex. +241 06 00 00 00",
       niveau: form.elements.niveau.value ? "" : "Choisissez une formation.",
       mode: form.elements.mode?.value ? "" : "Choisissez un mode.",
       consent: form.elements.consent.checked ? "" : "Cochez cette case pour envoyer la demande."

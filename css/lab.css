@@ -25,14 +25,38 @@
 }
 .lab-pane header strong { font-size: 0.95rem; }
 .lab-prompt {
-  padding: 14px 16px 0;
+  padding: 14px 16px 8px;
   white-space: pre-wrap;
   color: var(--ink-soft);
   font-size: 0.96rem;
 }
-#lab-editor {
+.editor-shell {
+  display: grid;
+  grid-template-columns: 48px 1fr;
   flex: 1;
+  min-height: 280px;
+  background: #111;
+  border-top: 1px solid #222;
+  border-bottom: 1px solid #222;
+}
+.line-numbers {
+  margin: 0;
+  padding: 14px 8px 14px 0;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #6b7280;
+  background: #0a0a0a;
+  overflow: hidden;
+  user-select: none;
+  border-right: 1px solid #222;
+  white-space: pre;
+}
+#lab-editor {
   width: 100%;
+  height: 100%;
+  min-height: 280px;
   border: 0;
   resize: none;
   padding: 14px 16px;
@@ -42,7 +66,9 @@
   background: #111;
   color: #f4f1ea;
   outline: none;
-  min-height: 280px;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
 }
 .lab-actions {
   display: flex;
@@ -51,6 +77,31 @@
   padding: 12px 14px;
   border-top: 1px solid var(--line);
   background: #faf8f4;
+}
+.lab-help-panel {
+  border-top: 1px solid var(--line);
+  background: #fff8f0;
+  padding: 14px 16px 16px;
+}
+.lab-help-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.lab-help-top span {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--red);
+}
+#help-text {
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+.lab-help-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 #lab-output {
   flex: 1;
@@ -91,6 +142,25 @@
   margin-bottom: 14px;
 }
 .lab-head h1 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.lab-finder {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  max-width: 420px;
+}
+.lab-finder span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.lab-finder select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  font: inherit;
+}
 
 @media (max-width: 980px) {
   .lab-layout { grid-template-columns: 1fr; }
