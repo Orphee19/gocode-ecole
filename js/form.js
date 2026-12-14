@@ -6,6 +6,7 @@
   const success = document.getElementById("form-success");
   const mailto = document.getElementById("mailto-fallback");
   const button = form.querySelector("[type='submit']");
+  const SEND_TIMEOUT_MS = 15000;
 
   const fields = ["prenom", "nom", "email", "telephone", "niveau", "mode", "consent"];
   const phoneInput = form.elements.telephone;
@@ -105,73 +106,161 @@
     node?.addEventListener("change", () => setError(name, ""));
   });
 
-  function payload() {
+  function cleanField(value, max) {
+    const clean = window.GocodESecurity?.cleanText || ((v, limit) => String(v || "").trim().slice(0, limit || 200));
+    return clean(value, max);
+  }
+
+  function readLead() {
     const raw = Object.fromEntries(new FormData(form).entries());
-    const clean = window.GocodESecurity?.cleanText || ((v, max) => String(v || "").trim().slice(0, max || 200));
-    const prenom = clean(raw.prenom, 80);
-    const nom = clean(raw.nom, 80);
     return {
-      _subject: "Nouvelle inscription GocodE — " + prenom + " " + nom,
-      _template: "table",
-      _captcha: "false",
-      _autoresponse: "Bonjour, GocodE a bien reçu votre demande d'inscription. Nous vous répondons très vite avec le numéro WhatsApp pour le règlement. L'accès aux cours s'ouvre après paiement.",
-      Prénom: prenom,
-      Nom: nom,
-      Email: clean(raw.email, 120),
-      Téléphone: clean(raw.telephone, 40),
-      Formation: clean(raw.niveau, 80),
-      Mode: clean(raw.mode || "", 80),
-      Formule: clean(raw.formule, 80),
-      Ville: clean(raw.ville || "", 80),
-      Situation: clean(raw.situation || "", 80),
-      Message: clean(raw.message || "", 1000)
+      prenom: cleanField(raw.prenom, 80),
+      nom: cleanField(raw.nom, 80),
+      email: cleanField(raw.email, 120),
+      telephone: cleanField(raw.telephone, 40),
+      niveau: cleanField(raw.niveau, 80),
+      mode: cleanField(raw.mode || "", 80),
+      formule: cleanField(raw.formule, 80),
+      ville: cleanField(raw.ville || "", 80),
+      situation: cleanField(raw.situation || "", 80),
+      message: cleanField(raw.message || "", 1000)
     };
   }
 
-  function mailtoLink(data) {
-    const lines = Object.entries(data)
-      .filter(([key]) => !key.startsWith("_"))
-      .map(([key, value]) => key + " : " + value);
-    return "mailto:" + GOCODE.email + "?subject=" + encodeURIComponent(data._subject) + "&body=" + encodeURIComponent(lines.join("\n"));
+  function subjectFor(lead) {
+    return "Nouvelle inscription GocodE — " + lead.prenom + " " + lead.nom;
+  }
+
+  function textBody(lead) {
+    return [
+      "Prénom : " + lead.prenom,
+      "Nom : " + lead.nom,
+      "Email : " + lead.email,
+      "Téléphone : " + lead.telephone,
+      "Formation : " + lead.niveau,
+      "Mode : " + lead.mode,
+      "Formule : " + lead.formule,
+      "Ville : " + lead.ville,
+      "Situation : " + lead.situation,
+      "Message : " + lead.message
+    ].join("\n");
+  }
+
+  function htmlBody(lead) {
+    const rows = [
+      ["Prénom", lead.prenom],
+      ["Nom", lead.nom],
+      ["Email", lead.email],
+      ["Téléphone", lead.telephone],
+      ["Formation", lead.niveau],
+      ["Mode", lead.mode],
+      ["Formule", lead.formule],
+      ["Ville", lead.ville],
+      ["Situation", lead.situation],
+      ["Message", lead.message]
+    ]
+      .map(([label, value]) => "<tr><td style='padding:6px 10px;border:1px solid #ddd'><strong>" + label + "</strong></td><td style='padding:6px 10px;border:1px solid #ddd'>" + String(value || "").replace(/</g, "&lt;") + "</td></tr>")
+      .join("");
+    return "<h2>Nouvelle demande d'inscription GocodE</h2><table style='border-collapse:collapse;font-family:sans-serif'>" + rows + "</table>";
+  }
+
+  function mailtoLink(lead) {
+    return "mailto:" + GOCODE.email + "?subject=" + encodeURIComponent(subjectFor(lead)) + "&body=" + encodeURIComponent(textBody(lead));
+  }
+
+  function showSuccess() {
+    form.hidden = true;
+    document.querySelector(".enroll-aside")?.setAttribute("hidden", "");
+    success.hidden = false;
+    success.focus();
+  }
+
+  function showFallbacks(lead, message) {
+    status.hidden = false;
+    status.textContent = message;
+    if (mailto) {
+      mailto.hidden = false;
+      mailto.href = mailtoLink(lead);
+    }
+  }
+
+  async function fetchWithTimeout(url, options, ms) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function sendViaBrevo(lead) {
+    const apiKey = String(GOCODE.brevoApiKey || "").trim();
+    if (!apiKey) {
+      const err = new Error("brevo-missing");
+      throw err;
+    }
+
+    const senderEmail = String(GOCODE.brevoSender || GOCODE.email).trim();
+    const payload = {
+      sender: { name: "GocodE Inscription", email: senderEmail },
+      to: [{ email: GOCODE.email, name: "GocodE" }],
+      replyTo: { email: lead.email, name: lead.prenom + " " + lead.nom },
+      subject: subjectFor(lead),
+      htmlContent: htmlBody(lead),
+      textContent: textBody(lead)
+    };
+
+    const response = await fetchWithTimeout(
+      "https://api.brevo.com/v3/smtp/email",
+      {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+          "api-key": apiKey
+        },
+        body: JSON.stringify(payload)
+      },
+      SEND_TIMEOUT_MS
+    );
+
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const msg = body.message || body.error || ("HTTP " + response.status);
+      const err = new Error(String(msg));
+      err.code = response.status;
+      throw err;
+    }
+    return body;
   }
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     status.hidden = true;
+    if (mailto) mailto.hidden = true;
     if (form.elements._honey.value) return;
     if (!validate()) return;
 
-    const data = payload();
+    const lead = readLead();
     button.disabled = true;
     const initial = button.textContent;
     button.textContent = "Envoi en cours…";
 
     try {
-      const response = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(GOCODE.email), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(data)
-      });
-      const body = await response.json().catch(() => ({}));
-      const failed = !response.ok || body.success === false || body.success === "false";
-      if (failed) {
-        const activation = String(body.message || "").toLowerCase().includes("activation");
-        throw new Error(activation ? "activation" : (body.message || "envoi refusé"));
-      }
-
-      form.hidden = true;
-      document.querySelector(".enroll-aside")?.setAttribute("hidden", "");
-      success.hidden = false;
-      success.focus();
+      await sendViaBrevo(lead);
+      showSuccess();
     } catch (error) {
-      status.hidden = false;
-      status.textContent = error.message === "activation"
-        ? "Première utilisation : ouvrez la boîte " + GOCODE.email + " (et les indésirables), cliquez sur le lien Activate Form reçu de FormSubmit, puis renvoyez votre demande."
-        : "L'envoi automatique n'a pas abouti. Écrivez à " + GOCODE.email + " avec votre nom, votre téléphone et le niveau choisi, ou utilisez le lien ci-dessous.";
-      if (mailto) {
-        mailto.hidden = false;
-        mailto.href = mailtoLink(data);
-      }
+      const missing = error.message === "brevo-missing";
+      const aborted = error.name === "AbortError";
+      showFallbacks(
+        lead,
+        missing
+          ? "Envoi e-mail non configuré (clé Brevo manquante). Utilisez le lien e-mail ci-dessous — nous répondons avec le WhatsApp de règlement."
+          : aborted
+            ? "Délai dépassé. Réessayez, ou préparez l'e-mail ci-dessous."
+            : "L'envoi automatique a échoué (" + error.message + "). Préparez l'e-mail ci-dessous."
+      );
       button.disabled = false;
       button.textContent = initial;
     }

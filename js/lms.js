@@ -147,16 +147,26 @@
     document.getElementById("lms-login")?.addEventListener("submit", (event) => {
       event.preventDefault();
       const raw = document.getElementById("access-code").value;
-      const code = window.GocodESecurity ? GocodESecurity.safeAccessCode(raw) : learnerKey(raw);
+      let code = window.GocodESecurity ? GocodESecurity.safeAccessCode(raw) : learnerKey(raw).replace(/\s+/g, "");
+      const demo = learnerKey(data.demoCode || window.GOCODE?.demoAccessCode || "DEMO-GOCODE");
+      if (!code && learnerKey(raw).replace(/[\u2010-\u2015\u2212\s]/g, "-").replace(/-+/g, "-") === demo) {
+        code = demo;
+      }
       const error = document.getElementById("lms-login-error");
       if (!code) {
         error.hidden = false;
-        error.textContent = "Code invalide. Utilisez DEMO-GOCODE ou un code reçu après paiement (lettres, chiffres, tirets).";
+        error.textContent = "Code invalide. Tapez exactement DEMO-GOCODE (sans espace) ou un code reçu après paiement.";
         return;
       }
-      ensureLearner(code);
-      store.setSession({ code });
-      location.reload();
+      try {
+        ensureLearner(code);
+        store.setSession({ code });
+      } catch (err) {
+        error.hidden = false;
+        error.textContent = "Impossible d'enregistrer la session (stockage navigateur bloqué ?). Autorisez les cookies/localStorage pour ce site.";
+        return;
+      }
+      location.href = "index.html";
     });
     return null;
   }

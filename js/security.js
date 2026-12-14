@@ -55,7 +55,14 @@ window.GocodESecurity = (function () {
   }
 
   function safeAccessCode(value) {
-    const code = cleanText(value, 32).toUpperCase();
+    // Normalise tirets typographiques / espaces (copie WhatsApp, Word…).
+    const code = cleanText(value, 40)
+      .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .toUpperCase()
+      .slice(0, 32);
     return CODE_RE.test(code) ? code : "";
   }
 

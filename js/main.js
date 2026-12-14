@@ -19,6 +19,11 @@
       if (node.tagName === "A") node.href = "mailto:" + GOCODE.email;
     });
     document.querySelectorAll("[data-bind='phone']").forEach((node) => {
+      // Pas de numéro public : retirer tout lien téléphone restant.
+      if (!GOCODE.phoneDisplay || !GOCODE.phoneTel) {
+        node.remove();
+        return;
+      }
       node.textContent = GOCODE.phoneDisplay;
       if (node.tagName === "A") node.href = "tel:" + GOCODE.phoneTel;
     });

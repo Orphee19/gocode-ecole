@@ -10,10 +10,17 @@ Après déploiement GitHub Pages, l'URL ressemble à :
 
 ## Inscriptions
 
-Formulaire → `gocode21@gmail.com` (FormSubmit).  
-Activer le lien **Activate Form** reçu au premier envoi.
+Envoi des demandes via **Brevo** (API transactionnelle) vers `gocode21@gmail.com`.
 
-Paiement : numéro WhatsApp envoyé par e-mail après la demande (jamais affiché sur le site).
+1. Compte [Brevo](https://app.brevo.com) → **SMTP & API** → créer une clé API  
+2. **Senders** : vérifier `gocode21@gmail.com`  
+3. Coller la clé dans `js/config.js` → `brevoApiKey`  
+4. Redéployer GitHub Pages  
+
+Sans clé, le formulaire propose un repli WhatsApp / mailto (plus de spinner infini).  
+FormSubmit a été retiré (endpoint souvent en erreur 522).
+
+Paiement : numéro WhatsApp communiqué après la demande (pas affiché en dur comme CTA principal).
 
 ## Espace apprenant
 

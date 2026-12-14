@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -21,7 +21,6 @@
         <a href="index.html#formations" data-nav="formations">Formations</a>
         <a href="programme.html" data-nav="programme">Programme</a>
         <a href="tarifs.html" data-nav="tarifs">Tarifs</a>
-        <a class="nav-phone" data-bind="phone" href="tel:+24166080178">066 08 01 78</a>
         <a class="btn btn-dark btn-sm desktop-cta" href="inscription.html" data-nav="inscription">S'inscrire</a>
       </nav>
       <div class="header-tools">
@@ -51,10 +50,7 @@
       <div class="advise-form-wrap">
         <p class="advise-note">Les champs marqués d'un * sont obligatoires.</p>
 
-        <form id="inscription-form" class="advise-form" action="https://formsubmit.co/gocode21@gmail.com" method="POST" novalidate>
-          <input type="hidden" name="_subject" value="Nouvelle inscription GocodE">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
+        <form id="inscription-form" class="advise-form" action="#" method="POST" novalidate>
           <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
           <div class="form-row">
@@ -130,7 +126,9 @@
           <p class="advise-secondary">
             <a href="mailto:gocode21@gmail.com">Discuter avec un conseiller <span aria-hidden="true">↗</span></a>
           </p>
-          <p><a id="mailto-fallback" class="linkish" hidden>Préparer l'e-mail dans ma messagerie</a></p>
+          <p class="form-fallbacks">
+            <a id="mailto-fallback" class="linkish" hidden>Préparer l'e-mail dans ma messagerie</a>
+          </p>
         </form>
 
         <div id="form-success" class="panel success-panel" hidden tabindex="-1">
@@ -166,7 +164,6 @@
       <div>
         <h2>Contact</h2>
         <p><a data-bind="email" href="mailto:gocode21@gmail.com">gocode21@gmail.com</a></p>
-        <p><a data-bind="phone" href="tel:+24166080178">066 08 01 78</a></p>
         <p>Paiement : WhatsApp communiqué par e-mail après le formulaire.</p>
       </div>
     </div>
