@@ -81,11 +81,18 @@
 
           <label class="field">
             <span>Formation souhaitée*</span>
-            <select name="niveau" required>
+            <select name="niveau" id="niveau" required>
               <option value="">Choisir une formation</option>
-              <option>Niveau 1 — Fondations (7 mois)</option>
-              <option>Niveau 2 — Spécialisation (5 mois)</option>
-              <option>Parcours complet — Niveau 1 puis niveau 2</option>
+              <option value="bur-base">Bureautique — Fondamentaux (dès 95 000 FCFA)</option>
+              <option value="bur-adv">Excel avancé &amp; dashboards (dès 165 000 FCFA)</option>
+              <option value="ux">UX / UI Design Figma (dès 195 000 FCFA)</option>
+              <option value="web">Web HTML · CSS · JS (dès 185 000 FCFA)</option>
+              <option value="django">Django applications web (dès 175 000 FCFA)</option>
+              <option value="git">Git &amp; GitHub (dès 75 000 FCFA)</option>
+              <option value="algo">Algorithmique &amp; logique (dès 120 000 FCFA)</option>
+              <option value="n1">Python Niveau 1 — Fondations (dès 210 000 FCFA)</option>
+              <option value="n2">Python Niveau 2 — Full-Stack &amp; IA (dès 150 000 FCFA)</option>
+              <option value="complet">Parcours complet Expert junior (dès 360 000 FCFA)</option>
             </select>
             <small class="field-error" data-error-for="niveau"></small>
           </label>
@@ -181,6 +188,7 @@
   </div>
   <script src="js/security.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/courses-data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/form.js"></script>
 </body>

@@ -24,6 +24,10 @@
     return String(code || "").trim().toUpperCase();
   }
 
+  function courseMeta(courseId) {
+    return window.COURSES_DATA?.byId?.[courseId] || null;
+  }
+
   function ensureLearner(code, name) {
     const db = store.load();
     const id = learnerKey(code);
@@ -32,12 +36,37 @@
         code: id,
         name: name || (id === data.demoCode ? "Apprenant démo" : "Apprenant"),
         niveau: "n1",
+        badges: [],
         progress: {},
         createdAt: new Date().toISOString()
       };
       store.save(db);
+    } else if (!Array.isArray(db.learners[id].badges)) {
+      db.learners[id].badges = [];
+      store.save(db);
     }
     return db.learners[id];
+  }
+
+  function awardBadgeIfReady(learner, course) {
+    if (!course || !learner) return null;
+    const allDone = course.modules.every((module) => moduleProgress(learner, module.id).validationPassed);
+    if (!allDone) return null;
+    const meta = courseMeta(course.id);
+    const badgeName = meta?.badge || ("Badge " + course.title);
+    const badges = Array.isArray(learner.badges) ? learner.badges : [];
+    if (badges.some((item) => item.id === course.id)) return badgeName;
+    updateLearner((current) => {
+      current.badges = Array.isArray(current.badges) ? current.badges : [];
+      if (!current.badges.some((item) => item.id === course.id)) {
+        current.badges.push({
+          id: course.id,
+          name: badgeName,
+          earnedAt: new Date().toISOString()
+        });
+      }
+    });
+    return badgeName;
   }
 
   function getLearner() {
@@ -174,12 +203,42 @@
   function renderDashboard() {
     const learner = renderGate();
     if (!learner) return;
+    if (!data.niveaux[learner.niveau]) learner.niveau = "n1";
     const course = data.niveaux[learner.niveau];
     const stats = courseStats(learner, course);
     const nameNode = document.getElementById("learner-name");
     const statsNode = document.getElementById("learner-stats");
     const list = document.getElementById("module-list");
+    const switcher = document.getElementById("course-switcher");
+    const badgeBox = document.getElementById("learner-badges");
     if (nameNode) nameNode.textContent = learner.name;
+    if (switcher) {
+      switcher.replaceChildren();
+      Object.values(data.niveaux).forEach((item) => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.title;
+        if (item.id === learner.niveau) option.selected = true;
+        switcher.append(option);
+      });
+    }
+    if (badgeBox) {
+      const badges = Array.isArray(learner.badges) ? learner.badges : [];
+      badgeBox.replaceChildren();
+      if (!badges.length) {
+        const empty = document.createElement("p");
+        empty.className = "note";
+        empty.textContent = "Aucun badge encore. Validez tous les modules + projet certifiant.";
+        badgeBox.append(empty);
+      } else {
+        badges.forEach((badge) => {
+          const pill = document.createElement("span");
+          pill.className = "pill ok";
+          pill.textContent = badge.name;
+          badgeBox.append(pill);
+        });
+      }
+    }
     if (statsNode) {
       statsNode.innerHTML = `
         <article class="stat"><b>${stats.percent}%</b><span>Leçons avancées</span></article>
@@ -391,18 +450,31 @@
         }
         current.progress[module.id] = next;
       });
+      let badgeMsg = "";
+      if (type === "validation" && passed) {
+        const refreshed = getLearner();
+        const earned = awardBadgeIfReady(refreshed, course);
+        if (earned) badgeMsg = " Badge obtenu : " + earned + ".";
+      }
       const box = document.getElementById("quiz-result");
       box.hidden = false;
       box.className = "quiz-result " + (passed ? "is-pass" : "is-fail");
       box.innerHTML = `
         <p class="score-big">${result.percent}%</p>
         <p><strong>${result.good}/${result.total}</strong> bonnes réponses · ${passed ? "Objectif atteint" : "Objectif non atteint"}</p>
-        <p>${passed ? (type === "validation" ? "Module validé. Le suivant est débloqué." : "Vous pouvez passer la validation du module.") : "Relisez les leçons, puis retentez."}</p>
+        <p>${passed ? (type === "validation" ? "Module validé. Le suivant est débloqué." + badgeMsg : "Vous pouvez passer la validation du module.") : "Relisez les leçons, puis retentez."}</p>
         <a class="btn btn-primary btn-sm" href="module.html?id=${module.id}">Retour au module</a>
       `;
       box.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }
+
+  document.getElementById("course-switcher")?.addEventListener("change", (event) => {
+    const next = window.GocodESecurity?.safeNiveau(event.target.value) || "";
+    if (!next || !data.niveaux[next]) return;
+    updateLearner((current) => { current.niveau = next; });
+    location.reload();
+  });
 
   document.getElementById("lms-logout")?.addEventListener("click", () => {
     store.setSession(null);

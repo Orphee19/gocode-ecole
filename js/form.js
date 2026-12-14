@@ -111,6 +111,12 @@
     return clean(value, max);
   }
 
+  function formationLabel(value) {
+    const select = form.elements.niveau;
+    const option = select && Array.from(select.options).find((item) => item.value === value);
+    return option ? option.textContent.trim() : value;
+  }
+
   function readLead() {
     const raw = Object.fromEntries(new FormData(form).entries());
     return {
@@ -118,7 +124,7 @@
       nom: cleanField(raw.nom, 80),
       email: cleanField(raw.email, 120),
       telephone: cleanField(raw.telephone, 40),
-      niveau: cleanField(raw.niveau, 80),
+      niveau: cleanField(formationLabel(raw.niveau), 120),
       mode: cleanField(raw.mode || "", 80),
       formule: cleanField(raw.formule, 80),
       ville: cleanField(raw.ville || "", 80),

@@ -1,0 +1,78 @@
+(function () {
+  const root = document.getElementById("formation-root");
+  const catalog = window.COURSES_DATA;
+  const sec = window.GocodESecurity;
+  if (!root || !catalog || !sec) return;
+
+  function money(value) {
+    return Number(value).toLocaleString("fr-FR") + " FCFA";
+  }
+
+  const id = sec.safeCourseId();
+  const course = catalog.byId[id];
+  if (!course) {
+    root.innerHTML = "<p class='empty panel'>Formation introuvable ou identifiant non autorisé.</p><p><a class='btn btn-primary' href='index.html#formations'>Voir le catalogue</a></p>";
+    return;
+  }
+
+  if (course.href && (course.id === "n1" || course.id === "n2")) {
+    location.replace(course.href);
+    return;
+  }
+
+  const school = catalog.schoolsById[course.schoolId];
+  document.title = course.title + " — GocodE";
+
+  const outline = (course.modulesOutline || [])
+    .map((item, index) => {
+      const label = String(index + 1).padStart(2, "0");
+      return `<article class="ambition"><p class="num">${label}</p><h3>${sec.escapeHtml(item)}</h3></article>`;
+    })
+    .join("");
+
+  root.innerHTML = `
+    <header class="page-hero" style="padding-top:0">
+      <div class="page-hero-grid">
+        <div>
+          <p class="eyebrow">${sec.escapeHtml(school ? school.title : "Formation")}</p>
+          <h1>${sec.escapeHtml(course.title)}</h1>
+          <p class="lede">${sec.escapeHtml(course.summary)}</p>
+          <p class="note" style="display:inline-block">${sec.escapeHtml(course.level)} · ${sec.escapeHtml(course.duration)} · dès ${money(course.price.comptant)}</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="inscription.html?niveau=${encodeURIComponent(course.id)}">S'inscrire</a>
+            <a class="btn btn-ghost" href="tarifs.html#${encodeURIComponent(course.id)}">Voir les tarifs</a>
+            <a class="btn btn-ghost" href="cours/index.html">Espace cours / démo</a>
+          </div>
+        </div>
+        <figure class="page-hero-photo">
+          <img src="${sec.escapeHtml(course.image)}" alt="" width="800" height="560">
+        </figure>
+      </div>
+    </header>
+
+    <section class="section" style="padding-top:12px">
+      <div class="section-head">
+        <p class="eyebrow">Parcours</p>
+        <h2>Leçons → QCM → projet → badge.</h2>
+        <p>Chaque module se termine par un QCM. Le dernier module valide un <strong>vrai projet</strong> et délivre le badge <strong>${sec.escapeHtml(course.badge)}</strong>.</p>
+      </div>
+      <div class="grid-2" style="margin-bottom:28px">
+        <article class="card">
+          <p class="num">Projet certifiant</p>
+          <h3>Ce que vous livrez</h3>
+          <p>${sec.escapeHtml(course.project)}</p>
+        </article>
+        <article class="card">
+          <p class="num">Évaluation</p>
+          <h3>Quiz &amp; QCM</h3>
+          <p>QCM d'entraînement (70 %) puis validation de module (80 %). Chronométrage possible en session accompagnée.</p>
+        </article>
+      </div>
+      <div class="ambition-grid">${outline}</div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="inscription.html?niveau=${encodeURIComponent(course.id)}">Demander cette formation</a>
+        <a class="btn btn-ghost" href="ecole.html?id=${encodeURIComponent(course.schoolId)}">Voir l'école</a>
+      </div>
+    </section>
+  `;
+})();

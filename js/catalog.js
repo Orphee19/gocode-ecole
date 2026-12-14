@@ -3,15 +3,59 @@
   const search = document.getElementById("course-search");
   const count = document.getElementById("catalog-count");
   const chips = Array.from(document.querySelectorAll(".chip[data-filter]"));
-  if (!grid || !search || !chips.length) return;
+  const catalog = window.COURSES_DATA;
+  if (!grid || !search || !chips.length || !catalog) return;
 
   let filter = "all";
+
+  function money(value) {
+    return Number(value).toLocaleString("fr-FR") + " FCFA";
+  }
+
+  function hrefFor(course) {
+    if (course.href) return course.href;
+    return "formation.html?id=" + encodeURIComponent(course.id);
+  }
 
   function normalize(value) {
     return String(value || "")
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function buildCards() {
+    grid.replaceChildren();
+    catalog.courses.forEach((course) => {
+      const card = document.createElement("article");
+      card.className = "course-card";
+      card.dataset.tags = course.tags.join(" ");
+      card.dataset.title = course.title + " " + course.summary;
+      card.innerHTML = `
+        <div class="course-cover">
+          <img src="${course.image}" alt="" width="640" height="360" loading="lazy">
+        </div>
+        <div class="course-body ${course.tone || "tone-lavender"}">
+          <div class="course-meta"><span></span><span></span></div>
+          <h3></h3>
+          <p class="course-duration"></p>
+          <p class="course-summary"></p>
+          <p class="course-goal"></p>
+          <p class="note" style="display:inline-block;margin:8px 0 0"></p>
+          <a class="course-link" href="#">Voir la formation <span aria-hidden="true">↗</span></a>
+        </div>
+      `;
+      const meta = card.querySelectorAll(".course-meta span");
+      meta[0].textContent = course.level;
+      meta[1].textContent = course.duration;
+      card.querySelector("h3").textContent = course.title;
+      card.querySelector(".course-duration").textContent = "dès " + money(course.price.comptant);
+      card.querySelector(".course-summary").textContent = course.summary;
+      card.querySelector(".course-goal").textContent = course.goal + " · " + course.badge;
+      card.querySelector(".note").textContent = "Projet : badge après validation";
+      card.querySelector(".course-link").href = hrefFor(course);
+      grid.append(card);
+    });
   }
 
   function render() {
@@ -40,5 +84,6 @@
   });
 
   search.addEventListener("input", render);
+  buildCards();
   render();
 })();

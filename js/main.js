@@ -57,12 +57,8 @@
     : "";
   const select = document.querySelector("#inscription-form select[name='niveau']");
   if (niveauRaw && select) {
-    const map = {
-      n1: "Niveau 1 — Fondations (7 mois)",
-      n2: "Niveau 2 — Spécialisation (5 mois)",
-      complet: "Parcours complet — Niveau 1 puis niveau 2"
-    };
-    const value = map[niveauRaw];
-    if (value) select.value = value;
+    const option = Array.from(select.options).find((item) => item.value === niveauRaw);
+    if (option) select.value = niveauRaw;
   }
 })();
+

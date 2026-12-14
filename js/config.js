@@ -19,7 +19,15 @@ window.GOCODE = {
   brevoSender: "gocode21@gmail.com",
   prices: {
     inscription: 10000,
+    "bur-base": { comptant: 95000, deux: 105000, mensuel: 120000 },
+    "bur-adv": { comptant: 165000, deux: 175000, mensuel: 195000 },
+    ux: { comptant: 195000, deux: 210000, mensuel: 230000 },
+    web: { comptant: 185000, deux: 200000, mensuel: 220000 },
+    django: { comptant: 175000, deux: 190000, mensuel: 210000 },
+    git: { comptant: 75000, deux: 82000, mensuel: 90000 },
+    algo: { comptant: 120000, deux: 130000, mensuel: 145000 },
     n1: { comptant: 210000, deux: 220000, mensuel: 245000 },
-    n2: { comptant: 150000, deux: 145000, mensuel: 175000 }
+    n2: { comptant: 150000, deux: 145000, mensuel: 175000 },
+    complet: { comptant: 360000, deux: 365000, mensuel: 420000 }
   }
 };

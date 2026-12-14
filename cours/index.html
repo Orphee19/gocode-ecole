@@ -45,19 +45,26 @@
         <div>
           <p class="eyebrow">Bonjour</p>
           <h1 id="learner-name">Apprenant</h1>
-          <p class="lede">Avancez module par module : leçons, QCM noté, puis validation des compétences.</p>
+          <p class="lede">Parcours : leçons → QCM → validation → projet certifiant → badge.</p>
+          <label class="lab-finder" style="margin-top:12px">
+            <span>Choisir une formation</span>
+            <select id="course-switcher" aria-label="Formation en cours"></select>
+          </label>
         </div>
-        <a class="btn btn-ghost btn-sm" href="../programme.html">Voir le programme public</a>
+        <a class="btn btn-ghost btn-sm" href="../index.html#formations">Catalogue public</a>
       </div>
       <div id="learner-stats" class="stats"></div>
+      <div id="learner-badges" class="chips-row" style="margin: 0 0 18px" aria-label="Badges obtenus"></div>
       <div id="module-list" class="module-grid"></div>
     </div>
   </main>
 
   <script src="../js/security.js"></script>
   <script src="../js/config.js"></script>
+  <script src="../js/courses-data.js"></script>
   <script src="../js/main.js"></script>
   <script src="../js/lms-data.js"></script>
+  <script src="../js/lms-tracks.js"></script>
   <script src="../js/lab-data.js"></script>
   <script src="../js/lms.js"></script>
 </body>

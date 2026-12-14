@@ -54,122 +54,15 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">Niveau 1 · 7 mois</p>
-          <h2>Les fondations du développeur</h2>
-          <p>Prix de référence en mensualités : 245&nbsp;000&nbsp;FCFA. Le comptant et les deux versements réduisent ce total.</p>
+          <p class="eyebrow">Toutes les formations</p>
+          <h2>Un prix par parcours.</h2>
+          <p>Frais d'inscription uniques : 10&nbsp;000&nbsp;FCFA (une fois). Les montants ci-dessous sont le prix de la formation en comptant ; 2 versements et mensuel sont proposés à l'inscription.</p>
         </div>
-        <div class="table-scroll">
-          <table class="pay">
-            <thead>
-              <tr>
-                <th>Formule</th>
-                <th>Prix du niveau</th>
-                <th>Économie</th>
-                <th>Comment vous réglez</th>
-                <th>Tout compris</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Mensuel</td>
-                <td>245&nbsp;000&nbsp;FCFA</td>
-                <td>—</td>
-                <td>7 mensualités de 35&nbsp;000&nbsp;FCFA</td>
-                <td>255&nbsp;000&nbsp;FCFA</td>
-              </tr>
-              <tr>
-                <td>2 versements</td>
-                <td>220&nbsp;000&nbsp;FCFA</td>
-                <td><span class="save">25&nbsp;000&nbsp;FCFA</span></td>
-                <td>2 versements de 110&nbsp;000&nbsp;FCFA</td>
-                <td>230&nbsp;000&nbsp;FCFA</td>
-              </tr>
-              <tr>
-                <td>Comptant</td>
-                <td>210&nbsp;000&nbsp;FCFA</td>
-                <td><span class="save">35&nbsp;000&nbsp;FCFA</span></td>
-                <td>1 versement unique</td>
-                <td>220&nbsp;000&nbsp;FCFA</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" style="padding-top: 0">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Niveau 2 · 5 mois</p>
-          <h2>Spécialisation et applications pro</h2>
-          <p>Prix de référence en mensualités : 175&nbsp;000&nbsp;FCFA. Le tout compris ajoute les 10&nbsp;000&nbsp;FCFA seulement si l'inscription n'a pas déjà été réglée au niveau 1.</p>
-        </div>
-        <div class="table-scroll">
-          <table class="pay">
-            <thead>
-              <tr>
-                <th>Formule</th>
-                <th>Prix du niveau</th>
-                <th>Économie</th>
-                <th>Comment vous réglez</th>
-                <th>Tout compris</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Mensuel</td>
-                <td>175&nbsp;000&nbsp;FCFA</td>
-                <td>—</td>
-                <td>5 mensualités de 35&nbsp;000&nbsp;FCFA</td>
-                <td>185&nbsp;000&nbsp;FCFA</td>
-              </tr>
-              <tr>
-                <td>2 versements</td>
-                <td>145&nbsp;000&nbsp;FCFA</td>
-                <td><span class="save">30&nbsp;000&nbsp;FCFA</span></td>
-                <td>2 versements de 72&nbsp;500&nbsp;FCFA</td>
-                <td>155&nbsp;000&nbsp;FCFA</td>
-              </tr>
-              <tr>
-                <td>Comptant</td>
-                <td>150&nbsp;000&nbsp;FCFA</td>
-                <td><span class="save">25&nbsp;000&nbsp;FCFA</span></td>
-                <td>1 versement unique</td>
-                <td>160&nbsp;000&nbsp;FCFA</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note">Le « tout compris » ajoute les frais d'inscription de 10&nbsp;000&nbsp;FCFA au prix du niveau. Pour un parcours complet, ces frais ne sont comptés qu'une fois.</p>
-      </div>
-    </section>
-
-    <section class="section" style="padding-top: 0">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Parcours complet</p>
-          <h2>Niveau 1 puis niveau 2.</h2>
-          <p>Douze mois en tout. Les frais d'inscription restent à 10&nbsp;000&nbsp;FCFA.</p>
-        </div>
-        <div class="grid-3">
-          <article class="price-card">
-            <p class="num">Comptant</p>
-            <p class="amount">370&nbsp;000 <span>FCFA</span></p>
-            <p>10&nbsp;000 + 210&nbsp;000 + 150&nbsp;000.</p>
-          </article>
-          <article class="price-card">
-            <p class="num">2 versements</p>
-            <p class="amount">375&nbsp;000 <span>FCFA</span></p>
-            <p>10&nbsp;000 + 220&nbsp;000 + 145&nbsp;000.</p>
-          </article>
-          <article class="price-card">
-            <p class="num">Mensuel</p>
-            <p class="amount">430&nbsp;000 <span>FCFA</span></p>
-            <p>10&nbsp;000 + 245&nbsp;000 + 175&nbsp;000.</p>
-          </article>
-        </div>
+        <div class="price-grid-courses" id="tarifs-grid"></div>
+        <p class="note" style="margin-top:18px">Tout compris = formation + 10&nbsp;000&nbsp;FCFA. Paiement via WhatsApp après réponse e-mail — jamais de numéro public sur le site.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="inscription.html">Choisir ma formule</a>
+          <a class="btn btn-primary" href="inscription.html">Choisir ma formation</a>
+          <a class="btn btn-ghost" href="index.html#ecoles">Voir les écoles</a>
         </div>
       </div>
     </section>
@@ -206,7 +99,10 @@
       <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a8.5 8.5 0 0 0-7.4 12.7L3 21l5.5-1.5A8.5 8.5 0 1 0 12 3zm0 2a6.5 6.5 0 0 1 5.7 9.6l-.3.5.4 1.6-1.6-.4-.5.3A6.5 6.5 0 1 1 12 5z"/></svg>
     </a>
   </div>
+  <script src="js/security.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/courses-data.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/tarifs-page.js"></script>
 </body>
 </html>

@@ -410,6 +410,71 @@ h1, h2, h3 {
   object-fit: cover;
 }
 .ambition.has-photo .num { margin-top: 4px; }
+
+.split-head {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 20px;
+  align-items: end;
+}
+.split-head > p { color: var(--ink-soft); margin: 0; }
+@media (max-width: 860px) {
+  .split-head { grid-template-columns: 1fr; }
+}
+.schools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 28px;
+}
+.school-card {
+  padding: 8px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.school-card .count {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.school-card h3 {
+  font-size: 1.55rem;
+  margin-bottom: 8px;
+}
+.school-card p {
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+  max-width: 36rem;
+}
+.program-list {
+  display: grid;
+  gap: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.program-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: end;
+  padding: 22px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.program-row:last-child { border-bottom: 0; }
+.program-row h3 { font-size: 1.35rem; margin: 6px 0 8px; }
+.program-row p { color: var(--ink-soft); max-width: 46rem; }
+.price-grid-courses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .schools-grid,
+  .price-grid-courses { grid-template-columns: 1fr; }
+  .program-row { flex-direction: column; align-items: start; }
+}
+
 .ambition .num {
   font-size: 0.85rem;
   font-weight: 800;

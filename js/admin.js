@@ -15,8 +15,15 @@
   ];
 
   const LEVELS = {
-    n1: "Niveau 1 — Fondations (7 mois)",
-    n2: "Niveau 2 — Spécialisation (5 mois)",
+    "bur-base": "Bureautique — Fondamentaux",
+    "bur-adv": "Excel avancé",
+    ux: "UX / UI Design",
+    web: "Web HTML/CSS/JS",
+    django: "Django",
+    git: "Git & GitHub",
+    algo: "Algorithmique",
+    n1: "Python Niveau 1",
+    n2: "Python Niveau 2",
     complet: "Parcours complet"
   };
 
@@ -43,10 +50,9 @@
   function expected(level, plan) {
     if (!level || !plan || plan === "conseil") return null;
     const fee = GOCODE.prices.inscription;
-    if (level === "n1") return fee + GOCODE.prices.n1[plan];
-    if (level === "n2") return fee + GOCODE.prices.n2[plan];
-    if (level === "complet") return fee + GOCODE.prices.n1[plan] + GOCODE.prices.n2[plan];
-    return null;
+    const pack = GOCODE.prices[level];
+    if (!pack || pack[plan] == null) return null;
+    return fee + Number(pack[plan]);
   }
 
   function labelOf(list, id) {

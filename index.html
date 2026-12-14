@@ -97,12 +97,50 @@
       </div>
     </section>
 
-    <section class="section section-white" id="formations">
+    <section class="section section-white" id="ecoles">
+      <div class="container">
+        <div class="section-head split-head">
+          <div>
+            <p class="eyebrow">En ligne · GocodE</p>
+            <h2>Choisissez votre école. Apprenez en ligne.</h2>
+          </div>
+          <p>Explorez tous les domaines : bureautique, design UX, web, Python — des bases aux projets certifiants.</p>
+        </div>
+        <div class="schools-grid">
+          <article class="school-card">
+            <p class="count">2 programmes</p>
+            <h3>École des outils bureautiques</h3>
+            <p>Word, Excel, PowerPoint et Google Workspace : du quotidien pro aux tableaux de bord avancés.</p>
+            <a class="course-link" href="ecole.html?id=bureautique">Découvrir l'école <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="school-card">
+            <p class="count">1 programme</p>
+            <h3>École de design UX/UI</h3>
+            <p>Recherche utilisateur, Figma, wireframes et interfaces prêtes pour le web.</p>
+            <a class="course-link" href="ecole.html?id=design">Découvrir l'école <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="school-card">
+            <p class="count">3 programmes</p>
+            <h3>École de développement web</h3>
+            <p>HTML, CSS, JavaScript, Django et GitHub pour publier et collaborer.</p>
+            <a class="course-link" href="ecole.html?id=web">Découvrir l'école <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="school-card">
+            <p class="count">4 programmes</p>
+            <h3>École Python &amp; data</h3>
+            <p>Algorithmique, Python, full-stack et IA : du premier script au projet pro.</p>
+            <a class="course-link" href="ecole.html?id=python">Découvrir l'école <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="formations">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Nos formations</p>
           <h2>Que voulez-vous apprendre&nbsp;?</h2>
-          <p>Choisissez un niveau ou recherchez une compétence. Comparez le contenu, la durée et le livrable de chaque formation.</p>
+          <p>Chaque parcours : leçons, QCM, projet réel, puis <strong>badge certifié</strong>. Prix différenciés selon la durée et le niveau.</p>
         </div>
 
         <div class="catalog-toolbar">
@@ -111,62 +149,20 @@
             <input id="course-search" type="search" placeholder="Formation ou compétence" aria-label="Rechercher une formation">
           </label>
           <div class="chips-row" role="group" aria-label="Filtres">
-            <button class="chip" type="button" data-filter="all" aria-pressed="true">Toutes les formations</button>
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">Toutes</button>
+            <button class="chip" type="button" data-filter="bureautique" aria-pressed="false">Bureautique</button>
+            <button class="chip" type="button" data-filter="ux" aria-pressed="false">UX Design</button>
+            <button class="chip" type="button" data-filter="web" aria-pressed="false">Web</button>
             <button class="chip" type="button" data-filter="python" aria-pressed="false">Python</button>
-            <button class="chip" type="button" data-filter="web" aria-pressed="false">Full-Stack</button>
-            <button class="chip" type="button" data-filter="ia" aria-pressed="false">IA &amp; Data</button>
             <button class="chip" type="button" data-filter="debutant" aria-pressed="false">Débutant</button>
           </div>
         </div>
-        <p class="catalog-count" id="catalog-count">3 formations correspondant à votre sélection</p>
-
-        <div class="course-grid" id="course-grid">
-          <article class="course-card" data-tags="python debutant sql git" data-title="Fondations du développeur Python POO UML SQL Pytest">
-            <div class="course-cover cover-n1">
-              <img src="assets/illustrations/card-niveau-1.jpg" alt="Apprenant en formation Python — fondations du développeur" width="640" height="360" loading="lazy">
-            </div>
-            <div class="course-body tone-lavender">
-              <div class="course-meta"><span>Développement</span><span>Niveau 1</span></div>
-              <h3>Les fondations du développeur</h3>
-              <p class="course-duration">7 mois</p>
-              <p>Logique, Python, POO, UML, SQL, Pytest et Git. Vous construisez une application console complète pour votre portfolio.</p>
-              <p class="course-goal">Reconversion · Premiers métiers tech</p>
-              <a class="course-link" href="formation-niveau-1.html">Voir la formation <span aria-hidden="true">↗</span></a>
-            </div>
-          </article>
-
-          <article class="course-card" data-tags="python web ia django" data-title="Spécialisation Full-Stack Django Machine Learning IA">
-            <div class="course-cover cover-n2">
-              <img src="assets/illustrations/card-niveau-2.jpg" alt="Formation Full-Stack et intelligence artificielle" width="640" height="360" loading="lazy">
-            </div>
-            <div class="course-body tone-peach">
-              <div class="course-meta"><span>Full-Stack &amp; IA</span><span>Niveau 2</span></div>
-              <h3>Spécialisation et applications pro</h3>
-              <p class="course-duration">5 mois</p>
-              <p>HTML, Tailwind, Django, Linux et scikit-learn. Vous livrez une application web de prédiction IA.</p>
-              <p class="course-goal">Profil hybride · Portfolio pro</p>
-              <a class="course-link" href="formation-niveau-2.html">Voir la formation <span aria-hidden="true">↗</span></a>
-            </div>
-          </article>
-
-          <article class="course-card" data-tags="python web ia debutant django" data-title="Parcours complet Expert junior Python Full-Stack IA">
-            <div class="course-cover cover-full">
-              <img src="assets/illustrations/card-complet.jpg" alt="Parcours complet expert junior Python" width="640" height="360" loading="lazy">
-            </div>
-            <div class="course-body tone-mint">
-              <div class="course-meta"><span>Parcours complet</span><span>12 mois</span></div>
-              <h3>Expert junior Python</h3>
-              <p class="course-duration">7 mois + 5 mois</p>
-              <p>Les deux niveaux enchaînés : des fondations jusqu'à une appli web IA. Deux livrables, un seul frais d'inscription.</p>
-              <p class="course-goal">Changement de carrière</p>
-              <a class="course-link" href="inscription.html?niveau=complet">S'inscrire au parcours <span aria-hidden="true">↗</span></a>
-            </div>
-          </article>
-        </div>
+        <p class="catalog-count" id="catalog-count">10 formations</p>
+        <div class="course-grid" id="course-grid"></div>
       </div>
     </section>
 
-    <section class="section" id="domaines">
+    <section class="section section-white" id="domaines">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Catalogue</p>
@@ -174,22 +170,22 @@
         </div>
         <div class="domains">
           <div class="domain">
-            <h3>Développement</h3>
-            <a href="formation-niveau-1.html">Fondations du développeur</a>
-            <a href="programme.html">Python · POO · Git</a>
-            <a href="formation-niveau-2.html">Full-Stack Django</a>
+            <h3>Bureautique</h3>
+            <a href="formation.html?id=bur-base">Formation bureautique</a>
+            <a href="formation.html?id=bur-adv">Excel avancé</a>
           </div>
           <div class="domain">
-            <h3>IA et données</h3>
-            <a href="formation-niveau-2.html">Machine learning</a>
-            <a href="programme.html">scikit-learn · prédiction</a>
-            <span>SQL avancé &amp; analyse</span>
+            <h3>Design &amp; web</h3>
+            <a href="formation.html?id=ux">UX / UI Figma</a>
+            <a href="formation.html?id=web">HTML · CSS · JS</a>
+            <a href="formation.html?id=django">Django</a>
+            <a href="formation.html?id=git">Git &amp; GitHub</a>
           </div>
           <div class="domain">
-            <h3>Pratique en ligne</h3>
-            <a href="cours/index.html">Leçons interactives</a>
-            <a href="cours/index.html">QCM notés</a>
-            <a href="cours/index.html">Validation de module</a>
+            <h3>Python &amp; data</h3>
+            <a href="formation.html?id=algo">Algorithmique</a>
+            <a href="formation-niveau-1.html">Fondations développeur</a>
+            <a href="formation-niveau-2.html">Full-Stack &amp; IA</a>
           </div>
           <div class="domain">
             <h3>Parcours</h3>
@@ -472,7 +468,9 @@
     </a>
   </div>
 
+  <script src="js/security.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/courses-data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/catalog.js"></script>
 </body>
