@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espace école — GocodE</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="admin">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
+      <nav id="site-nav" class="nav" aria-label="Navigation">
+        <a href="index.html">Retour au site</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <div id="gate" class="gate">
+      <form id="login-form" class="gate-card">
+        <p class="eyebrow">GocodE</p>
+        <h1>Espace école</h1>
+        <p>Suivi des apprenants : contact, paiement WhatsApp, accès aux cours.</p>
+        <label class="field">
+          <span>Mot de passe</span>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p id="login-error" class="form-status" hidden></p>
+        <button class="btn btn-primary" type="submit">Entrer</button>
+      </form>
+    </div>
+
+    <div id="app" class="container" hidden style="padding-bottom: 64px">
+      <header class="page-hero">
+        <p class="eyebrow">Suivi</p>
+        <h1>Les dossiers apprenants.</h1>
+        <p class="lede">Les formulaires arrivent sur gocode21@gmail.com. Créez une fiche ici pour suivre la réponse, le numéro WhatsApp envoyé, le paiement et l'ouverture des cours.</p>
+      </header>
+      <p id="security-note" class="warn" hidden>Conseil sécurité : changez le hash admin dans js/config.js, exportez souvent vos fiches JSON, et ne saisissez jamais de mots de passe bancaires ici. Sur GitHub Pages, les données restent dans le navigateur.</p>
+      <div id="stats" class="stats"></div>
+      <p id="backup-note" class="note" hidden></p>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Rechercher un nom, un e-mail, un numéro" aria-label="Rechercher">
+        <select id="filter-status" aria-label="Filtrer par statut"></select>
+        <button id="export-json" class="btn btn-ghost btn-sm" type="button">Sauvegarde JSON</button>
+        <button id="export-csv" class="btn btn-ghost btn-sm" type="button">Export CSV</button>
+        <label class="btn btn-ghost btn-sm">Importer JSON
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+        </label>
+        <button id="add-student" class="btn btn-primary btn-sm" type="button">Nouvelle fiche</button>
+        <button id="logout" class="btn btn-ghost btn-sm" type="button">Quitter</button>
+      </div>
+      <div id="table-wrap"></div>
+    </div>
+  </main>
+
+  <dialog id="student-dialog" class="panel">
+    <form id="student-form" class="dialog-body">
+      <h2 id="dialog-title">Nouvelle fiche</h2>
+      <input type="hidden" name="id">
+      <div class="form-row">
+        <label class="field"><span>Prénom</span><input name="prenom" required></label>
+        <label class="field"><span>Nom</span><input name="nom" required></label>
+      </div>
+      <div class="form-row">
+        <label class="field"><span>E-mail</span><input name="email" type="email"></label>
+        <label class="field"><span>Téléphone</span><input name="telephone" type="tel"></label>
+      </div>
+      <label class="field"><span>Ville</span><input name="ville"></label>
+      <label class="field"><span>Code d'accès cours</span><input name="accessCode" placeholder="Ex. MBA-2026A" pattern="[A-Za-z0-9\\-]{6,32}"></label>
+      <div class="form-row">
+        <label class="field"><span>Niveau</span><select name="niveau"></select></label>
+        <label class="field"><span>Formule</span><select name="formule"></select></label>
+      </div>
+      <label class="field"><span>Statut</span><select name="statut"></select></label>
+      <p id="amount-hint" class="note"></p>
+      <label class="field"><span>Notes</span><textarea name="notes" placeholder="Ex. numéro WhatsApp envoyé le 12 mars, 1er versement reçu."></textarea></label>
+      <div class="dialog-actions">
+        <button id="delete-student" class="linkish" type="button" hidden>Supprimer</button>
+        <span style="display:flex; gap:8px">
+          <button id="close-dialog" class="btn btn-ghost btn-sm" type="button">Fermer</button>
+          <button class="btn btn-primary btn-sm" type="submit">Enregistrer</button>
+        </span>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/security.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

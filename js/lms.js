@@ -1,0 +1,407 @@
+(function () {
+  const KEY = "gocode.lms.v1";
+  const SESSION = "gocode.lms.session";
+  const data = window.LMS_DATA;
+  if (!data) return;
+
+  const store = {
+    load() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || { learners: {} }; }
+      catch { return { learners: {} }; }
+    },
+    save(db) { localStorage.setItem(KEY, JSON.stringify(db)); },
+    session() {
+      try { return JSON.parse(sessionStorage.getItem(SESSION)); }
+      catch { return null; }
+    },
+    setSession(value) {
+      if (!value) sessionStorage.removeItem(SESSION);
+      else sessionStorage.setItem(SESSION, JSON.stringify(value));
+    }
+  };
+
+  function learnerKey(code) {
+    return String(code || "").trim().toUpperCase();
+  }
+
+  function ensureLearner(code, name) {
+    const db = store.load();
+    const id = learnerKey(code);
+    if (!db.learners[id]) {
+      db.learners[id] = {
+        code: id,
+        name: name || (id === data.demoCode ? "Apprenant démo" : "Apprenant"),
+        niveau: "n1",
+        progress: {},
+        createdAt: new Date().toISOString()
+      };
+      store.save(db);
+    }
+    return db.learners[id];
+  }
+
+  function getLearner() {
+    const session = store.session();
+    if (!session?.code) return null;
+    const db = store.load();
+    return db.learners[learnerKey(session.code)] || null;
+  }
+
+  function updateLearner(mutator) {
+    const session = store.session();
+    if (!session?.code) return null;
+    const db = store.load();
+    const id = learnerKey(session.code);
+    const learner = db.learners[id];
+    if (!learner) return null;
+    mutator(learner);
+    learner.updatedAt = new Date().toISOString();
+    store.save(db);
+    return learner;
+  }
+
+  function moduleProgress(learner, moduleId) {
+    const current = learner.progress[moduleId] || {};
+    return {
+      lessonsDone: Array.isArray(current.lessonsDone) ? current.lessonsDone : [],
+      labsDone: Array.isArray(current.labsDone) ? current.labsDone : [],
+      labScores: current.labScores || {},
+      quizScore: current.quizScore ?? null,
+      quizPassed: !!current.quizPassed,
+      validationScore: current.validationScore ?? null,
+      validationPassed: !!current.validationPassed
+    };
+  }
+
+  function labsForModule(moduleId) {
+    return (window.LAB_DATA?.labs || []).filter((lab) => lab.moduleId === moduleId);
+  }
+
+  function courseStats(learner, course) {
+    let lessons = 0;
+    let lessonsDone = 0;
+    let modulesDone = 0;
+    let scoreSum = 0;
+    let scoreCount = 0;
+    course.modules.forEach((module) => {
+      lessons += module.lessons.length;
+      const progress = moduleProgress(learner, module.id);
+      lessonsDone += progress.lessonsDone.length;
+      if (progress.validationPassed) modulesDone += 1;
+      if (typeof progress.quizScore === "number") {
+        scoreSum += progress.quizScore;
+        scoreCount += 1;
+      }
+      if (typeof progress.validationScore === "number") {
+        scoreSum += progress.validationScore;
+        scoreCount += 1;
+      }
+    });
+    return {
+      lessons,
+      lessonsDone,
+      modulesDone,
+      modules: course.modules.length,
+      avgScore: scoreCount ? Math.round(scoreSum / scoreCount) : null,
+      percent: lessons ? Math.round((lessonsDone / lessons) * 100) : 0
+    };
+  }
+
+  function isModuleUnlocked(learner, course, index) {
+    if (index === 0) return true;
+    const previous = course.modules[index - 1];
+    return moduleProgress(learner, previous.id).validationPassed;
+  }
+
+  function scoreQuiz(questions, answers) {
+    let good = 0;
+    questions.forEach((item, index) => {
+      if (Number(answers[index]) === item.answer) good += 1;
+    });
+    const percent = Math.round((good / questions.length) * 100);
+    return { good, total: questions.length, percent };
+  }
+
+  function qsModule() {
+    return window.GocodESecurity ? GocodESecurity.safeModuleId() : "";
+  }
+  function qsLesson() {
+    return window.GocodESecurity ? GocodESecurity.safeLessonId() : "";
+  }
+  function qsType() {
+    return window.GocodESecurity ? GocodESecurity.safeExerciseType() : "quiz";
+  }
+
+  function renderGate() {
+    const gate = document.getElementById("lms-gate");
+    const app = document.getElementById("lms-app");
+    if (!gate || !app) return;
+    const learner = getLearner();
+    if (learner) {
+      gate.hidden = true;
+      app.hidden = false;
+      return learner;
+    }
+    gate.hidden = false;
+    app.hidden = true;
+    document.getElementById("lms-login")?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const raw = document.getElementById("access-code").value;
+      const code = window.GocodESecurity ? GocodESecurity.safeAccessCode(raw) : learnerKey(raw);
+      const error = document.getElementById("lms-login-error");
+      if (!code) {
+        error.hidden = false;
+        error.textContent = "Code invalide. Utilisez DEMO-GOCODE ou un code reçu après paiement (lettres, chiffres, tirets).";
+        return;
+      }
+      ensureLearner(code);
+      store.setSession({ code });
+      location.reload();
+    });
+    return null;
+  }
+
+  function renderDashboard() {
+    const learner = renderGate();
+    if (!learner) return;
+    const course = data.niveaux[learner.niveau];
+    const stats = courseStats(learner, course);
+    const nameNode = document.getElementById("learner-name");
+    const statsNode = document.getElementById("learner-stats");
+    const list = document.getElementById("module-list");
+    if (nameNode) nameNode.textContent = learner.name;
+    if (statsNode) {
+      statsNode.innerHTML = `
+        <article class="stat"><b>${stats.percent}%</b><span>Leçons avancées</span></article>
+        <article class="stat"><b>${stats.modulesDone}/${stats.modules}</b><span>Modules validés</span></article>
+        <article class="stat"><b>${stats.avgScore === null ? "—" : stats.avgScore + "%"}</b><span>Score moyen</span></article>
+        <article class="stat"><b>${stats.lessonsDone}/${stats.lessons}</b><span>Leçons terminées</span></article>
+      `;
+    }
+    if (!list) return;
+    list.replaceChildren();
+    course.modules.forEach((module, index) => {
+      const progress = moduleProgress(learner, module.id);
+      const unlocked = isModuleUnlocked(learner, course, index);
+      const card = document.createElement("article");
+      card.className = "module-card" + (unlocked ? "" : " is-locked");
+      const lessonRatio = `${progress.lessonsDone.length}/${module.lessons.length}`;
+      card.innerHTML = `
+        <div class="module-top">
+          <p class="num">${module.month}</p>
+          ${progress.validationPassed ? '<span class="pill ok">Validé</span>' : unlocked ? '<span class="pill">Ouvert</span>' : '<span class="pill">Verrouillé</span>'}
+        </div>
+        <h3>${module.title}</h3>
+        <p>${module.summary}</p>
+        <div class="progress-line"><span style="width:${Math.round((progress.lessonsDone.length / module.lessons.length) * 100)}%"></span></div>
+        <p class="module-meta">Leçons ${lessonRatio} · QCM ${progress.quizScore === null ? "—" : progress.quizScore + "%"} · Validation ${progress.validationScore === null ? "—" : progress.validationScore + "%"}</p>
+        <div class="module-actions"></div>
+      `;
+      const actions = card.querySelector(".module-actions");
+      if (unlocked) {
+        const open = document.createElement("a");
+        open.className = "btn btn-primary btn-sm";
+        open.href = "module.html?id=" + encodeURIComponent(module.id);
+        open.textContent = progress.validationPassed ? "Revoir le module" : "Continuer";
+        actions.append(open);
+      } else {
+        const hint = document.createElement("p");
+        hint.className = "lock-hint";
+        hint.textContent = "Validez le module précédent pour débloquer celui-ci.";
+        actions.append(hint);
+      }
+      list.append(card);
+    });
+  }
+
+  function renderModule() {
+    const learner = renderGate();
+    if (!learner) return;
+    const course = data.niveaux[learner.niveau];
+    const module = course.modules.find((item) => item.id === qsModule());
+    const root = document.getElementById("module-root");
+    if (!module || !root) {
+      if (root) root.innerHTML = "<p class='empty panel'>Module introuvable ou identifiant non autorisé.</p>";
+      return;
+    }
+    const index = course.modules.findIndex((item) => item.id === module.id);
+    if (!isModuleUnlocked(learner, course, index)) {
+      root.innerHTML = "<p class='empty panel'>Ce module est encore verrouillé.</p>";
+      return;
+    }
+    const progress = moduleProgress(learner, module.id);
+    const lessonsDone = new Set(progress.lessonsDone);
+    const moduleLabs = labsForModule(module.id);
+    const labsDone = new Set(progress.labsDone);
+    const labsReady = moduleLabs.every((lab) => labsDone.has(lab.id));
+    root.innerHTML = `
+      <p class="eyebrow">${module.month}</p>
+      <h1>${module.title}</h1>
+      <p class="lede">${module.summary}</p>
+      <div class="score-band">
+        <div><strong>Leçons</strong><span>${progress.lessonsDone.length}/${module.lessons.length}</span></div>
+        <div><strong>Labs code</strong><span>${progress.labsDone.length}/${moduleLabs.length || 0}</span></div>
+        <div><strong>QCM / Validation</strong><span>${progress.quizScore === null ? "—" : progress.quizScore + "%"} · ${progress.validationScore === null ? "—" : progress.validationScore + "%"}</span></div>
+      </div>
+      <h2>Leçons</h2>
+      <div class="lesson-list" id="lesson-list"></div>
+      <h2>Labs Python (temps réel)</h2>
+      <p class="lede" style="margin-bottom:12px">Écrivez le code à gauche, voyez le résultat à droite. Tous les labs du module doivent être validés avant le QCM.</p>
+      <div class="lesson-list" id="lab-list"></div>
+      <h2>Entraînement QCM</h2>
+      <p class="lede" style="margin-bottom:12px">Score minimum : ${data.passQuiz}%. ${labsReady ? "" : "Terminez d'abord les labs code."}</p>
+      <a class="btn btn-ghost ${labsReady ? "" : "is-disabled"}" href="${labsReady ? `exercice.html?module=${module.id}&type=quiz` : "#"}">Lancer le QCM</a>
+      <h2 style="margin-top:28px">Validation des compétences</h2>
+      <p class="lede" style="margin-bottom:12px">Score minimum : ${data.passValidation}%. Débloque le module suivant.</p>
+      <a class="btn btn-primary ${progress.quizPassed ? "" : "is-disabled"}" href="${progress.quizPassed ? `exercice.html?module=${module.id}&type=validation` : "#"}">Passer la validation</a>
+    `;
+    const list = root.querySelector("#lesson-list");
+    module.lessons.forEach((lesson, lessonIndex) => {
+      const done = lessonsDone.has(lesson.id);
+      const row = document.createElement("a");
+      row.className = "lesson-row";
+      row.href = "lecon.html?module=" + module.id + "&lecon=" + lesson.id;
+      row.innerHTML = `<span class="lesson-index">${String(lessonIndex + 1).padStart(2, "0")}</span><span><strong></strong><small></small></span><span class="lesson-state"></span>`;
+      row.querySelector("strong").textContent = lesson.title;
+      row.querySelector("small").textContent = lesson.minutes + " min";
+      row.querySelector(".lesson-state").textContent = done ? "Terminée" : "À lire";
+      list.append(row);
+    });
+    const labList = root.querySelector("#lab-list");
+    moduleLabs.forEach((lab, labIndex) => {
+      const done = labsDone.has(lab.id);
+      const row = document.createElement("a");
+      row.className = "lesson-row";
+      row.href = "lab.html?lab=" + encodeURIComponent(lab.id);
+      row.innerHTML = `<span class="lesson-index">${String(labIndex + 1).padStart(2, "0")}</span><span><strong></strong><small></small></span><span class="lesson-state"></span>`;
+      row.querySelector("strong").textContent = lab.title;
+      row.querySelector("small").textContent = lab.minutes + " min · code live";
+      row.querySelector(".lesson-state").textContent = done ? ("Réussi · " + (progress.labScores[lab.id] || 100) + "%") : "À coder";
+      labList.append(row);
+    });
+    if (!moduleLabs.length) {
+      const empty = document.createElement("p");
+      empty.className = "note";
+      empty.textContent = "Pas encore de lab sur ce module.";
+      labList.append(empty);
+    }
+  }
+
+  function renderLesson() {
+    const learner = renderGate();
+    if (!learner) return;
+    const course = data.niveaux[learner.niveau];
+    const module = course.modules.find((item) => item.id === qsModule());
+    const lesson = module?.lessons.find((item) => item.id === qsLesson());
+    const root = document.getElementById("lesson-root");
+    if (!module || !lesson || !root) {
+      if (root) root.innerHTML = "<p class='empty panel'>Leçon introuvable.</p>";
+      return;
+    }
+    root.innerHTML = `
+      <p class="eyebrow">${module.title}</p>
+      <h1>${lesson.title}</h1>
+      <p class="lede">${lesson.minutes} minutes de lecture active.</p>
+      <article class="lesson-body panel">${lesson.content}</article>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="mark-done" type="button">Marquer comme terminée</button>
+        <a class="btn btn-ghost" href="module.html?id=${module.id}">Retour au module</a>
+      </div>
+      <p id="lesson-status" class="note" hidden></p>
+    `;
+    document.getElementById("mark-done").addEventListener("click", () => {
+      updateLearner((current) => {
+        const progress = moduleProgress(current, module.id);
+        if (!progress.lessonsDone.includes(lesson.id)) progress.lessonsDone.push(lesson.id);
+        current.progress[module.id] = progress;
+      });
+      const status = document.getElementById("lesson-status");
+      status.hidden = false;
+      status.textContent = "Leçon enregistrée. Votre progression a été mise à jour.";
+    });
+  }
+
+  function renderExercise() {
+    const learner = renderGate();
+    if (!learner) return;
+    const course = data.niveaux[learner.niveau];
+    const module = course.modules.find((item) => item.id === qsModule());
+    const type = qsType();
+    const pack = module?.[type];
+    const root = document.getElementById("exercise-root");
+    if (!module || !pack || !root) {
+      if (root) root.innerHTML = "<p class='empty panel'>Exercice introuvable.</p>";
+      return;
+    }
+    const progress = moduleProgress(learner, module.id);
+    if (type === "validation" && !progress.quizPassed) {
+      root.innerHTML = "<p class='empty panel'>Réussissez d'abord le QCM d'entraînement.</p>";
+      return;
+    }
+    const pass = type === "validation" ? data.passValidation : data.passQuiz;
+    root.innerHTML = `
+      <p class="eyebrow">${module.title}</p>
+      <h1>${pack.title}</h1>
+      <p class="lede">Répondez à toutes les questions. Correction immédiate. Score minimum : ${pass}%.</p>
+      <form id="quiz-form" class="quiz-form"></form>
+      <div class="hero-actions">
+        <button class="btn btn-primary" type="submit" form="quiz-form">Valider mes réponses</button>
+        <a class="btn btn-ghost" href="module.html?id=${module.id}">Retour au module</a>
+      </div>
+      <div id="quiz-result" class="quiz-result" hidden></div>
+    `;
+    const form = document.getElementById("quiz-form");
+    pack.questions.forEach((item, index) => {
+      const fieldset = document.createElement("fieldset");
+      fieldset.className = "quiz-item";
+      const legend = document.createElement("legend");
+      legend.textContent = (index + 1) + ". " + item.q;
+      fieldset.append(legend);
+      item.choices.forEach((choice, choiceIndex) => {
+        const label = document.createElement("label");
+        label.className = "quiz-choice";
+        label.innerHTML = `<input type="radio" name="q${index}" value="${choiceIndex}" required> <span>${choice}</span>`;
+        fieldset.append(label);
+      });
+      form.append(fieldset);
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answers = pack.questions.map((_, index) => form.elements["q" + index].value);
+      const result = scoreQuiz(pack.questions, answers);
+      const passed = result.percent >= pass;
+      updateLearner((current) => {
+        const next = moduleProgress(current, module.id);
+        if (type === "quiz") {
+          next.quizScore = result.percent;
+          next.quizPassed = passed;
+        } else {
+          next.validationScore = result.percent;
+          next.validationPassed = passed;
+        }
+        current.progress[module.id] = next;
+      });
+      const box = document.getElementById("quiz-result");
+      box.hidden = false;
+      box.className = "quiz-result " + (passed ? "is-pass" : "is-fail");
+      box.innerHTML = `
+        <p class="score-big">${result.percent}%</p>
+        <p><strong>${result.good}/${result.total}</strong> bonnes réponses · ${passed ? "Objectif atteint" : "Objectif non atteint"}</p>
+        <p>${passed ? (type === "validation" ? "Module validé. Le suivant est débloqué." : "Vous pouvez passer la validation du module.") : "Relisez les leçons, puis retentez."}</p>
+        <a class="btn btn-primary btn-sm" href="module.html?id=${module.id}">Retour au module</a>
+      `;
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  document.getElementById("lms-logout")?.addEventListener("click", () => {
+    store.setSession(null);
+    location.href = "index.html";
+  });
+
+  const page = document.body.dataset.lms;
+  if (page === "dashboard") renderDashboard();
+  if (page === "module") renderModule();
+  if (page === "lesson") renderLesson();
+  if (page === "exercise") renderExercise();
+})();

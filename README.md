@@ -1,0 +1,52 @@
+# GocodE
+
+École en ligne Python / Full-Stack / IA — site public + inscription + espace apprenant (leçons, labs code temps réel, QCM, validation).
+
+## En ligne
+
+Après déploiement GitHub Pages, l'URL ressemble à :
+
+`https://orphee19.github.io/gocode-ecole/`
+
+## Inscriptions
+
+Formulaire → `gocode21@gmail.com` (FormSubmit).  
+Activer le lien **Activate Form** reçu au premier envoi.
+
+Paiement : numéro WhatsApp envoyé par e-mail après la demande (jamais affiché sur le site).
+
+## Espace apprenant
+
+`cours/index.html`
+
+- Code démo : `DEMO-GOCODE`
+- Parcours : leçons → **labs Python live** (éditeur + résultat) → QCM (70 %) → validation module (80 %)
+- Progression stockée dans le navigateur de l'apprenant
+
+## Espace école (admin)
+
+`admin.html`
+
+- Mot de passe actuel : `GocodE-Admin-2026!`
+- Seul le **hash SHA-256** est dans `js/config.js` (pas le mot de passe en clair)
+- Pour changer le mot de passe : calculez le SHA-256 du nouveau mot de passe et remplacez `adminPasswordHash`
+
+Les fiches apprenants sont locales au navigateur : exportez souvent en JSON/CSV.
+
+## Sécurité (GitHub Pages)
+
+Ce site est **statique** : pas de base SQL serveur, donc pas d'injection SQL classique.
+
+Protections en place :
+
+- paramètres d'URL filtrés (liste blanche des modules / labs / leçons)
+- rejet des caractères d'injection dans les query strings
+- nettoyage des champs formulaire / fiches admin
+- mot de passe admin stocké en hash
+- exécution Python des labs **isolée dans le navigateur** (Pyodide), pas sur un serveur
+
+Limite importante : sur un site 100 % GitHub Pages, un attaquant motivé peut encore inspecter le JavaScript. Pour une sécurité bancaire / comptes multi-appareils, il faudra plus tard un backend (auth serveur). Pour le lancement, exportez vos données et changez le mot de passe admin dès la mise en ligne.
+
+## Labs code
+
+8 exercices progressifs (print → variables → if → boucles → fonctions → listes → dict → mini-projet).

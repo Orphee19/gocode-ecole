@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Python — GocodE</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lms.css">
+  <link rel="stylesheet" href="../css/lab.css">
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
+      <nav class="nav">
+        <a href="index.html">Mes cours</a>
+        <a id="back-module" href="index.html">Module</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="lab-root" class="container lms-shell">
+    <div class="lab-head">
+      <div>
+        <p class="eyebrow">Lab temps réel</p>
+        <h1 id="lab-title">Exercice</h1>
+        <p id="lab-goal" class="lede"></p>
+        <p id="lab-meta" class="note" style="display:inline-block"></p>
+      </div>
+      <p id="lab-status" class="note">Préparation de l'environnement…</p>
+    </div>
+
+    <div class="lab-layout">
+      <section class="lab-pane">
+        <header>
+          <strong>Énoncé &amp; code</strong>
+          <span>Python</span>
+        </header>
+        <pre id="lab-prompt" class="lab-prompt"></pre>
+        <textarea id="lab-editor" spellcheck="false" aria-label="Éditeur Python"></textarea>
+        <div class="lab-actions">
+          <button class="btn btn-ghost btn-sm" id="lab-run" type="button">Exécuter</button>
+          <button class="btn btn-primary btn-sm" id="lab-submit" type="button">Soumettre</button>
+          <button class="btn btn-ghost btn-sm" id="lab-hint" type="button">Indice</button>
+          <button class="btn btn-ghost btn-sm" id="lab-reset" type="button">Réinitialiser</button>
+        </div>
+      </section>
+
+      <section class="lab-pane">
+        <header>
+          <strong>Résultat</strong>
+          <span>Console + tests</span>
+        </header>
+        <pre id="lab-output">(le résultat s'affiche ici)</pre>
+        <ul id="lab-tests" aria-live="polite"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/security.js"></script>
+  <script src="../js/lab-data.js"></script>
+  <script src="../js/lab-runner.js"></script>
+</body>
+</html>

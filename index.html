@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GocodE — Formation Python Full-Stack &amp; IA</title>
+  <meta name="description" content="GocodE forme en ligne les développeurs Python, Django et IA. 80 % de pratique, projets concrets, depuis chez vous.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="accueil">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <div class="topbar">Python · Full-Stack · IA — <a href="#formations">Découvrir les formations</a></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
+      <nav id="site-nav" class="nav" aria-label="Navigation">
+        <a href="index.html" data-nav="accueil">Accueil</a>
+        <a href="index.html#formations" data-nav="formations">Formations</a>
+        <a href="programme.html" data-nav="programme">Programme</a>
+        <a href="tarifs.html" data-nav="tarifs">Tarifs</a>
+        <a href="index.html#debouches">Débouchés</a>
+        <a href="cours/index.html" data-nav="cours">Mes cours</a>
+        <a class="nav-phone" data-bind="phone" href="tel:+24166080178">066 08 01 78</a>
+        <a class="btn btn-dark btn-sm desktop-cta" href="inscription.html" data-nav="inscription">S'inscrire</a>
+      </nav>
+      <div class="header-tools">
+        <a class="btn btn-primary btn-sm header-cta" href="inscription.html">S'inscrire</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="sr-only">Ouvrir le menu</span>
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Apprenez Python.<br><span class="red">Construisez la suite.</span></h1>
+          <p class="lede">Réalisez des projets concrets en développement, bases de données et IA. 80&nbsp;% de pratique, depuis chez vous, avec un portfolio à la clé.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#formations">Découvrir les formations <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost" href="inscription.html">Parler à un conseiller</a>
+          </div>
+          <a class="hero-help" href="#apprentissage">Comment se déroule l'apprentissage&nbsp;?</a>
+        </div>
+        <aside class="media-card has-photo" aria-label="Aperçu de la formation">
+          <img class="media-photo" src="assets/illustrations/hero-apprenant.jpg" alt="Apprenant en formation Python en ligne" width="800" height="600">
+          <div class="media-art" aria-hidden="true"></div>
+          <div class="media-content">
+            <span class="media-pill">80&nbsp;% pratique</span>
+            <p class="live-badge"><i></i> Formation en ligne · score en direct</p>
+            <h2>Expert junior Python</h2>
+            <p>Full-Stack &amp; IA · leçons, QCM notés, validation de module.</p>
+            <div class="media-tags">
+              <span>Python</span>
+              <span>Django</span>
+              <span>SQL</span>
+              <span>scikit-learn</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Objectifs</p>
+          <h2>Une formation pour chaque ambition.</h2>
+        </div>
+        <div class="ambition-grid">
+          <article class="ambition">
+            <p class="num">01</p>
+            <h3>Préparer votre reconversion</h3>
+            <p>Partir des bases, sans diplôme informatique exigé, et construire un premier portfolio solide.</p>
+          </article>
+          <article class="ambition">
+            <p class="num">02</p>
+            <h3>Développer une compétence</h3>
+            <p>Viser un rôle junior : back-end Python, full-stack, ou support logiciel.</p>
+          </article>
+          <article class="ambition">
+            <p class="num">03</p>
+            <h3>Lancer votre projet</h3>
+            <p>Freelance, projet personnel ou début de startup, avec une application que vous portez.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="formations">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Nos formations</p>
+          <h2>Que voulez-vous apprendre&nbsp;?</h2>
+          <p>Choisissez un niveau ou recherchez une compétence. Comparez le contenu, la durée et le livrable de chaque formation.</p>
+        </div>
+
+        <div class="catalog-toolbar">
+          <label class="searchbox">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="course-search" type="search" placeholder="Formation ou compétence" aria-label="Rechercher une formation">
+          </label>
+          <div class="chips-row" role="group" aria-label="Filtres">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">Toutes les formations</button>
+            <button class="chip" type="button" data-filter="python" aria-pressed="false">Python</button>
+            <button class="chip" type="button" data-filter="web" aria-pressed="false">Full-Stack</button>
+            <button class="chip" type="button" data-filter="ia" aria-pressed="false">IA &amp; Data</button>
+            <button class="chip" type="button" data-filter="debutant" aria-pressed="false">Débutant</button>
+          </div>
+        </div>
+        <p class="catalog-count" id="catalog-count">3 formations correspondant à votre sélection</p>
+
+        <div class="course-grid" id="course-grid">
+          <article class="course-card" data-tags="python debutant sql git" data-title="Fondations du développeur Python POO UML SQL Pytest">
+            <div class="course-cover cover-n1" aria-hidden="true"></div>
+            <div class="course-body tone-lavender">
+              <div class="course-meta"><span>Développement</span><span>Niveau 1</span></div>
+              <h3>Les fondations du développeur</h3>
+              <p class="course-duration">7 mois</p>
+              <p>Logique, Python, POO, UML, SQL, Pytest et Git. Vous construisez une application console complète pour votre portfolio.</p>
+              <p class="course-goal">Reconversion · Premiers métiers tech</p>
+              <a class="course-link" href="formation-niveau-1.html">Voir la formation <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="course-card" data-tags="python web ia django" data-title="Spécialisation Full-Stack Django Machine Learning IA">
+            <div class="course-cover cover-n2" aria-hidden="true"></div>
+            <div class="course-body tone-peach">
+              <div class="course-meta"><span>Full-Stack &amp; IA</span><span>Niveau 2</span></div>
+              <h3>Spécialisation et applications pro</h3>
+              <p class="course-duration">5 mois</p>
+              <p>HTML, Tailwind, Django, Linux et scikit-learn. Vous livrez une application web de prédiction IA.</p>
+              <p class="course-goal">Profil hybride · Portfolio pro</p>
+              <a class="course-link" href="formation-niveau-2.html">Voir la formation <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="course-card" data-tags="python web ia debutant django" data-title="Parcours complet Expert junior Python Full-Stack IA">
+            <div class="course-cover cover-full" aria-hidden="true"></div>
+            <div class="course-body tone-mint">
+              <div class="course-meta"><span>Parcours complet</span><span>12 mois</span></div>
+              <h3>Expert junior Python</h3>
+              <p class="course-duration">7 mois + 5 mois</p>
+              <p>Les deux niveaux enchaînés : des fondations jusqu'à une appli web IA. Deux livrables, un seul frais d'inscription.</p>
+              <p class="course-goal">Changement de carrière</p>
+              <a class="course-link" href="inscription.html?niveau=complet">S'inscrire au parcours <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="domaines">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Catalogue</p>
+          <h2>Formations par domaine</h2>
+        </div>
+        <div class="domains">
+          <div class="domain">
+            <h3>Développement</h3>
+            <a href="formation-niveau-1.html">Fondations du développeur</a>
+            <a href="programme.html">Python · POO · Git</a>
+            <a href="formation-niveau-2.html">Full-Stack Django</a>
+          </div>
+          <div class="domain">
+            <h3>IA et données</h3>
+            <a href="formation-niveau-2.html">Machine learning</a>
+            <a href="programme.html">scikit-learn · prédiction</a>
+            <span>SQL avancé &amp; analyse</span>
+          </div>
+          <div class="domain">
+            <h3>Pratique en ligne</h3>
+            <a href="cours/index.html">Leçons interactives</a>
+            <a href="cours/index.html">QCM notés</a>
+            <a href="cours/index.html">Validation de module</a>
+          </div>
+          <div class="domain">
+            <h3>Parcours</h3>
+            <a href="inscription.html?niveau=n1">Niveau 1 · 7 mois</a>
+            <a href="inscription.html?niveau=n2">Niveau 2 · 5 mois</a>
+            <a href="inscription.html?niveau=complet">Parcours complet</a>
+          </div>
+        </div>
+        <p class="hashtag" aria-hidden="true">#LearnByMaking</p>
+      </div>
+    </section>
+
+    <section class="section section-black" id="methode">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Learn by making, aussi à distance</p>
+          <h2>Ne vous arrêtez pas à « j'ai compris ».</h2>
+          <p>Sur GocodE, chaque module combine cours, exercices et validation. Le score s'affiche au fur et à mesure.</p>
+        </div>
+        <div class="method-grid">
+          <article class="method">
+            <p class="num">01</p>
+            <h3>Comprendre</h3>
+            <p>Explorez une notion dans la leçon et repérez ce qu'elle permet de faire.</p>
+          </article>
+          <article class="method">
+            <p class="num">02</p>
+            <h3>S'entraîner</h3>
+            <p>Testez-vous avec des QCM et exercices. Correction immédiate, score visible.</p>
+          </article>
+          <article class="method">
+            <p class="num">03</p>
+            <h3>Valider</h3>
+            <p>À la fin du module : exercice de validation des compétences acquises.</p>
+          </article>
+          <article class="method">
+            <p class="num">04</p>
+            <h3>Construire</h3>
+            <p>Projet de fin de niveau : une application réelle pour votre portfolio.</p>
+          </article>
+        </div>
+        <div class="method-visual">
+          <img src="assets/illustrations/qcm-score.jpg" alt="Illustration QCM et suivi de score sur ordinateur et téléphone" width="1200" height="675">
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-light" href="cours/index.html">Essayer l'espace cours (démo)</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-black" id="en-ligne" style="padding-top: 0">
+      <div class="container online-grid">
+        <figure class="online-photo">
+          <img src="assets/illustrations/mentorat-en-ligne.jpg" alt="Accompagnement en ligne entre apprenant et mentor" width="800" height="600">
+        </figure>
+        <div>
+          <p class="eyebrow">L'écran change. Pas l'accompagnement.</p>
+          <h2>En ligne ne veut pas dire seul.</h2>
+          <p class="lede" style="color:rgba(255,255,255,.78)">La formation se fait principalement en ligne. Vous avancez dans un cadre structuré, avec des exercices validés sur le site.</p>
+          <div class="online-steps">
+            <article>
+              <p class="num">01 / APPRENDRE</p>
+              <h3>Un cadre pour progresser</h3>
+              <p>Programme structuré, depuis chez vous, à votre rythme.</p>
+            </article>
+            <article>
+              <p class="num">02 / PRATIQUER</p>
+              <h3>Des compétences qui prennent forme</h3>
+              <p>QCM, exercices, score, puis projet concret dans le portfolio.</p>
+            </article>
+            <article>
+              <p class="num">03 / ACCÉDER</p>
+              <h3>Après inscription et paiement</h3>
+              <p>Formulaire → e-mail → WhatsApp de règlement → code d'accès aux cours.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-blue" id="impact">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Ancrée au Gabon. Ouverte en ligne.</p>
+          <h2>Apprenez, pratiquez et avancez avec un score clair.</h2>
+          <p>GocodE suit votre progression module par module : leçons lues, QCM réussis, validations obtenues.</p>
+        </div>
+        <div class="impact-grid">
+          <article class="impact">
+            <p class="big">80%</p>
+            <h3>De pratique</h3>
+            <p>Le cœur du parcours : exercices, projets, validation — pas seulement de la théorie.</p>
+          </article>
+          <article class="impact">
+            <p class="big">70%</p>
+            <h3>Pour réussir un QCM</h3>
+            <p>Chaque entraînement est noté. En dessous du seuil, vous révisez et vous retentez.</p>
+            <a href="cours/index.html">Voir un module</a>
+          </article>
+          <article class="impact">
+            <p class="big">80%</p>
+            <h3>Pour valider un module</h3>
+            <p>L'exercice final débloque le module suivant. Comme sur les grandes plateformes.</p>
+            <a href="cours/index.html">Tester la démo</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="metrics">
+          <p class="metrics-label">Indicateurs du parcours GocodE · formation en ligne</p>
+          <div class="metrics-grid">
+            <article class="metric">
+              <p class="big">3</p>
+              <strong>Modules déjà interactifs</strong>
+              <span>Niveau 1 en démo · QCM + validation</span>
+            </article>
+            <article class="metric">
+              <p class="big">12</p>
+              <strong>Mois de parcours complet</strong>
+              <span>7 mois de fondations + 5 mois Full-Stack &amp; IA</span>
+            </article>
+            <article class="metric">
+              <p class="big">2</p>
+              <strong>Projets portfolio</strong>
+              <span>Application console puis appli web de prédiction IA</span>
+            </article>
+          </div>
+          <div class="metrics-links">
+            <a href="cours/index.html">Découvrir l'espace cours →</a>
+            <a href="inscription.html">Parler à un conseiller →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="apprentissage" style="padding-top: 0">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Inscription</p>
+          <h2>Comment se déroule l'accès.</h2>
+          <p>Le numéro WhatsApp de paiement n'est pas affiché ici. Il vous est envoyé par e-mail après le formulaire.</p>
+        </div>
+        <div class="step-grid">
+          <article class="step">
+            <p class="num">1</p>
+            <h3>Vous choisissez une formation</h3>
+            <p>Niveau 1, niveau 2 ou parcours complet. Le détail et les tarifs sont en clair sur le site.</p>
+          </article>
+          <article class="step">
+            <p class="num">2</p>
+            <h3>Vous envoyez le formulaire</h3>
+            <p>La demande arrive à gocode21@gmail.com. GocodE vous répond avec le WhatsApp de règlement.</p>
+          </article>
+          <article class="step">
+            <p class="num">3</p>
+            <h3>L'accès cours s'ouvre</h3>
+            <p>Après paiement, vous recevez un code. Leçons, QCM et validations sont sur le site.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-ink" id="debouches">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow light">Débouchés</p>
+          <h2>Ce vers quoi le parcours vous prépare.</h2>
+          <p>La formation rend ces rôles accessibles. Elle ne promet pas un poste : elle vous donne les projets et les compétences pour les viser.</p>
+        </div>
+        <div class="jobs">
+          <div class="job-col">
+            <p class="num">Après le niveau 1</p>
+            <h3>Entrer dans le métier</h3>
+            <article class="job"><strong>Technicien support logiciel</strong><span>Comprendre, diagnostiquer et expliquer un programme.</span></article>
+            <article class="job"><strong>Développeur back-end stagiaire</strong><span>Python, bases de données, premières APIs.</span></article>
+            <article class="job"><strong>Freelance Python / Django</strong><span>Des missions courtes, à partir de vos projets.</span></article>
+          </div>
+          <div class="job-col">
+            <p class="num">Après le niveau 2</p>
+            <h3>Tenir un rôle junior</h3>
+            <article class="job"><strong>Développeur full-stack Python junior</strong><span>Interface, serveur, données et mise en ligne.</span></article>
+            <article class="job"><strong>Développeur web back-end Django</strong><span>Applications web structurées et maintenables.</span></article>
+            <article class="job"><strong>Projet personnel ou startup</strong><span>Lancer une application que vous portez vous-même.</span></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="ecole">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">L'école</p>
+          <h2>Apprendre à continuer seul.</h2>
+          <p>GocodE forme en Python et Django avec 80&nbsp;% de pratique. Le but : des applications concrètes, de l'autonomie, un portfolio présentable.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card"><h3>Progressive</h3><p>Des bases jusqu'aux projets complets. Le niveau 2 s'appuie sur le niveau 1, ou une pratique équivalente.</p></article>
+          <article class="card"><h3>Orientée projet</h3><p>Chaque apprenant construit des applications, pas une suite d'exercices isolés.</p></article>
+          <article class="card"><h3>Accessible</h3><p>Explications claires et accompagnement continu, depuis chez vous.</p></article>
+          <article class="card"><h3>Tournée vers l'autonomie</h3><p>À la fin, vous devez pouvoir avancer sans qu'on tienne le clavier à votre place.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Questions</p>
+          <h2>Avant de vous inscrire.</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>La formation est-elle en ligne&nbsp;?</summary>
+            <p>Oui. Vous avancez depuis chez vous, à votre rythme, avec un accompagnement continu.</p>
+          </details>
+          <details>
+            <summary>Faut-il déjà savoir coder&nbsp;?</summary>
+            <p>Non pour le niveau 1. Le niveau 2 demande les bases du niveau 1, ou une pratique équivalente.</p>
+          </details>
+          <details>
+            <summary>Comment se passe le paiement&nbsp;?</summary>
+            <p>Après le formulaire, GocodE vous écrit depuis gocode21@gmail.com avec le numéro WhatsApp sur lequel régler. Pas de paiement sur le site.</p>
+          </details>
+          <details>
+            <summary>Les 10&nbsp;000&nbsp;FCFA sont-ils remboursables&nbsp;?</summary>
+            <p>Non. Ce sont des frais d'inscription uniques, dus une seule fois en plus du prix du niveau.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 10px">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <p class="wordmark">Go<span>cod</span>E</p>
+            <h2>Votre carrière tech démarre ici.</h2>
+            <p>Choisissez une formation, envoyez votre demande, puis réglez sur WhatsApp après notre réponse.</p>
+          </div>
+          <a class="btn btn-light" href="inscription.html">Parler à un conseiller</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h2>GocodE</h2>
+        <p>École en ligne. Python, Django et intelligence artificielle, avec 80&nbsp;% de pratique.</p>
+      </div>
+      <div>
+        <h2>Formation</h2>
+        <ul>
+          <li><a href="index.html#formations">Formations</a></li>
+          <li><a href="cours/index.html">Mes cours</a></li>
+          <li><a href="tarifs.html">Tarifs</a></li>
+          <li><a href="inscription.html">Inscription</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <p><a data-bind="email" href="mailto:gocode21@gmail.com">gocode21@gmail.com</a></p>
+        <p><a data-bind="phone" href="tel:+24166080178">066 08 01 78</a></p>
+        <p>Paiement : WhatsApp communiqué par e-mail après inscription.</p>
+      </div>
+    </div>
+    <div class="container legal">
+      <span>© <span data-year>2026</span> GocodE. Tous droits réservés.</span>
+      <a href="admin.html">Espace école</a>
+    </div>
+  </footer>
+
+  <div class="float-stack">
+    <button class="float-btn float-top" id="back-top" type="button" aria-label="Remonter en haut">↑</button>
+    <a class="float-btn float-contact" href="inscription.html" aria-label="Parler à un conseiller">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a8.5 8.5 0 0 0-7.4 12.7L3 21l5.5-1.5A8.5 8.5 0 1 0 12 3zm0 2a6.5 6.5 0 0 1 5.7 9.6l-.3.5.4 1.6-1.6-.4-.5.3A6.5 6.5 0 1 1 12 5zm-3.2 4.2c.2 0 .4 0 .6.1l.8 1.9c.1.2 0 .4-.1.5l-.4.5c.5.9 1.4 1.7 2.4 2.2l.5-.4c.2-.1.4-.2.5-.1l1.9.8c.2.1.3.3.3.5v.6c0 .9-.8 1.5-1.6 1.3A8 8 0 0 1 8.3 10c-.2-.8.4-1.6 1.3-1.6h.6z"/></svg>
+    </a>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/catalog.js"></script>
+</body>
+</html>

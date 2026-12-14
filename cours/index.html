@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espace apprenant — GocodE</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lms.css">
+</head>
+<body data-page="cours" data-lms="dashboard">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
+      <nav id="site-nav" class="nav" aria-label="Navigation">
+        <a href="../index.html">Site</a>
+        <a href="index.html" aria-current="page">Mes cours</a>
+        <button class="btn btn-ghost btn-sm" id="lms-logout" type="button">Quitter</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="lms-shell">
+    <div id="lms-gate" class="container">
+      <form id="lms-login" class="gate-card lms-gate-card">
+        <p class="eyebrow">Formation en ligne</p>
+        <h1>Espace apprenant</h1>
+        <p>Après paiement, GocodE vous envoie un code d'accès. Pour tester maintenant : <strong>DEMO-GOCODE</strong>.</p>
+        <label class="field">
+          <span>Code d'accès</span>
+          <input id="access-code" autocomplete="off" placeholder="DEMO-GOCODE" required>
+        </label>
+        <p id="lms-login-error" class="form-status" hidden></p>
+        <button class="btn btn-primary" type="submit">Entrer dans mes cours</button>
+      </form>
+    </div>
+
+    <div id="lms-app" class="container" hidden>
+      <div class="lms-top">
+        <div>
+          <p class="eyebrow">Bonjour</p>
+          <h1 id="learner-name">Apprenant</h1>
+          <p class="lede">Avancez module par module : leçons, QCM noté, puis validation des compétences.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="../programme.html">Voir le programme public</a>
+      </div>
+      <div id="learner-stats" class="stats"></div>
+      <div id="module-list" class="module-grid"></div>
+    </div>
+  </main>
+
+  <script src="../js/security.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/lms-data.js"></script>
+  <script src="../js/lab-data.js"></script>
+  <script src="../js/lms.js"></script>
+</body>
+</html>

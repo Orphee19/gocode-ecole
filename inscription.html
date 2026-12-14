@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parler à un conseiller — GocodE</title>
+  <meta name="description" content="Demandez à être contacté par GocodE. La réponse arrive par e-mail avec le numéro WhatsApp pour le règlement.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="inscription">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
+      <nav id="site-nav" class="nav" aria-label="Navigation">
+        <a href="index.html" data-nav="accueil">Accueil</a>
+        <a href="index.html#formations" data-nav="formations">Formations</a>
+        <a href="programme.html" data-nav="programme">Programme</a>
+        <a href="tarifs.html" data-nav="tarifs">Tarifs</a>
+        <a class="nav-phone" data-bind="phone" href="tel:+24166080178">066 08 01 78</a>
+        <a class="btn btn-dark btn-sm desktop-cta" href="inscription.html" data-nav="inscription">S'inscrire</a>
+      </nav>
+      <div class="header-tools">
+        <a class="btn btn-primary btn-sm header-cta" href="inscription.html">S'inscrire</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="sr-only">Ouvrir le menu</span>
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu" class="advise-page">
+    <div class="container advise-layout">
+      <div class="advise-copy">
+        <h1>Dites-nous ce que vous voulez apprendre et ce que vous savez déjà faire. Nous vous aiderons à comparer <strong>les prérequis, le rythme et les tarifs.</strong></h1>
+        <figure class="advise-photo" aria-hidden="true">
+          <div class="advise-photo-art"></div>
+          <figcaption>
+            <span>En ligne · à votre rythme</span>
+            <strong>80&nbsp;% pratique · projets portfolio</strong>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="advise-form-wrap">
+        <p class="advise-note">Les champs marqués d'un * sont obligatoires.</p>
+
+        <form id="inscription-form" class="advise-form" action="https://formsubmit.co/gocode21@gmail.com" method="POST" novalidate>
+          <input type="hidden" name="_subject" value="Nouvelle inscription GocodE">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+
+          <div class="form-row">
+            <label class="field">
+              <span>Prénom*</span>
+              <input name="prenom" autocomplete="given-name" required>
+              <small class="field-error" data-error-for="prenom"></small>
+            </label>
+            <label class="field">
+              <span>Nom*</span>
+              <input name="nom" autocomplete="family-name" required>
+              <small class="field-error" data-error-for="nom"></small>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>E-mail*</span>
+            <input name="email" type="email" autocomplete="email" required>
+            <small class="field-error" data-error-for="email"></small>
+          </label>
+
+          <label class="field">
+            <span>Téléphone*</span>
+            <input name="telephone" type="tel" autocomplete="tel" placeholder="+241 …" required>
+            <small class="field-hint">Indicatif du pays inclus, par exemple +241.</small>
+            <small class="field-error" data-error-for="telephone"></small>
+          </label>
+
+          <label class="field">
+            <span>Formation souhaitée*</span>
+            <select name="niveau" required>
+              <option value="">Choisir une formation</option>
+              <option>Niveau 1 — Fondations (7 mois)</option>
+              <option>Niveau 2 — Spécialisation (5 mois)</option>
+              <option>Parcours complet — Niveau 1 puis niveau 2</option>
+            </select>
+            <small class="field-error" data-error-for="niveau"></small>
+          </label>
+
+          <label class="field">
+            <span>Mode*</span>
+            <select name="mode" required>
+              <option value="">Choisissez une option</option>
+              <option value="En ligne · à mon rythme">En ligne · à mon rythme</option>
+              <option value="En ligne · avec accompagnement intensif">En ligne · avec accompagnement intensif</option>
+            </select>
+            <small class="field-error" data-error-for="mode"></small>
+          </label>
+
+          <label class="field">
+            <span>Formule de paiement</span>
+            <select name="formule">
+              <option>Je souhaite être conseillé</option>
+              <option>Comptant — 1 versement</option>
+              <option>2 versements</option>
+              <option>Mensuel</option>
+            </select>
+            <small class="field-error"></small>
+          </label>
+
+          <input type="hidden" name="ville" value="">
+          <input type="hidden" name="situation" value="Non précisée">
+          <input type="hidden" name="message" value="">
+
+          <label class="consent">
+            <input name="consent" type="checkbox" value="oui">
+            <span>Nous utilisons ces informations pour répondre à votre demande. <a class="privacy-link" href="#confidentialite">Politique de confidentialité</a><small class="field-error" data-error-for="consent"></small></span>
+          </label>
+
+          <p id="form-status" class="form-status" role="alert" hidden></p>
+
+          <button class="btn btn-primary btn-block" type="submit">Être contacté par un conseiller</button>
+          <p class="advise-secondary">
+            <a href="mailto:gocode21@gmail.com">Discuter avec un conseiller <span aria-hidden="true">↗</span></a>
+          </p>
+          <p><a id="mailto-fallback" class="linkish" hidden>Préparer l'e-mail dans ma messagerie</a></p>
+        </form>
+
+        <div id="form-success" class="panel success-panel" hidden tabindex="-1">
+          <p class="eyebrow">Demande envoyée</p>
+          <h2>Un conseiller vous répond.</h2>
+          <p>GocodE a reçu votre demande. Nous vous écrivons à l'adresse indiquée avec le numéro WhatsApp sur lequel régler les frais.</p>
+          <p>L'accès aux cours s'ouvre après réception du paiement. Les 10&nbsp;000&nbsp;FCFA de frais d'inscription ne sont pas remboursables.</p>
+          <a class="btn btn-primary" href="index.html">Retour à l'accueil</a>
+        </div>
+
+        <aside id="confidentialite" class="advise-privacy">
+          <h2>Politique de confidentialité</h2>
+          <p>Vos informations (nom, e-mail, téléphone, formation) servent uniquement à traiter votre demande d'inscription et à vous recontacter. Elles sont reçues sur gocode21@gmail.com et ne sont pas revendues.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h2>GocodE</h2>
+        <p>École en ligne. Python, Django et intelligence artificielle, avec 80&nbsp;% de pratique.</p>
+      </div>
+      <div>
+        <h2>Formation</h2>
+        <ul>
+          <li><a href="index.html#formations">Formations</a></li>
+          <li><a href="tarifs.html">Tarifs</a></li>
+          <li><a href="inscription.html">Inscription</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <p><a data-bind="email" href="mailto:gocode21@gmail.com">gocode21@gmail.com</a></p>
+        <p><a data-bind="phone" href="tel:+24166080178">066 08 01 78</a></p>
+        <p>Paiement : WhatsApp communiqué par e-mail après le formulaire.</p>
+      </div>
+    </div>
+    <div class="container legal">
+      <span>© <span data-year>2026</span> GocodE. Tous droits réservés.</span>
+      <a href="admin.html">Espace école</a>
+    </div>
+  </footer>
+
+  <div class="float-stack">
+    <button class="float-btn float-top" id="back-top" type="button" aria-label="Remonter en haut">↑</button>
+    <a class="float-btn float-contact" href="mailto:gocode21@gmail.com" aria-label="Discuter avec un conseiller">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a8.5 8.5 0 0 0-7.4 12.7L3 21l5.5-1.5A8.5 8.5 0 1 0 12 3zm0 2a6.5 6.5 0 0 1 5.7 9.6l-.3.5.4 1.6-1.6-.4-.5.3A6.5 6.5 0 1 1 12 5z"/></svg>
+    </a>
+  </div>
+  <script src="js/security.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/form.js"></script>
+</body>
+</html>
