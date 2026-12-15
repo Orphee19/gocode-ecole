@@ -22,12 +22,13 @@ PUBLIC_APP_URL = "https://gocode-ecole.pages.dev"
 [[d1_databases]]
 binding = "DB"
 database_name = "gocode-db"
-database_id = "REMPLACER_APRES_CREATION_D1"
+database_id = "c0219622-4c05-46a4-b33c-b6d079301b81"
 migrations_dir = "migrations"
 
-[[r2_buckets]]
-binding = "UPLOADS"
-bucket_name = "gocode-uploads"
+# R2 : activer quand une carte sera dispo (offre gratuite, carte requise pour activer)
+# [[r2_buckets]]
+# binding = "UPLOADS"
+# bucket_name = "gocode-uploads"
 
 # Routes optionnelles si domaine custom :
 # routes = [{ pattern = "api.votredomaine.ga/*", zone_name = "votredomaine.ga" }]
