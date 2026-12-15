@@ -1,0 +1,376 @@
+/**
+ * API GocodE — Cloudflare Worker
+ * Toutes les requêtes métier passent ici. Aucun accès D1/R2 depuis le frontend.
+ */
+
+import { json, error, corsHeaders, readJson } from "./lib/http.js";
+import { verifyPassword, signToken, authFromRequest } from "./lib/auth.js";
+import { requireRole, assertProfClasse } from "./lib/acl.js";
+import { createId } from "./lib/ids.js";
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    // Préflight CORS
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(env) });
+    }
+
+    try {
+      // --- Santé ---
+      if (url.pathname === "/api/health" && request.method === "GET") {
+        return json({ ok: true, service: "gocode-api", ts: new Date().toISOString() }, env);
+      }
+
+      // --- Auth : connexion ---
+      if (url.pathname === "/api/auth/login" && request.method === "POST") {
+        return await handleLogin(request, env);
+      }
+
+      // --- Auth : qui suis-je ---
+      if (url.pathname === "/api/auth/me" && request.method === "GET") {
+        const user = await authFromRequest(request, env);
+        if (!user) return error("Non authentifié", 401, env);
+        return json({
+          id: user.id,
+          nom: user.nom,
+          email: user.email,
+          role: user.role,
+          classe: user.classe
+        }, env);
+      }
+
+      // Routes protégées ci-dessous
+      const user = await authFromRequest(request, env);
+      if (!user) return error("Non authentifié", 401, env);
+
+      // --- Évaluations (liste selon rôle) ---
+      if (url.pathname === "/api/evaluations" && request.method === "GET") {
+        return await listEvaluations(user, env);
+      }
+
+      // --- Détail évaluation pour passer le test (sans bonnes réponses) ---
+      const evalMatch = url.pathname.match(/^\/api\/evaluations\/([^/]+)$/);
+      if (evalMatch && request.method === "GET") {
+        return await getEvaluationForUser(user, evalMatch[1], env);
+      }
+
+      // --- Soumission ---
+      const submitMatch = url.pathname.match(/^\/api\/evaluations\/([^/]+)\/submit$/);
+      if (submitMatch && request.method === "POST") {
+        return await submitEvaluation(user, submitMatch[1], request, env);
+      }
+
+      // --- Résultats ---
+      if (url.pathname === "/api/resultats" && request.method === "GET") {
+        return await listResultats(user, env);
+      }
+
+      // --- Admin : créer évaluation ---
+      if (url.pathname === "/api/evaluations" && request.method === "POST") {
+        requireRole(user, ["admin", "prof"]);
+        return await createEvaluation(user, request, env);
+      }
+
+      // --- Upload : préparer une clé R2 ---
+      if (url.pathname === "/api/files/sign-upload" && request.method === "POST") {
+        return await signUpload(user, request, env);
+      }
+
+      // --- Upload binaire (PUT) ---
+      const uploadMatch = url.pathname.match(/^\/api\/files\/upload\/([^/]+)$/);
+      if (uploadMatch && request.method === "PUT") {
+        return await putUpload(user, uploadMatch[1], request, env);
+      }
+
+      // --- Téléchargement fichier (contrôlé) ---
+      if (url.pathname === "/api/files/sign-download" && request.method === "POST") {
+        return await signDownload(user, request, env);
+      }
+
+      // --- Import migration (admin) ---
+      if (url.pathname === "/api/admin/import" && request.method === "POST") {
+        requireRole(user, ["admin"]);
+        return await importLegacy(request, env);
+      }
+
+      return error("Route introuvable", 404, env);
+    } catch (err) {
+      const status = err.status || 500;
+      const message = err.expose ? err.message : (status === 500 ? "Erreur serveur" : err.message);
+      return error(message, status, env);
+    }
+  }
+};
+
+async function handleLogin(request, env) {
+  const body = await readJson(request);
+  const email = String(body.email || "").trim().toLowerCase();
+  const password = String(body.password || "");
+  if (!email || !password) return error("Email et mot de passe requis", 400, env);
+
+  const row = await env.DB.prepare(
+    "SELECT id, nom, email, role, classe, password_hash, actif FROM users WHERE email = ?"
+  ).bind(email).first();
+
+  if (!row || !row.actif) return error("Identifiants invalides", 401, env);
+
+  const ok = await verifyPassword(password, row.password_hash);
+  if (!ok) return error("Identifiants invalides", 401, env);
+
+  const token = await signToken(
+    { sub: row.id, role: row.role, classe: row.classe, email: row.email },
+    env.JWT_SECRET
+  );
+
+  return json({
+    token,
+    user: { id: row.id, nom: row.nom, email: row.email, role: row.role, classe: row.classe }
+  }, env);
+}
+
+async function listEvaluations(user, env) {
+  if (user.role === "admin") {
+    const { results } = await env.DB.prepare(
+      "SELECT id, titre, classe, date_eval, duree_minutes, publie FROM evaluations ORDER BY created_at DESC"
+    ).all();
+    return json({ evaluations: results || [] }, env);
+  }
+  if (user.role === "prof") {
+    const { results } = await env.DB.prepare(
+      "SELECT id, titre, classe, date_eval, duree_minutes, publie FROM evaluations WHERE classe = ? ORDER BY created_at DESC"
+    ).bind(user.classe).all();
+    return json({ evaluations: results || [] }, env);
+  }
+  // élève : seulement publiées de sa classe
+  const { results } = await env.DB.prepare(
+    "SELECT id, titre, classe, date_eval, duree_minutes FROM evaluations WHERE classe = ? AND publie = 1 ORDER BY created_at DESC"
+  ).bind(user.classe).all();
+  return json({ evaluations: results || [] }, env);
+}
+
+async function getEvaluationForUser(user, evaluationId, env) {
+  const evaluation = await env.DB.prepare(
+    "SELECT id, titre, classe, date_eval, duree_minutes, publie FROM evaluations WHERE id = ?"
+  ).bind(evaluationId).first();
+  if (!evaluation) return error("Évaluation introuvable", 404, env);
+
+  if (user.role === "eleve") {
+    if (!evaluation.publie || evaluation.classe !== user.classe) {
+      return error("Accès refusé", 403, env);
+    }
+  } else if (user.role === "prof") {
+    assertProfClasse(user, evaluation.classe);
+  }
+
+  // IMPORTANT : pas de bonne_reponse pour l'élève
+  const { results: questions } = await env.DB.prepare(
+    "SELECT id, enonce, choix_json, points, ordre FROM questions WHERE evaluation_id = ? ORDER BY ordre ASC"
+  ).bind(evaluationId).all();
+
+  const safeQuestions = (questions || []).map((q) => ({
+    id: q.id,
+    enonce: q.enonce,
+    choix: JSON.parse(q.choix_json),
+    points: q.points,
+    ordre: q.ordre
+  }));
+
+  return json({ evaluation, questions: safeQuestions }, env);
+}
+
+async function submitEvaluation(user, evaluationId, request, env) {
+  requireRole(user, ["eleve"]);
+  const body = await readJson(request);
+  const answers = Array.isArray(body.reponses) ? body.reponses : null;
+  if (!answers) return error("reponses[] requis", 400, env);
+
+  const evaluation = await env.DB.prepare(
+    "SELECT id, classe, publie FROM evaluations WHERE id = ?"
+  ).bind(evaluationId).first();
+  if (!evaluation || !evaluation.publie || evaluation.classe !== user.classe) {
+    return error("Évaluation inaccessible", 403, env);
+  }
+
+  const existing = await env.DB.prepare(
+    "SELECT id FROM resultats WHERE eleve_id = ? AND evaluation_id = ?"
+  ).bind(user.id, evaluationId).first();
+  if (existing) return error("Déjà soumis", 409, env);
+
+  // Correction côté serveur uniquement
+  const { results: questions } = await env.DB.prepare(
+    "SELECT id, bonne_reponse, points, ordre FROM questions WHERE evaluation_id = ? ORDER BY ordre ASC"
+  ).bind(evaluationId).all();
+
+  let score = 0;
+  let max = 0;
+  (questions || []).forEach((q, index) => {
+    max += Number(q.points) || 0;
+    const given = Number(answers[index]);
+    if (given === Number(q.bonne_reponse)) score += Number(q.points) || 0;
+  });
+
+  const note = max ? Math.round((score / max) * 1000) / 10 : 0;
+  const id = createId("res");
+
+  await env.DB.prepare(
+    `INSERT INTO resultats (id, eleve_id, evaluation_id, note, note_max, reponses_json, date_soumission)
+     VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`
+  ).bind(id, user.id, evaluationId, note, 100, JSON.stringify(answers)).run();
+
+  return json({ id, note, note_max: 100 }, env);
+}
+
+async function listResultats(user, env) {
+  if (user.role === "eleve") {
+    const { results } = await env.DB.prepare(
+      `SELECT r.id, r.evaluation_id, r.note, r.note_max, r.date_soumission, e.titre
+       FROM resultats r JOIN evaluations e ON e.id = r.evaluation_id
+       WHERE r.eleve_id = ? ORDER BY r.date_soumission DESC`
+    ).bind(user.id).all();
+    return json({ resultats: results || [] }, env);
+  }
+
+  if (user.role === "prof") {
+    const { results } = await env.DB.prepare(
+      `SELECT r.id, r.eleve_id, u.nom AS eleve_nom, r.evaluation_id, e.titre, r.note, r.note_max, r.date_soumission
+       FROM resultats r
+       JOIN evaluations e ON e.id = r.evaluation_id
+       JOIN users u ON u.id = r.eleve_id
+       WHERE e.classe = ?
+       ORDER BY r.date_soumission DESC`
+    ).bind(user.classe).all();
+    return json({ resultats: results || [] }, env);
+  }
+
+  requireRole(user, ["admin"]);
+  const { results } = await env.DB.prepare(
+    `SELECT r.id, r.eleve_id, u.nom AS eleve_nom, r.evaluation_id, e.titre, e.classe, r.note, r.note_max, r.date_soumission
+     FROM resultats r
+     JOIN evaluations e ON e.id = r.evaluation_id
+     JOIN users u ON u.id = r.eleve_id
+     ORDER BY r.date_soumission DESC`
+  ).all();
+  return json({ resultats: results || [] }, env);
+}
+
+async function createEvaluation(user, request, env) {
+  const body = await readJson(request);
+  const titre = String(body.titre || "").trim();
+  const classe = String(body.classe || user.classe || "").trim();
+  const duree = Number(body.duree_minutes) || 30;
+  const questions = Array.isArray(body.questions) ? body.questions : [];
+
+  if (!titre || !classe) return error("titre et classe requis", 400, env);
+  if (user.role === "prof") assertProfClasse(user, classe);
+
+  const evalId = createId("eval");
+  await env.DB.prepare(
+    `INSERT INTO evaluations (id, titre, classe, date_eval, duree_minutes, cree_par, publie)
+     VALUES (?, ?, ?, datetime('now'), ?, ?, ?)`
+  ).bind(evalId, titre, classe, duree, user.id, body.publie ? 1 : 0).run();
+
+  let ordre = 0;
+  for (const q of questions) {
+    const qid = createId("q");
+    await env.DB.prepare(
+      `INSERT INTO questions (id, evaluation_id, enonce, choix_json, bonne_reponse, points, ordre)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      qid,
+      evalId,
+      String(q.enonce || ""),
+      JSON.stringify(q.choix || []),
+      Number(q.bonne_reponse),
+      Number(q.points) || 1,
+      ordre
+    ).run();
+    ordre += 1;
+  }
+
+  return json({ id: evalId }, env, 201);
+}
+
+async function signUpload(user, request, env) {
+  // R2 via Worker : on upload directement au Worker puis stockage R2
+  // (URLs présignées R2 natives dépendent de S3 API ; ici flux simple Worker).
+  const body = await readJson(request);
+  const nom = String(body.nom_fichier || "fichier.bin").slice(0, 180);
+  const contentType = String(body.content_type || "application/octet-stream");
+  const key = `uploads/${user.id}/${Date.now()}-${nom.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+  const metaId = createId("file");
+
+  await env.DB.prepare(
+    `INSERT INTO fichiers (id, r2_key, nom_fichier, content_type, uploader_id, classe)
+     VALUES (?, ?, ?, ?, ?, ?)`
+  ).bind(metaId, key, nom, contentType, user.id, user.classe || null).run();
+
+  // Le client envoie ensuite PUT /api/files/upload/:id avec le binaire (route à activer si besoin)
+  return json({
+    fichier_id: metaId,
+    upload_path: `/api/files/upload/${metaId}`,
+    message: "Ensuite envoyer le fichier en PUT sur upload_path avec Authorization Bearer"
+  }, env);
+}
+
+async function putUpload(user, fichierId, request, env) {
+  const row = await env.DB.prepare("SELECT * FROM fichiers WHERE id = ?").bind(fichierId).first();
+  if (!row) return error("Fichier introuvable", 404, env);
+  if (row.uploader_id !== user.id && user.role !== "admin") {
+    return error("Accès refusé", 403, env);
+  }
+  const buffer = await request.arrayBuffer();
+  await env.UPLOADS.put(row.r2_key, buffer, {
+    httpMetadata: { contentType: row.content_type || "application/octet-stream" }
+  });
+  await env.DB.prepare("UPDATE fichiers SET taille = ? WHERE id = ?")
+    .bind(buffer.byteLength, fichierId).run();
+  return json({ ok: true, fichier_id: fichierId, taille: buffer.byteLength }, env);
+}
+
+async function signDownload(user, request, env) {
+  const body = await readJson(request);
+  const fichierId = String(body.fichier_id || "");
+  const row = await env.DB.prepare("SELECT * FROM fichiers WHERE id = ?").bind(fichierId).first();
+  if (!row) return error("Fichier introuvable", 404, env);
+
+  if (user.role === "eleve" && row.uploader_id !== user.id) {
+    return error("Accès refusé", 403, env);
+  }
+  if (user.role === "prof" && row.classe && row.classe !== user.classe) {
+    return error("Accès refusé", 403, env);
+  }
+
+  const object = await env.UPLOADS.get(row.r2_key);
+  if (!object) return error("Objet R2 manquant", 404, env);
+
+  // Renvoie le fichier directement (équivalent URL signée courte durée côté Worker)
+  const headers = new Headers();
+  headers.set("Content-Type", row.content_type || "application/octet-stream");
+  headers.set("Content-Disposition", `attachment; filename="${row.nom_fichier}"`);
+  Object.entries(corsHeaders(env)).forEach(([k, v]) => headers.set(k, v));
+  return new Response(object.body, { status: 200, headers });
+}
+
+async function importLegacy(request, env) {
+  // Import JSON exporté depuis l’ancien admin / LMS localStorage
+  const body = await readJson(request);
+  const eleves = Array.isArray(body.eleves) ? body.eleves : [];
+  let imported = 0;
+  for (const e of eleves) {
+    const id = createId("u");
+    const email = String(e.email || `${id}@import.local`).toLowerCase();
+    const hash = String(e.password_hash || "CHANGE_ME");
+    try {
+      await env.DB.prepare(
+        `INSERT OR IGNORE INTO users (id, nom, email, role, classe, password_hash)
+         VALUES (?, ?, ?, 'eleve', ?, ?)`
+      ).bind(id, String(e.nom || e.prenom || "Élève"), email, e.classe || null, hash).run();
+      imported += 1;
+    } catch (_) {
+      // ignore doublons email
+    }
+  }
+  return json({ imported }, env);
+}

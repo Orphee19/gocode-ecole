@@ -1,0 +1,33 @@
+# Configuration Cloudflare Workers + D1 + R2 pour GocodE
+# Commentaires en français — à adapter avec ton account_id Cloudflare.
+
+name = "gocode-api"
+main = "workers/src/index.js"
+compatibility_date = "2024-12-01"
+
+# Compte : à renseigner ou injecter via CI (CLOUDFLARE_ACCOUNT_ID)
+# account_id = "VOTRE_ACCOUNT_ID"
+
+# Frontend Pages et API peuvent partager le même projet plus tard.
+# Pour l’instant : Worker API séparé ; Pages déploie le dossier racine (statique).
+
+[vars]
+# Non secret — URL publique du site (Pages)
+PUBLIC_APP_URL = "https://gocode-ecole.pages.dev"
+
+# Secrets (à définir avec : wrangler secret put JWT_SECRET)
+# JWT_SECRET = "..."
+# BREVO_API_KEY = "..."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gocode-db"
+database_id = "REMPLACER_APRES_CREATION_D1"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "UPLOADS"
+bucket_name = "gocode-uploads"
+
+# Routes optionnelles si domaine custom :
+# routes = [{ pattern = "api.votredomaine.ga/*", zone_name = "votredomaine.ga" }]

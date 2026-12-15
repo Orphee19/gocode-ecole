@@ -1,10 +1,22 @@
 # GocodE
 
-École en ligne Python / Full-Stack / IA — site public + inscription + espace apprenant (leçons, labs code temps réel, QCM, validation).
+École en ligne (bureautique, UX, web, Python) — site public + espace apprenant + évaluations.
 
-## En ligne
+## Architecture (cible Cloudflare)
 
-Après déploiement GitHub Pages, l'URL ressemble à :
+Voir **[ARCHITECTURE.md](ARCHITECTURE.md)** et **[docs/CLOUDFLARE_SETUP.md](docs/CLOUDFLARE_SETUP.md)**.
+
+- Frontend → Cloudflare Pages (GitHub reste le dépôt)
+- API → Cloudflare Workers (`workers/`)
+- Notes → Cloudflare D1 (`migrations/`)
+- Fichiers → R2
+- CI → `.github/workflows/deploy.yml` + `preview.yml`
+
+GitHub Pages peut rester actif **jusqu’à** validation de Pages Cloudflare.
+
+## En ligne (actuel)
+
+GitHub Pages :
 
 `https://orphee19.github.io/gocode-ecole/`
 

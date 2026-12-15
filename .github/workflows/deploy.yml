@@ -1,0 +1,100 @@
+# Déploiement automatique GocodE sur Cloudflare (Pages + Worker + migrations D1)
+# Déclenché uniquement sur push main. Si build/tests échouent → rien n'est déployé.
+
+name: Deploy Cloudflare
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: true
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Installer les dépendances
+        run: |
+          npm install --no-fund --no-audit
+          npm install -g wrangler@3
+
+      - name: Vérifier la syntaxe Workers (tests légers)
+        run: |
+          node --check workers/src/index.js
+          node --check workers/src/lib/auth.js
+          node --check workers/src/lib/acl.js
+          node --check workers/src/lib/http.js
+          node --check workers/src/lib/ids.js
+          # Contrôles frontend critiques
+          node --check js/lms.js
+          node --check js/security.js
+          test -f index.html
+          test -f wrangler.toml
+          test -f migrations/0001_init.sql
+
+      - name: Build statique (site sans bundler)
+        run: |
+          mkdir -p dist
+          # Copie du site public (hors workers / .git / node_modules)
+          rsync -a \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'node_modules' \
+            --exclude 'workers' \
+            --exclude 'migrations' \
+            --exclude 'dist' \
+            --exclude 'wrangler.toml' \
+            ./ dist/
+          echo "Build OK — $(find dist -type f | wc -l) fichiers"
+
+      - name: Migrations D1 (remote)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # Applique les migrations si database_id est configuré dans wrangler.toml
+          if grep -q 'REMPLACER_APRES_CREATION_D1' wrangler.toml; then
+            echo "⚠️  database_id D1 non configuré — migrations ignorées (voir docs/CLOUDFLARE_SETUP.md)"
+          else
+            wrangler d1 migrations apply gocode-db --remote
+          fi
+
+      - name: Déployer Worker API
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if grep -q 'REMPLACER_APRES_CREATION_D1' wrangler.toml; then
+            echo "⚠️  Worker non déployé : configure d'abord D1 (database_id) dans wrangler.toml"
+            exit 0
+          fi
+          wrangler deploy
+
+      - name: Déployer Cloudflare Pages
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=gocode-ecole
+
+      - name: Secrets manquants
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' || secrets.CLOUDFLARE_ACCOUNT_ID == '' }}
+        run: |
+          echo "::error::Secrets CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID absents."
+          echo "Suivre docs/CLOUDFLARE_SETUP.md — le job échoue volontairement pour ne rien déployer à moitié."
+          exit 1
