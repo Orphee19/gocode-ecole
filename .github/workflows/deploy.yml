@@ -20,6 +20,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
       BREVO_INBOUND_SECRET: ${{ secrets.BREVO_INBOUND_SECRET }}
+      MONTHLY_UNLOCK_CODE: ${{ secrets.MONTHLY_UNLOCK_CODE }}
 
     steps:
       - name: Checkout
@@ -52,6 +53,7 @@ jobs:
           node --check workers/src/lib/ids.js
           node --check workers/src/lib/lms.js
           node --check workers/src/lib/mail.js
+          node --check workers/src/lib/limits.js
           node --check workers/src/data/prices.js
           node --check workers/src/data/logo-png.js
           node --check js/atelier.js
@@ -59,6 +61,8 @@ jobs:
           node --check workers/src/data/quiz-keys.js
           test -f migrations/0003_lms_crm.sql
           test -f migrations/0004_mail.sql
+          test -f migrations/0005_security.sql
+          node tools/check-public-secrets.mjs
           # Contrôles frontend critiques
           node --check js/lms.js
           node --check js/api.js
@@ -81,6 +85,7 @@ jobs:
             --exclude 'workers' \
             --exclude 'migrations' \
             --exclude 'dist' \
+            --exclude 'tools' \
             --exclude 'wrangler.toml' \
             ./ dist/
           echo "Build OK — $(find dist -type f | wc -l) fichiers"
@@ -99,6 +104,10 @@ jobs:
             echo "⚠️  Worker non déployé : configure d'abord D1 (database_id) dans wrangler.toml"
             exit 0
           fi
+          if [ -z "$MONTHLY_UNLOCK_CODE" ]; then
+            echo "::error::Secret GitHub MONTHLY_UNLOCK_CODE absent. Le code mensuel ne doit plus être public."
+            exit 1
+          fi
           wrangler deploy
           if [ -n "$BREVO_API_KEY" ]; then
             printf '%s' "$BREVO_API_KEY" | wrangler secret put BREVO_API_KEY
@@ -106,6 +115,7 @@ jobs:
           if [ -n "$BREVO_INBOUND_SECRET" ]; then
             printf '%s' "$BREVO_INBOUND_SECRET" | wrangler secret put BREVO_INBOUND_SECRET
           fi
+          printf '%s' "$MONTHLY_UNLOCK_CODE" | wrangler secret put MONTHLY_UNLOCK_CODE
 
       - name: Déployer Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

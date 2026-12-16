@@ -19,14 +19,14 @@ ADMIN_EMAIL = "gocode21@gmail.com"
 # MAIL_FROM = "gocode21@gmail.com"
 # Sous-domaine de réception, distinct de l'expéditeur. Ex. reply.gocode.ga
 # MAIL_REPLY_DOMAIN = ""
-# Codes encore affichés sur le site (démo / test). La validation se fait côté Worker.
+# Code démo public : accès aux leçons gratuites uniquement.
 DEMO_ACCESS_CODE = "DEMO-GOCODE"
-MONTHLY_UNLOCK_CODE = "MOIS-GOCODE"
 
 # Secrets (à définir avec : wrangler secret put JWT_SECRET)
 # JWT_SECRET = "..."
 # BREVO_API_KEY = "..."
 # BREVO_INBOUND_SECRET = "..."
+# MONTHLY_UNLOCK_CODE = "..."  # jamais dans le site public ni dans ce fichier
 
 [[d1_databases]]
 binding = "DB"

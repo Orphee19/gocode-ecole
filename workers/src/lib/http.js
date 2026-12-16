@@ -1,10 +1,33 @@
 /** Réponses HTTP + CORS */
 
-export function corsHeaders(env) {
-  const origin = env.PUBLIC_APP_URL || "*";
+const STATIC_ORIGINS = new Set([
+  "https://gocode-ecole.pages.dev",
+  "https://orphee19.github.io"
+]);
+
+export function scopeEnv(env, request) {
+  const scoped = Object.create(env);
+  Object.defineProperty(scoped, "__request", { value: request });
+  return scoped;
+}
+
+function allowedOrigin(env, request) {
+  const requested = request?.headers?.get("Origin") || "";
+  const publicUrl = String(env.PUBLIC_APP_URL || "https://gocode-ecole.pages.dev").replace(/\/$/, "");
+  if (
+    requested === publicUrl
+    || STATIC_ORIGINS.has(requested)
+    || /^https:\/\/[a-z0-9-]+\.gocode-ecole\.pages\.dev$/.test(requested)
+  ) {
+    return requested;
+  }
+  return publicUrl;
+}
+
+export function corsHeaders(env, request) {
   return {
-    // * : Pages Cloudflare + GitHub Pages pendant la double diffusion
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": allowedOrigin(env, request || env.__request),
+    "Vary": "Origin",
     "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400"

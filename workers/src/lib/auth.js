@@ -29,10 +29,53 @@ export async function sha256Hex(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Vérifie un mot de passe contre un hash SHA-256 hex (transition depuis l’ancien admin). */
+function hexToBytes(hex) {
+  const clean = String(hex || "");
+  if (!/^[0-9a-f]+$/i.test(clean) || clean.length % 2) return null;
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+function timingSafeEqual(left, right) {
+  const a = String(left || "");
+  const b = String(right || "");
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function pbkdf2Hex(password, saltHex, iterations) {
+  const salt = hexToBytes(saltHex);
+  if (!salt) return "";
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    key,
+    256
+  );
+  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Vérifie PBKDF2, et encore SHA-256 pour les anciens comptes. */
 export async function verifyPassword(password, passwordHash) {
+  const stored = String(passwordHash || "");
+  const parts = stored.split("$");
+  if (parts[0] === "pbkdf2" && parts[1] === "sha256" && parts.length === 5) {
+    const iterations = Number(parts[2]);
+    if (!Number.isInteger(iterations) || iterations < 10000 || iterations > 200000) return false;
+    const hex = await pbkdf2Hex(password, parts[3], iterations);
+    return timingSafeEqual(hex, parts[4].toLowerCase());
+  }
   const hex = await sha256Hex(password);
-  return hex === String(passwordHash || "").toLowerCase() || hex === String(passwordHash || "");
+  return timingSafeEqual(hex, stored.toLowerCase());
 }
 
 export async function signToken(payload, secret) {
@@ -61,7 +104,7 @@ export async function verifyToken(token, secret) {
   const data = `${header}.${body}`;
   const key = await hmacKey(secret);
   const expected = b64url(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data)));
-  if (expected !== signature) return null;
+  if (!timingSafeEqual(expected, signature)) return null;
   try {
     const json = JSON.parse(atob(body.replace(/-/g, "+").replace(/_/g, "/")));
     if (json.exp && json.exp < Math.floor(Date.now() / 1000)) return null;

@@ -1,7 +1,5 @@
--- Seed minimal : compte admin de démo
--- Mot de passe à CHANGER en production.
--- Hash SHA-256 de : GocodE-Admin-2026!
--- (même valeur que l’ancien admin statique pour faciliter la transition)
+-- Seed minimal : compte admin
+-- Le mot de passe n'est pas stocké ici, seulement son empreinte PBKDF2.
 
 INSERT OR IGNORE INTO users (id, nom, email, role, classe, password_hash, actif)
 VALUES (
@@ -10,6 +8,6 @@ VALUES (
   'gocode21@gmail.com',
   'admin',
   NULL,
-  '35d20725b884f586d5b0bd1b8247fe18475f8c7c36f93b13ce3510dcae5bcbc8',
+  'pbkdf2$sha256$100000$99b03326f7ecb0cd207d5b39ec393777$067a2e1e829a22a9b5ef160930961ae3df2bd3a73762b6011eefce4126ebb5e1',
   1
 );

@@ -121,9 +121,16 @@ export function scoreAnswers(niveau, moduleId, type, answers) {
   return { good, total: pack.length, percent, passed: percent >= pass };
 }
 
+export function randomAccessCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  let body = "";
+  for (const value of bytes) body += alphabet[value % alphabet.length];
+  return "GC-" + body.slice(0, 4) + "-" + body.slice(4);
+}
+
 export function accessCodeFromEmail(email) {
-  const base = String(email || "ELEVE").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "ELEVE";
-  return ("FREE-" + base).slice(0, 32);
+  return randomAccessCode();
 }
 
 export async function ensureLearner(env, { code, name, niveau, inscriptionId }) {

@@ -1,0 +1,54 @@
+# Export chiffré de la base école, hors Cloudflare.
+# Le dépôt est public : seul le fichier chiffré est conservé.
+
+name: Sauvegarde D1
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Vérifier les secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$BACKUP_KEY" ]; then
+            echo "::error::Secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID ou BACKUP_KEY absents."
+            exit 1
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Exporter et chiffrer
+        run: |
+          npm install -g wrangler@3
+          wrangler d1 export gocode-db --remote --output=gocode-db.sql
+          test -s gocode-db.sql
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in gocode-db.sql -out gocode-db.sql.enc -pass env:BACKUP_KEY
+          rm -f gocode-db.sql
+          test -s gocode-db.sql.enc
+
+      - name: Conserver l'export chiffré
+        uses: actions/upload-artifact@v4
+        with:
+          name: gocode-db-backup
+          path: gocode-db.sql.enc
+          retention-days: 30
+          if-no-files-found: error

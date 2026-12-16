@@ -6,13 +6,6 @@ window.GOCODE = {
   // Numéro école non affiché sur le site (envoyé par e-mail après inscription).
   phoneDisplay: "",
   phoneTel: "",
-  // SHA-256 du mot de passe admin (pas le mot de passe en clair).
-  // Mot de passe actuel : GocodE-Admin-2026!
-  // Changez-le puis remplacez ce hash (voir README).
-  adminPasswordHash: "35d20725b884f586d5b0bd1b8247fe18475f8c7c36f93b13ce3510dcae5bcbc8",
-  demoAccessCode: "DEMO-GOCODE",
-  // Déblocage mensuel après les 3 premières leçons gratuites du module 1.
-  monthlyUnlockCode: "MOIS-GOCODE",
   freeLessonsPerCourse: 3,
   prices: {
     inscription: 10000,
