@@ -48,8 +48,16 @@ jobs:
           node --check workers/src/lib/acl.js
           node --check workers/src/lib/http.js
           node --check workers/src/lib/ids.js
+          node --check workers/src/lib/lms.js
+          node --check workers/src/data/catalog.js
+          node --check workers/src/data/quiz-keys.js
+          test -f migrations/0003_lms_crm.sql
           # Contrôles frontend critiques
           node --check js/lms.js
+          node --check js/api.js
+          node --check js/admin.js
+          node --check js/form.js
+          node --check js/lab-runner.js
           node --check js/security.js
           test -f index.html
           test -f wrangler.toml

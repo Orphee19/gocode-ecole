@@ -77,10 +77,26 @@ export async function authFromRequest(request, env) {
   const payload = await verifyToken(token, env.JWT_SECRET);
   if (!payload?.sub) return null;
 
+  if (payload.kind === "learner") {
+    const learner = await env.DB.prepare(
+      "SELECT code, name, niveau, paid_month, access, badges_json, progress_json FROM learners WHERE code = ?"
+    ).bind(payload.sub).first();
+    if (!learner) return null;
+    return {
+      id: learner.code,
+      nom: learner.name,
+      email: null,
+      role: "eleve",
+      classe: learner.niveau,
+      kind: "learner",
+      learner
+    };
+  }
+
   const user = await env.DB.prepare(
     "SELECT id, nom, email, role, classe, actif FROM users WHERE id = ?"
   ).bind(payload.sub).first();
 
   if (!user || !user.actif) return null;
-  return user;
+  return { ...user, kind: "staff" };
 }

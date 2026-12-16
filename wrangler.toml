@@ -14,6 +14,10 @@ compatibility_date = "2024-12-01"
 [vars]
 # Non secret — URL publique du site (Pages)
 PUBLIC_APP_URL = "https://gocode-ecole.pages.dev"
+ADMIN_EMAIL = "gocode21@gmail.com"
+# Codes encore affichés sur le site (démo / test). La validation se fait côté Worker.
+DEMO_ACCESS_CODE = "DEMO-GOCODE"
+MONTHLY_UNLOCK_CODE = "MOIS-GOCODE"
 
 # Secrets (à définir avec : wrangler secret put JWT_SECRET)
 # JWT_SECRET = "..."

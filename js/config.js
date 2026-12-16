@@ -1,5 +1,7 @@
 window.GOCODE = {
   name: "GocodE",
+  // API Cloudflare Worker (Pages + GitHub Pages appellent cette URL).
+  apiBaseUrl: "https://gocode-api.orpheengouessi0810.workers.dev",
   email: "gocode21@gmail.com",
   // Numéro école non affiché sur le site (envoyé par e-mail après inscription).
   phoneDisplay: "",

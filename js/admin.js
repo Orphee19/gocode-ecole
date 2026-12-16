@@ -1,9 +1,8 @@
 (function () {
   if (!window.GOCODE) return;
 
-  const KEY = "gocode.students.v1";
-  const SESSION = "gocode.admin.ok";
-  const BACKUP = "gocode.backupAt";
+  const api = window.GocodEApi;
+  let studentsCache = [];
 
   const STATUSES = [
     { id: "nouveau", label: "Nouveau" },
@@ -39,11 +38,13 @@
   const dialog = document.getElementById("student-dialog");
   const studentForm = document.getElementById("student-form");
 
-  const load = () => {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-    catch { return []; }
-  };
-  const save = (list) => localStorage.setItem(KEY, JSON.stringify(list));
+  const load = () => studentsCache;
+  const save = (list) => { studentsCache = list; };
+
+  async function refreshStudents() {
+    const data = await api.request("/api/admin/inscriptions");
+    studentsCache = Array.isArray(data.students) ? data.students : [];
+  }
 
   const fcfa = (value) => new Intl.NumberFormat("fr-FR").format(value) + " FCFA";
 
@@ -59,12 +60,17 @@
     return list.find((item) => item.id === id)?.label || id || "—";
   }
 
-  function openApp() {
+  async function openApp() {
     gate.hidden = true;
     app.hidden = false;
     const note = document.getElementById("security-note");
     if (note) note.hidden = false;
     fillFilters();
+    try {
+      await refreshStudents();
+    } catch (err) {
+      alert(err.message || "Impossible de charger les fiches.");
+    }
     render();
   }
 
@@ -140,13 +146,10 @@
     });
 
     const backup = document.getElementById("backup-note");
-    const last = localStorage.getItem(BACKUP);
     if (!students.length) backup.hidden = true;
     else {
       backup.hidden = false;
-      backup.textContent = last
-        ? "Dernière sauvegarde : " + new Date(last).toLocaleString("fr-FR") + ". Les fiches restent dans ce navigateur."
-        : "Ces fiches sont enregistrées uniquement dans ce navigateur. Téléchargez une sauvegarde JSON.";
+      backup.textContent = "Fiches enregistrées dans la base école (Cloudflare D1). Export JSON/CSV toujours disponible.";
     }
 
     const wrap = document.getElementById("table-wrap");
@@ -195,14 +198,17 @@
         option.selected = item.id === student.statut;
         select.append(option);
       });
-      select.addEventListener("change", () => {
-        const list = load();
-        const found = list.find((item) => item.id === student.id);
-        if (!found) return;
-        found.statut = select.value;
-        found.updatedAt = new Date().toISOString();
-        save(list);
-        render();
+      select.addEventListener("change", async () => {
+        try {
+          await api.request("/api/admin/inscriptions/" + encodeURIComponent(student.id), {
+            method: "PATCH",
+            body: { ...student, statut: select.value }
+          });
+          await refreshStudents();
+          render();
+        } catch (err) {
+          alert(err.message || "Statut non enregistré.");
+        }
       });
       state.append(select);
 
@@ -258,24 +264,24 @@
     event.preventDefault();
     const input = document.getElementById("password");
     const error = document.getElementById("login-error");
-    const password = window.GocodESecurity
-      ? await GocodESecurity.sha256(input.value)
-      : input.value;
-    const expected = GOCODE.adminPasswordHash || GOCODE.adminPassword;
-    if (password === expected) {
+    try {
+      const result = await api.request("/api/auth/login", {
+        method: "POST",
+        body: { email: GOCODE.email, password: input.value }
+      });
+      api.setToken(result.token);
       error.hidden = true;
-      sessionStorage.setItem(SESSION, "1");
-      openApp();
-      return;
+      await openApp();
+    } catch (_) {
+      error.hidden = false;
+      error.textContent = "Mot de passe incorrect.";
+      input.value = "";
+      input.focus();
     }
-    error.hidden = false;
-    error.textContent = "Mot de passe incorrect.";
-    input.value = "";
-    input.focus();
   });
 
   document.getElementById("logout").addEventListener("click", () => {
-    sessionStorage.removeItem(SESSION);
+    api.setToken("");
     location.reload();
   });
 
@@ -285,7 +291,7 @@
   studentForm.elements.niveau.addEventListener("change", updateHint);
   studentForm.elements.formule.addEventListener("change", updateHint);
 
-  studentForm.addEventListener("submit", (event) => {
+  studentForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const raw = Object.fromEntries(new FormData(studentForm).entries());
     const clean = window.GocodESecurity?.cleanText || ((v) => String(v || "").trim());
@@ -307,31 +313,31 @@
       alert("Code d'accès invalide. Utilisez 6 à 32 caractères : lettres, chiffres, tirets.");
       return;
     }
-    const list = load();
-    const now = new Date().toISOString();
-    if (data.id) {
-      const found = list.find((item) => item.id === data.id);
-      if (found) Object.assign(found, data, { updatedAt: now });
-    } else {
-      list.unshift({
-        ...data,
-        id: crypto.randomUUID(),
-        statut: data.statut || "nouveau",
-        createdAt: now,
-        updatedAt: now
-      });
+    try {
+      if (data.id) {
+        await api.request("/api/admin/inscriptions/" + encodeURIComponent(data.id), { method: "PATCH", body: data });
+      } else {
+        await api.request("/api/admin/inscriptions", { method: "POST", body: data });
+      }
+      await refreshStudents();
+      dialog.close();
+      render();
+    } catch (err) {
+      alert(err.message || "Enregistrement impossible.");
     }
-    save(list);
-    dialog.close();
-    render();
   });
 
-  document.getElementById("delete-student").addEventListener("click", () => {
+  document.getElementById("delete-student").addEventListener("click", async () => {
     const id = studentForm.elements.id.value;
     if (!id || !confirm("Supprimer cette fiche ?")) return;
-    save(load().filter((item) => item.id !== id));
-    dialog.close();
-    render();
+    try {
+      await api.request("/api/admin/inscriptions/" + encodeURIComponent(id), { method: "DELETE" });
+      await refreshStudents();
+      dialog.close();
+      render();
+    } catch (err) {
+      alert(err.message || "Suppression impossible.");
+    }
   });
 
   document.getElementById("close-dialog").addEventListener("click", () => dialog.close());
@@ -344,7 +350,6 @@
     link.download = filename;
     link.click();
     URL.revokeObjectURL(url);
-    localStorage.setItem(BACKUP, new Date().toISOString());
     render();
   }
 
@@ -373,17 +378,20 @@
       const parsed = JSON.parse(await file.text());
       const incoming = Array.isArray(parsed) ? parsed : parsed.students;
       if (!Array.isArray(incoming)) throw new Error("format");
-      const list = load();
-      incoming.forEach((item) => {
-        if (!item || !item.nom) return;
-        list.push({ ...item, id: crypto.randomUUID(), importedAt: new Date().toISOString() });
-      });
-      save(list);
+      for (const item of incoming) {
+        if (!item || !item.nom) continue;
+        await api.request("/api/admin/inscriptions", { method: "POST", body: item });
+      }
+      await refreshStudents();
       render();
     } catch {
       alert("Ce fichier n'est pas une sauvegarde GocodE.");
     }
   });
 
-  if (sessionStorage.getItem(SESSION) === "1") openApp();
+  if (api?.getToken()) {
+    api.request("/api/auth/me").then((me) => {
+      if (me.role === "admin") openApp();
+    }).catch(() => api.setToken(""));
+  }
 })();

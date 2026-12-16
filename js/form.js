@@ -174,41 +174,31 @@
     return "mailto:" + GOCODE.email + "?subject=" + encodeURIComponent(subjectFor(lead)) + "&body=" + encodeURIComponent(textBody(lead));
   }
 
-  function openFreeCourseAccess(lead) {
-    const KEY = "gocode.lms.v1";
-    const SESSION = "gocode.lms.session";
+  async function openFreeCourseAccess(lead) {
     const niveau = (form.elements.niveau && form.elements.niveau.value) || "n1";
-    const codeBase = String(lead.email || "eleve")
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 10);
-    const code = ("FREE-" + codeBase).slice(0, 32);
-    let db = { learners: {} };
-    try { db = JSON.parse(localStorage.getItem(KEY)) || { learners: {} }; } catch (_) {}
-    if (!db.learners[code]) {
-      db.learners[code] = {
-        code: code,
-        name: (lead.prenom + " " + lead.nom).trim() || "Apprenant",
-        niveau: niveau,
-        badges: [],
-        progress: {},
-        paidMonth: false,
-        access: "free",
-        createdAt: new Date().toISOString()
-      };
-    } else {
-      db.learners[code].name = (lead.prenom + " " + lead.nom).trim() || db.learners[code].name;
-      db.learners[code].niveau = niveau;
-      db.learners[code].access = db.learners[code].paidMonth ? "paid" : "free";
-    }
-    localStorage.setItem(KEY, JSON.stringify(db));
-    sessionStorage.setItem(SESSION, JSON.stringify({ code: code }));
+    const result = await window.GocodEApi.request("/api/inscriptions", {
+      method: "POST",
+      body: {
+        prenom: lead.prenom,
+        nom: lead.nom,
+        email: lead.email,
+        telephone: lead.telephone,
+        ville: lead.ville,
+        niveau,
+        mode: lead.mode,
+        formule: lead.formule,
+        situation: lead.situation,
+        message: lead.message
+      }
+    });
+    window.GocodEApi.setToken(result.token);
     const link = document.getElementById("open-free-cours");
     if (link) link.href = "cours/index.html";
+    return result;
   }
 
-  function showSuccess(lead) {
-    if (lead) openFreeCourseAccess(lead);
+  async function showSuccess(lead) {
+    if (lead) await openFreeCourseAccess(lead);
     form.hidden = true;
     document.querySelector(".enroll-aside")?.setAttribute("hidden", "");
     success.hidden = false;
@@ -288,22 +278,29 @@
     button.textContent = "Envoi en cours…";
 
     try {
-      await sendViaBrevo(lead);
-      showSuccess(lead);
-    } catch (error) {
-      const missing = error.message === "brevo-missing";
-      const aborted = error.name === "AbortError";
-      // L'essai gratuit s'ouvre dès l'inscription validée, même si l'e-mail auto échoue.
-      showSuccess(lead);
-      if (!missing) {
-        status.hidden = false;
-        status.textContent = aborted
-          ? "Cours ouverts. L'e-mail auto a expiré : préparez aussi un message via le lien ci-dessous."
-          : "Cours ouverts. L'e-mail auto a échoué (" + error.message + ") : utilisez le lien ci-dessous si besoin.";
-        if (mailto) {
-          mailto.hidden = false;
-          mailto.href = mailtoLink(lead);
+      await showSuccess(lead);
+      try {
+        await sendViaBrevo(lead);
+      } catch (error) {
+        const missing = error.message === "brevo-missing";
+        const aborted = error.name === "AbortError";
+        if (!missing) {
+          status.hidden = false;
+          status.textContent = aborted
+            ? "Cours ouverts. L'e-mail auto a expiré : préparez aussi un message via le lien ci-dessous."
+            : "Cours ouverts. L'e-mail auto a échoué (" + error.message + ") : utilisez le lien ci-dessous si besoin.";
+          if (mailto) {
+            mailto.hidden = false;
+            mailto.href = mailtoLink(lead);
+          }
         }
+      }
+    } catch (error) {
+      status.hidden = false;
+      status.textContent = "Inscription non enregistrée : " + (error.message || "API indisponible") + ". Réessayez ou écrivez-nous.";
+      if (mailto) {
+        mailto.hidden = false;
+        mailto.href = mailtoLink(lead);
       }
       button.disabled = false;
       button.textContent = initial;

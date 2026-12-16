@@ -3,8 +3,9 @@
 export function corsHeaders(env) {
   const origin = env.PUBLIC_APP_URL || "*";
   return {
-    "Access-Control-Allow-Origin": origin === "*" ? "*" : origin,
-    "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+    // * : Pages Cloudflare + GitHub Pages pendant la double diffusion
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400"
   };
