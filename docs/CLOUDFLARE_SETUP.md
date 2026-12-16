@@ -50,7 +50,10 @@ wrangler d1 migrations apply gocode-db --remote
    - `CLOUDFLARE_API_TOKEN` = token étape 4
    - `CLOUDFLARE_ACCOUNT_ID` = ID compte (Workers & Pages → overview, sidebar droite)
    - `JWT_SECRET` = longue chaîne aléatoire (ex. 32+ caractères)
-3. Pousse sur `main` : le workflow `.github/workflows/deploy.yml` doit tourner.
+   - `BREVO_API_KEY` = clé API Brevo (optionnelle au départ ; sans elle l’inscription est enregistrée mais l’e-mail ne part pas)
+3. Sur le Worker `gocode-api` : **Settings** → **Variables and Secrets** → ajoute `BREVO_API_KEY` en **Secret** (jamais dans le JavaScript du site).
+4. Dans Brevo, vérifie l’expéditeur `gocode21@gmail.com` (ou le domaine mail de l’école).
+5. Pousse sur `main` : le workflow `.github/workflows/deploy.yml` doit tourner. Si le secret GitHub `BREVO_API_KEY` est présent, le déploiement le recopie aussi sur le Worker.
 
 ### Vérification rapide
 

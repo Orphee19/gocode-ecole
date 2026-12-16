@@ -2,7 +2,7 @@ window.LAB_DATA = {
   labs: [
     {
       id: "lab1",
-      moduleId: "m1",
+      moduleId: "py1m1",
       title: "Hello Python",
       level: 1,
       minutes: 8,
@@ -19,7 +19,7 @@ window.LAB_DATA = {
     },
     {
       id: "lab2",
-      moduleId: "m1",
+      moduleId: "py1m1",
       title: "Prix TTC en FCFA",
       level: 1,
       minutes: 10,
@@ -36,7 +36,7 @@ window.LAB_DATA = {
     },
     {
       id: "lab3",
-      moduleId: "m1",
+      moduleId: "py1m1",
       title: "Décision de validation",
       level: 1,
       minutes: 12,
@@ -57,7 +57,7 @@ window.LAB_DATA = {
     },
     {
       id: "lab4",
-      moduleId: "m2",
+      moduleId: "py1m2",
       title: "Somme avec une boucle",
       level: 2,
       minutes: 12,
@@ -78,7 +78,7 @@ window.LAB_DATA = {
     },
     {
       id: "lab5",
-      moduleId: "m2",
+      moduleId: "py1m2",
       title: "Fonction moyenne",
       level: 2,
       minutes: 12,
@@ -98,7 +98,7 @@ window.LAB_DATA = {
     },
     {
       id: "lab6",
-      moduleId: "m3",
+      moduleId: "py1m3",
       title: "Maximum d'une liste",
       level: 2,
       minutes: 12,
@@ -117,7 +117,7 @@ window.LAB_DATA = {
     },
     {
       id: "lab7",
-      moduleId: "m3",
+      moduleId: "py1m3",
       title: "Fiche apprenant (dict)",
       level: 2,
       minutes: 14,
@@ -137,7 +137,7 @@ window.LAB_DATA = {
     },
     {
       id: "lab8",
-      moduleId: "m3",
+      moduleId: "py1m3",
       title: "Mini-projet : moyenne d'un groupe",
       level: 3,
       minutes: 18,

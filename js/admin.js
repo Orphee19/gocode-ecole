@@ -14,16 +14,25 @@
   ];
 
   const LEVELS = {
-    "bur-base": "Bureautique — Fondamentaux",
-    "bur-adv": "Excel avancé",
+    "bur-1": "Bureautique débutant",
+    "bur-2": "Bureautique intermédiaire",
+    "bur-3": "Bureautique expert",
+    "auto-1": "Automatisme débutant",
+    "auto-2": "Automatisme intermédiaire",
+    "auto-3": "Industrie expert",
     ux: "UX / UI Design",
-    web: "Web HTML/CSS/JS",
-    django: "Django",
-    git: "Git & GitHub",
-    algo: "Algorithmique",
-    n1: "Python Niveau 1",
-    n2: "Python Niveau 2",
-    complet: "Parcours complet"
+    "html-1": "HTML & CSS débutant",
+    "html-2": "HTML & CSS intermédiaire",
+    "html-3": "HTML & CSS expert",
+    "js-1": "JavaScript débutant",
+    "js-2": "JavaScript intermédiaire",
+    "js-3": "JavaScript expert",
+    "dj-1": "Django débutant",
+    "dj-2": "Django intermédiaire",
+    "dj-3": "Django expert",
+    "py-1": "Python débutant",
+    "py-2": "Python intermédiaire",
+    "py-3": "Python niveau 3"
   };
 
   const PLANS = {
@@ -388,6 +397,79 @@
       alert("Ce fichier n'est pas une sauvegarde GocodE.");
     }
   });
+
+  async function loadMail() {
+    const status = document.getElementById("mail-status");
+    const list = document.getElementById("mail-list");
+    if (!status || !list) return;
+    try {
+      const info = await api.request("/api/admin/mail-status");
+      const messages = (await api.request("/api/admin/mails")).messages || [];
+      status.textContent = (info.sendReady ? "Envoi Brevo prêt. " : "Envoi Brevo pas encore configuré. ")
+        + (info.receiveReady
+          ? "Réception branchée sur " + info.replyDomain + "."
+          : "Les réponses arrivent pour l'instant sur " + info.schoolEmail + ". La boîte de l'espace école s'active avec le sous-domaine de réception.");
+      list.replaceChildren();
+      if (!messages.length) {
+        const empty = document.createElement("p");
+        empty.className = "note";
+        empty.textContent = "Aucun e-mail enregistré pour l'instant.";
+        list.append(empty);
+        return;
+      }
+      messages.forEach((message) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "mail-item";
+        const title = document.createElement("strong");
+        title.textContent = (message.direction === "in" ? "Reçu · " : "Envoyé · ") + (message.subject || "(sans objet)");
+        const meta = document.createElement("span");
+        meta.textContent = [message.from_email, message.to_email, message.created_at].filter(Boolean).join(" · ");
+        button.append(title, meta);
+        button.addEventListener("click", () => {
+          const form = document.getElementById("mail-reply");
+          form.elements.to.value = message.direction === "in" ? (message.from_email || "") : (message.to_email || "");
+          form.elements.subject.value = message.subject && message.subject.indexOf("Re:") === 0 ? message.subject : "Re: " + (message.subject || "Message GocodE");
+          form.elements.body.value = "";
+          form.elements.inscriptionId.value = message.inscription_id || "";
+          form.elements.body.focus();
+        });
+        list.append(button);
+      });
+    } catch (err) {
+      status.textContent = err.message || "Boîte mail indisponible tant que l'API n'est pas à jour.";
+    }
+  }
+
+  document.getElementById("mail-reply")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const status = document.getElementById("mail-reply-status");
+    try {
+      await api.request("/api/admin/mails/reply", {
+        method: "POST",
+        body: {
+          to: form.elements.to.value,
+          subject: form.elements.subject.value,
+          body: form.elements.body.value,
+          inscriptionId: form.elements.inscriptionId.value
+        }
+      });
+      status.hidden = false;
+      status.textContent = "Réponse envoyée.";
+      form.elements.body.value = "";
+      await loadMail();
+    } catch (err) {
+      status.hidden = false;
+      status.textContent = err.message || "Envoi impossible.";
+    }
+  });
+
+  const openAppWithMail = openApp;
+  openApp = async function () {
+    await openAppWithMail();
+    await loadMail();
+  };
 
   if (api?.getToken()) {
     api.request("/api/auth/me").then((me) => {

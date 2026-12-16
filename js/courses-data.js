@@ -1,265 +1,680 @@
 window.COURSES_DATA = {
-  inscriptionFee: 10000,
-  schools: [
+  "inscriptionFee": 10000,
+  "schools": [
     {
-      id: "bureautique",
-      title: "École des outils bureautiques",
-      countLabel: "2 programmes",
-      summary: "Word, Excel, PowerPoint et Google Workspace : des bases solides jusqu'à l'automatisation avancée.",
-      tags: ["bureautique", "excel", "debutant"]
+      "id": "bureautique",
+      "title": "École des outils bureautiques",
+      "countLabel": "3 programmes",
+      "summary": "Word, Excel, PowerPoint et Google Workspace : débutant, intermédiaire et expert.",
+      "tags": [
+        "bureautique",
+        "excel",
+        "debutant"
+      ]
     },
     {
-      id: "design",
-      title: "École de design UX/UI",
-      countLabel: "1 programme",
-      summary: "Recherche utilisateur, Figma, wireframes et interfaces prêtes pour le web.",
-      tags: ["ux", "design", "figma"]
+      "id": "industrie",
+      "title": "École automatisme & informatique industrielle",
+      "countLabel": "3 programmes",
+      "summary": "Commande, GRAFCET, automates et supervision. L'étudiant voit le procédé réagir en direct.",
+      "tags": [
+        "industrie",
+        "automatisme",
+        "debutant"
+      ]
     },
     {
-      id: "web",
-      title: "École de développement web",
-      countLabel: "3 programmes",
-      summary: "HTML, CSS, JavaScript, puis Django et GitHub pour publier et collaborer.",
-      tags: ["web", "html", "javascript", "django", "git"]
+      "id": "design",
+      "title": "École de design UX/UI",
+      "countLabel": "1 programme",
+      "summary": "Recherche utilisateur, Figma, wireframes et interfaces prêtes pour le web.",
+      "tags": [
+        "ux",
+        "design",
+        "figma"
+      ]
     },
     {
-      id: "python",
-      title: "École Python & data",
-      countLabel: "4 programmes",
-      summary: "Algorithmique, Python, full-stack et IA : du premier script au projet pro.",
-      tags: ["python", "algo", "ia", "debutant"]
+      "id": "web",
+      "title": "École de développement web",
+      "countLabel": "9 programmes",
+      "summary": "HTML & CSS, JavaScript et Django, chacun en débutant, intermédiaire et expert. Git dès le premier mois.",
+      "tags": [
+        "web",
+        "html",
+        "javascript",
+        "django",
+        "git"
+      ]
+    },
+    {
+      "id": "python",
+      "title": "École Python",
+      "countLabel": "3 programmes",
+      "summary": "Python débutant, intermédiaire et niveau 3 : 7 mois de cours, puis l'examen.",
+      "tags": [
+        "python",
+        "algo",
+        "debutant"
+      ]
     }
   ],
-  courses: [
+  "courses": [
     {
-      id: "bur-base",
-      schoolId: "bureautique",
-      title: "Formation bureautique",
-      level: "Introduction",
-      duration: "8 semaines",
-      weeks: 8,
-      summary: "Word, Excel, PowerPoint et outils Google. Organisez documents, tableaux et présentations pour le quotidien pro.",
-      goal: "Productivité · Emploi admin",
-      badge: "Badge Bureautique — Fondamentaux",
-      project: "Dossier pro complet : CV Word, tableau Excel de suivi, présentation PowerPoint.",
-      tags: ["bureautique", "debutant", "excel", "word"],
-      image: "assets/illustrations/mentorat-en-ligne.jpg",
-      tone: "tone-mint",
-      price: { comptant: 95000, deux: 105000, mensuel: 120000 },
-      modulesOutline: [
-        "Prise en main Word et mise en page",
-        "Excel essentiel : calculs, filtres, graphiques",
-        "PowerPoint + Google Workspace",
-        "Projet certifiant : dossier professionnel"
+      "id": "bur-1",
+      "schoolId": "bureautique",
+      "title": "Bureautique débutant",
+      "level": "Débutant",
+      "duration": "3 mois",
+      "months": 3,
+      "weeks": 12,
+      "summary": "Dossier pro : CV, tableau de suivi, présentation.",
+      "goal": "Débutant · projet certifiant",
+      "badge": "Badge Bureautique débutant",
+      "project": "Dossier pro : CV, tableau de suivi, présentation.",
+      "tags": [
+        "bureautique",
+        "debutant"
+      ],
+      "image": "assets/photos/bureautique.jpg",
+      "tone": "tone-mint",
+      "price": {
+        "comptant": 45000,
+        "deux": 50000,
+        "mensuel": 54000,
+        "monthly": 18000,
+        "months": 3
+      },
+      "modulesOutline": [
+        "Prise en main et fichiers",
+        "Word : styles et documents",
+        "Excel essentiel et graphiques"
       ]
     },
     {
-      id: "bur-adv",
-      schoolId: "bureautique",
-      title: "Excel avancé & tableaux de bord",
-      level: "Cours avancé",
-      duration: "12 semaines",
-      weeks: 12,
-      summary: "Fonctions avancées, TCD, tableaux de bord, intro macros/VBA et préparation Power BI.",
-      goal: "Analyse · Reporting",
-      badge: "Badge Excel — Analyste junior",
-      project: "Tableau de bord Excel interactif sur un jeu de données réel (ventes ou RH).",
-      tags: ["bureautique", "excel", "avance"],
-      image: "assets/illustrations/qcm-score.jpg",
-      tone: "tone-lavender",
-      price: { comptant: 165000, deux: 175000, mensuel: 195000 },
-      modulesOutline: [
-        "Fonctions avancées et validation de données",
-        "Tableaux croisés dynamiques",
-        "Dashboards et visualisation",
-        "Projet certifiant : dashboard métier"
+      "id": "bur-2",
+      "schoolId": "bureautique",
+      "title": "Bureautique intermédiaire",
+      "level": "Intermédiaire",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Classeur de gestion pour une petite structure.",
+      "goal": "Intermédiaire · projet certifiant",
+      "badge": "Badge Bureautique intermédiaire",
+      "project": "Classeur de gestion pour une petite structure.",
+      "tags": [
+        "bureautique"
+      ],
+      "image": "assets/photos/bureautique.jpg",
+      "tone": "tone-lavender",
+      "price": {
+        "comptant": 65000,
+        "deux": 69000,
+        "mensuel": 72000,
+        "monthly": 18000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Formules et contrôles",
+        "Tableaux croisés",
+        "Modèles et publipostage",
+        "Projet de gestion"
       ]
     },
     {
-      id: "ux",
-      schoolId: "design",
-      title: "UX / UI Design avec Figma",
-      level: "Parcours pro",
-      duration: "12 semaines",
-      weeks: 12,
-      summary: "Recherche UX, wireframes, prototypage Figma, UI visuelle et principes d'interaction.",
-      goal: "Portfolio design",
-      badge: "Badge UX/UI — Designer junior",
-      project: "Prototype Figma haute fidélité d'une app (parcours utilisateur complet + UI kit).",
-      tags: ["ux", "design", "figma", "debutant"],
-      image: "assets/illustrations/hero-apprenant.jpg",
-      tone: "tone-peach",
-      price: { comptant: 195000, deux: 210000, mensuel: 230000 },
-      modulesOutline: [
-        "Introduction au design UX et recherche",
-        "Wireframing et prototypage Figma",
-        "UI visuelle et interactions",
-        "Projet certifiant : prototype app"
+      "id": "bur-3",
+      "schoolId": "bureautique",
+      "title": "Bureautique expert",
+      "level": "Expert",
+      "duration": "3 mois",
+      "months": 3,
+      "weeks": 12,
+      "summary": "Tableau de bord ventes ou RH.",
+      "goal": "Expert · projet certifiant",
+      "badge": "Badge Bureautique expert",
+      "project": "Tableau de bord ventes ou RH.",
+      "tags": [
+        "bureautique",
+        "excel"
+      ],
+      "image": "assets/photos/bureautique.jpg",
+      "tone": "tone-peach",
+      "price": {
+        "comptant": 68000,
+        "deux": 72000,
+        "mensuel": 75000,
+        "monthly": 25000,
+        "months": 3
+      },
+      "modulesOutline": [
+        "Power Query et nettoyage",
+        "Tableaux de bord",
+        "Introduction VBA et soutenance"
       ]
     },
     {
-      id: "web",
-      schoolId: "web",
-      title: "Web — HTML, CSS & JavaScript",
-      level: "Fondations web",
-      duration: "10 semaines",
-      weeks: 10,
-      summary: "Pages sémantiques, mise en page responsive, interactivité JS. Base solide avant un framework.",
-      goal: "Intégrateur · Front junior",
-      badge: "Badge Web — Front foundations",
-      project: "Site vitrine responsive multi-pages avec interactions JS (formulaire, menu, galerie).",
-      tags: ["web", "html", "css", "javascript", "debutant"],
-      image: "assets/illustrations/card-niveau-2.jpg",
-      tone: "tone-lavender",
-      price: { comptant: 185000, deux: 200000, mensuel: 220000 },
-      modulesOutline: [
-        "HTML sémantique et accessibilité",
-        "CSS moderne et responsive",
-        "JavaScript du DOM",
-        "Projet certifiant : site vitrine"
+      "id": "auto-1",
+      "schoolId": "industrie",
+      "title": "Automatisme débutant",
+      "level": "Débutant",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Cycle d'une machine simulée, marche/arrêt et sécurité.",
+      "goal": "Débutant · projet certifiant",
+      "badge": "Badge Automatisme débutant",
+      "project": "Cycle d'une machine simulée, marche/arrêt et sécurité.",
+      "tags": [
+        "industrie",
+        "automatisme",
+        "debutant"
+      ],
+      "image": "assets/photos/card-projet.jpg",
+      "tone": "tone-mint",
+      "price": {
+        "comptant": 110000,
+        "deux": 115000,
+        "mensuel": 120000,
+        "monthly": 30000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Électricité de commande",
+        "Capteurs et actionneurs",
+        "GRAFCET de base",
+        "Projet machine simulée"
       ]
     },
     {
-      id: "django",
-      schoolId: "web",
-      title: "Django — applications web",
-      level: "Backend",
-      duration: "10 semaines",
-      weeks: 10,
-      summary: "Modèles, vues, templates, auth et déploiement d'une appli Django structurée.",
-      goal: "Back-end Python",
-      badge: "Badge Django — Builder",
-      project: "Application web Django (CRUD + auth) déployable, avec README et schéma.",
-      tags: ["web", "django", "python"],
-      image: "assets/illustrations/card-complet.jpg",
-      tone: "tone-peach",
-      price: { comptant: 175000, deux: 190000, mensuel: 210000 },
-      modulesOutline: [
-        "Architecture Django et MTV",
-        "Modèles, admin et formulaires",
-        "Auth et vues protégées",
-        "Projet certifiant : appli CRUD"
+      "id": "auto-2",
+      "schoolId": "industrie",
+      "title": "Automatisme intermédiaire",
+      "level": "Intermédiaire",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Convoyeur ou pompage avec modes et alarmes.",
+      "goal": "Intermédiaire · projet certifiant",
+      "badge": "Badge Automatisme intermédiaire",
+      "project": "Convoyeur ou pompage avec modes et alarmes.",
+      "tags": [
+        "industrie",
+        "automatisme"
+      ],
+      "image": "assets/photos/card-projet.jpg",
+      "tone": "tone-lavender",
+      "price": {
+        "comptant": 145000,
+        "deux": 149000,
+        "mensuel": 152000,
+        "monthly": 38000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Ladder et temporisations",
+        "Modes manu / auto",
+        "Alarmes et défauts",
+        "Projet convoyeur"
       ]
     },
     {
-      id: "git",
-      schoolId: "web",
-      title: "Git & GitHub",
-      level: "Essentiel collab",
-      duration: "4 semaines",
-      weeks: 4,
-      summary: "Commits, branches, pull requests, README et bonnes pratiques d'équipe.",
-      goal: "Collaboration · Portfolio GitHub",
-      badge: "Badge GitHub — Collaborate",
-      project: "Dépôt GitHub public avec historique propre, branches, PR et documentation.",
-      tags: ["git", "github", "debutant", "web"],
-      image: "assets/illustrations/card-niveau-1.jpg",
-      tone: "tone-mint",
-      price: { comptant: 75000, deux: 82000, mensuel: 90000 },
-      modulesOutline: [
-        "Git local : commits et historique",
-        "Branches et fusion",
-        "GitHub, PR et README",
-        "Projet certifiant : repo portfolio"
+      "id": "auto-3",
+      "schoolId": "industrie",
+      "title": "Informatique industrielle expert",
+      "level": "Expert",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Mini-supervision : états, courbes et journal d'alarmes.",
+      "goal": "Expert · projet certifiant",
+      "badge": "Badge Informatique industrielle expert",
+      "project": "Mini-supervision : états, courbes et journal d'alarmes.",
+      "tags": [
+        "industrie",
+        "automatisme"
+      ],
+      "image": "assets/photos/card-projet.jpg",
+      "tone": "tone-peach",
+      "price": {
+        "comptant": 175000,
+        "deux": 178000,
+        "mensuel": 180000,
+        "monthly": 45000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Supervision et synoptique",
+        "Mesures temps réel",
+        "Journal et consignes",
+        "Projet supervision"
       ]
     },
     {
-      id: "algo",
-      schoolId: "python",
-      title: "Algorithmique & logique",
-      level: "Fondations",
-      duration: "6 semaines",
-      weeks: 6,
-      summary: "Penser avant de coder : problèmes, conditions, boucles, structures et pseudo-code.",
-      goal: "Bases logiques",
-      badge: "Badge Algo — Thinker",
-      project: "Résolution documentée de 5 problèmes (pseudo-code + tests manuels).",
-      tags: ["algo", "python", "debutant"],
-      image: "assets/illustrations/card-niveau-1.jpg",
-      tone: "tone-lavender",
-      price: { comptant: 120000, deux: 130000, mensuel: 145000 },
-      modulesOutline: [
-        "Problèmes et pseudo-code",
+      "id": "ux",
+      "schoolId": "design",
+      "title": "UX / UI Design avec Figma",
+      "level": "Parcours",
+      "duration": "3 mois",
+      "months": 3,
+      "weeks": 12,
+      "summary": "Prototype Figma d'une application.",
+      "goal": "Parcours · projet certifiant",
+      "badge": "Badge UX / UI Design avec Figma",
+      "project": "Prototype Figma d'une application.",
+      "tags": [
+        "ux",
+        "design",
+        "figma",
+        "debutant"
+      ],
+      "image": "assets/photos/qcm-score.jpg",
+      "tone": "tone-mint",
+      "price": {
+        "comptant": 120000,
+        "deux": 123000,
+        "mensuel": 126000,
+        "monthly": 42000,
+        "months": 3
+      },
+      "modulesOutline": [
+        "Recherche UX",
+        "Wireframes et Figma",
+        "UI et projet prototype"
+      ]
+    },
+    {
+      "id": "html-1",
+      "schoolId": "web",
+      "title": "HTML & CSS débutant",
+      "level": "Débutant",
+      "duration": "3 mois",
+      "months": 3,
+      "weeks": 12,
+      "summary": "Site vitrine d'une page, aperçu en direct.",
+      "goal": "Débutant · projet certifiant",
+      "badge": "Badge HTML & CSS débutant",
+      "project": "Site vitrine d'une page, aperçu en direct.",
+      "tags": [
+        "web",
+        "html",
+        "css",
+        "debutant"
+      ],
+      "image": "assets/photos/card-competence.jpg",
+      "tone": "tone-mint",
+      "price": {
+        "comptant": 85000,
+        "deux": 88000,
+        "mensuel": 90000,
+        "monthly": 30000,
+        "months": 3
+      },
+      "modulesOutline": [
+        "HTML sémantique",
+        "CSS et mise en page",
+        "Git, GitHub et projet"
+      ]
+    },
+    {
+      "id": "html-2",
+      "schoolId": "web",
+      "title": "HTML & CSS intermédiaire",
+      "level": "Intermédiaire",
+      "duration": "3 mois",
+      "months": 3,
+      "weeks": 12,
+      "summary": "Site multi-pages responsive.",
+      "goal": "Intermédiaire · projet certifiant",
+      "badge": "Badge HTML & CSS intermédiaire",
+      "project": "Site multi-pages responsive.",
+      "tags": [
+        "web",
+        "html",
+        "css"
+      ],
+      "image": "assets/photos/card-competence.jpg",
+      "tone": "tone-lavender",
+      "price": {
+        "comptant": 105000,
+        "deux": 110000,
+        "mensuel": 114000,
+        "monthly": 38000,
+        "months": 3
+      },
+      "modulesOutline": [
+        "Responsive",
+        "Formulaires et médias",
+        "Projet multi-pages"
+      ]
+    },
+    {
+      "id": "html-3",
+      "schoolId": "web",
+      "title": "HTML & CSS expert",
+      "level": "Expert",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Interface accessible et soignée, prête portfolio.",
+      "goal": "Expert · projet certifiant",
+      "badge": "Badge HTML & CSS expert",
+      "project": "Interface accessible et soignée, prête portfolio.",
+      "tags": [
+        "web",
+        "html",
+        "css"
+      ],
+      "image": "assets/photos/card-competence.jpg",
+      "tone": "tone-peach",
+      "price": {
+        "comptant": 140000,
+        "deux": 160000,
+        "mensuel": 180000,
+        "monthly": 45000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Accessibilité",
+        "Composants CSS",
+        "Performance",
+        "Projet portfolio"
+      ]
+    },
+    {
+      "id": "js-1",
+      "schoolId": "web",
+      "title": "JavaScript débutant",
+      "level": "Débutant",
+      "duration": "3 mois",
+      "months": 3,
+      "weeks": 12,
+      "summary": "Page interactive : menu, formulaire, résultat immédiat.",
+      "goal": "Débutant · projet certifiant",
+      "badge": "Badge JavaScript débutant",
+      "project": "Page interactive : menu, formulaire, résultat immédiat.",
+      "tags": [
+        "web",
+        "javascript",
+        "debutant"
+      ],
+      "image": "assets/photos/card-competence.jpg",
+      "tone": "tone-mint",
+      "price": {
+        "comptant": 90000,
+        "deux": 90000,
+        "mensuel": 90000,
+        "monthly": 30000,
+        "months": 3
+      },
+      "modulesOutline": [
+        "Bases JavaScript",
+        "DOM et événements",
+        "Git et projet interactif"
+      ]
+    },
+    {
+      "id": "js-2",
+      "schoolId": "web",
+      "title": "JavaScript intermédiaire",
+      "level": "Intermédiaire",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Application navigateur avec données locales.",
+      "goal": "Intermédiaire · projet certifiant",
+      "badge": "Badge JavaScript intermédiaire",
+      "project": "Application navigateur avec données locales.",
+      "tags": [
+        "web",
+        "javascript"
+      ],
+      "image": "assets/photos/card-competence.jpg",
+      "tone": "tone-lavender",
+      "price": {
+        "comptant": 145000,
+        "deux": 149000,
+        "mensuel": 152000,
+        "monthly": 38000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Tableaux et objets",
+        "Fetch et JSON",
+        "Organisation du code",
+        "Projet application"
+      ]
+    },
+    {
+      "id": "js-3",
+      "schoolId": "web",
+      "title": "JavaScript expert",
+      "level": "Expert",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Application complète, tests manuels et README GitHub.",
+      "goal": "Expert · projet certifiant",
+      "badge": "Badge JavaScript expert",
+      "project": "Application complète, tests manuels et README GitHub.",
+      "tags": [
+        "web",
+        "javascript"
+      ],
+      "image": "assets/photos/card-competence.jpg",
+      "tone": "tone-peach",
+      "price": {
+        "comptant": 175000,
+        "deux": 178000,
+        "mensuel": 180000,
+        "monthly": 45000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Modules et état",
+        "API et erreurs",
+        "Qualité et Git",
+        "Projet final"
+      ]
+    },
+    {
+      "id": "dj-1",
+      "schoolId": "web",
+      "title": "Django débutant",
+      "level": "Débutant",
+      "duration": "3 mois",
+      "months": 3,
+      "weeks": 12,
+      "summary": "Site Django avec pages et modèle simple.",
+      "goal": "Débutant · projet certifiant",
+      "badge": "Badge Django débutant",
+      "project": "Site Django avec pages et modèle simple.",
+      "tags": [
+        "web",
+        "django",
+        "python",
+        "debutant"
+      ],
+      "image": "assets/photos/card-competence.jpg",
+      "tone": "tone-mint",
+      "price": {
+        "comptant": 95000,
+        "deux": 95000,
+        "mensuel": 95000,
+        "monthly": 30000,
+        "months": 3
+      },
+      "modulesOutline": [
+        "Projet Django et Git",
+        "Modèles et admin",
+        "Vues, templates, projet"
+      ]
+    },
+    {
+      "id": "dj-2",
+      "schoolId": "web",
+      "title": "Django intermédiaire",
+      "level": "Intermédiaire",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Application CRUD avec comptes utilisateurs.",
+      "goal": "Intermédiaire · projet certifiant",
+      "badge": "Badge Django intermédiaire",
+      "project": "Application CRUD avec comptes utilisateurs.",
+      "tags": [
+        "web",
+        "django"
+      ],
+      "image": "assets/photos/card-competence.jpg",
+      "tone": "tone-lavender",
+      "price": {
+        "comptant": 150000,
+        "deux": 151000,
+        "mensuel": 152000,
+        "monthly": 38000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Formulaires",
+        "Authentification",
+        "CRUD protégé",
+        "Projet métier"
+      ]
+    },
+    {
+      "id": "dj-3",
+      "schoolId": "web",
+      "title": "Django expert",
+      "level": "Expert",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Application déployable, API et documentation.",
+      "goal": "Expert · projet certifiant",
+      "badge": "Badge Django expert",
+      "project": "Application déployable, API et documentation.",
+      "tags": [
+        "web",
+        "django"
+      ],
+      "image": "assets/photos/card-competence.jpg",
+      "tone": "tone-peach",
+      "price": {
+        "comptant": 180000,
+        "deux": 180000,
+        "mensuel": 180000,
+        "monthly": 45000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "API",
+        "Sécurité",
+        "Déploiement",
+        "Projet final"
+      ]
+    },
+    {
+      "id": "py-1",
+      "schoolId": "python",
+      "title": "Python débutant",
+      "level": "Débutant",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Outil console utile, exécuté dans le navigateur.",
+      "goal": "Débutant · projet certifiant",
+      "badge": "Badge Python débutant",
+      "project": "Outil console utile, exécuté dans le navigateur.",
+      "tags": [
+        "python",
+        "debutant",
+        "algo"
+      ],
+      "image": "assets/photos/card-reconversion.jpg",
+      "tone": "tone-mint",
+      "price": {
+        "comptant": 110000,
+        "deux": 115000,
+        "mensuel": 120000,
+        "monthly": 30000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Logique et premiers scripts",
         "Conditions et boucles",
-        "Structures de données simples",
-        "Projet certifiant : 5 défis"
+        "Fonctions et listes",
+        "Git et projet console"
       ]
     },
     {
-      id: "n1",
-      schoolId: "python",
-      title: "Les fondations du développeur",
-      level: "Niveau 1",
-      duration: "7 mois",
-      weeks: 28,
-      summary: "Logique, Python, POO, UML, SQL, Pytest et Git. Application console pour le portfolio.",
-      goal: "Reconversion · Premiers métiers tech",
-      badge: "Badge Python — Fondations",
-      project: "Application console + SQL + tests Pytest + documentation UML.",
-      tags: ["python", "debutant", "sql", "git"],
-      image: "assets/illustrations/card-niveau-1.jpg",
-      tone: "tone-lavender",
-      href: "formation-niveau-1.html",
-      price: { comptant: 210000, deux: 220000, mensuel: 245000 },
-      modulesOutline: [
-        "Algorithmique et logique",
-        "Données, objets, qualité de code",
-        "Tests, Git, SQL",
-        "Projet de fin de niveau"
+      "id": "py-2",
+      "schoolId": "python",
+      "title": "Python intermédiaire",
+      "level": "Intermédiaire",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Script de traitement de fichiers et données.",
+      "goal": "Intermédiaire · projet certifiant",
+      "badge": "Badge Python intermédiaire",
+      "project": "Script de traitement de fichiers et données.",
+      "tags": [
+        "python"
+      ],
+      "image": "assets/photos/card-reconversion.jpg",
+      "tone": "tone-lavender",
+      "price": {
+        "comptant": 145000,
+        "deux": 149000,
+        "mensuel": 152000,
+        "monthly": 38000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Fichiers et erreurs",
+        "Dictionnaires et modules",
+        "Données tabulaires",
+        "Projet données"
       ]
     },
     {
-      id: "n2",
-      schoolId: "python",
-      title: "Spécialisation Full-Stack & IA",
-      level: "Niveau 2",
-      duration: "5 mois",
-      weeks: 20,
-      summary: "HTML, Tailwind, Django, Linux et scikit-learn. Application web de prédiction IA.",
-      goal: "Profil hybride · Portfolio pro",
-      badge: "Badge Full-Stack & IA",
-      project: "Application web de prédiction IA structurée et documentée.",
-      tags: ["python", "web", "ia", "django"],
-      image: "assets/illustrations/card-niveau-2.jpg",
-      tone: "tone-peach",
-      href: "formation-niveau-2.html",
-      price: { comptant: 150000, deux: 145000, mensuel: 175000 },
-      modulesOutline: [
-        "Linux et interfaces web",
-        "Backend Django / Flask",
-        "Machine learning appliqué",
-        "Projet majeur IA"
-      ]
-    },
-    {
-      id: "complet",
-      schoolId: "python",
-      title: "Expert junior Python",
-      level: "Parcours complet",
-      duration: "12 mois",
-      weeks: 48,
-      summary: "Niveau 1 puis niveau 2. Deux livrables, un seul frais d'inscription.",
-      goal: "Changement de carrière",
-      badge: "Badge Expert junior Python",
-      project: "Console pro (N1) + appli web IA (N2).",
-      tags: ["python", "web", "ia", "debutant", "django"],
-      image: "assets/illustrations/card-complet.jpg",
-      tone: "tone-mint",
-      href: "inscription.html?niveau=complet",
-      price: { comptant: 360000, deux: 365000, mensuel: 420000 },
-      modulesOutline: [
-        "Tout le niveau 1",
-        "Tout le niveau 2",
-        "Deux projets portfolio",
-        "Badge expert junior"
+      "id": "py-3",
+      "schoolId": "python",
+      "title": "Python niveau 3",
+      "level": "Expert",
+      "duration": "7 mois de cours + 1 mois d'examen",
+      "months": 8,
+      "weeks": 32,
+      "summary": "7 mois de cours, 8e mois : examen et projet soutenu.",
+      "goal": "Expert · projet certifiant",
+      "badge": "Badge Python niveau 3",
+      "project": "7 mois de cours, 8e mois : examen et projet soutenu.",
+      "tags": [
+        "python",
+        "avance"
+      ],
+      "image": "assets/photos/card-reconversion.jpg",
+      "tone": "tone-peach",
+      "price": {
+        "comptant": 340000,
+        "deux": 350000,
+        "mensuel": 360000,
+        "monthly": 45000,
+        "months": 8
+      },
+      "modulesOutline": [
+        "POO",
+        "SQL",
+        "Tests",
+        "API Python",
+        "Données",
+        "Projet guidé",
+        "Préparation examen",
+        "Examen et soutenance"
       ]
     }
   ]
 };
-
-window.COURSES_DATA.byId = Object.fromEntries(
-  window.COURSES_DATA.courses.map((course) => [course.id, course])
-);
-window.COURSES_DATA.schoolsById = Object.fromEntries(
-  window.COURSES_DATA.schools.map((school) => [school.id, school])
-);
+window.COURSES_DATA.byId = Object.fromEntries(window.COURSES_DATA.courses.map((course) => [course.id, course]));
+window.COURSES_DATA.schoolsById = Object.fromEntries(window.COURSES_DATA.schools.map((school) => [school.id, school]));

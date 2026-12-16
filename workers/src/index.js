@@ -8,6 +8,13 @@ import { verifyPassword, signToken, authFromRequest } from "./lib/auth.js";
 import { requireRole, assertProfClasse } from "./lib/acl.js";
 import { createId } from "./lib/ids.js";
 import {
+  sendInscriptionMail,
+  receiveInboundMail,
+  listMailMessages,
+  sendSchoolReply,
+  mailStatus
+} from "./lib/mail.js";
+import {
   normalizeCode,
   publicLearner,
   getLearner,
@@ -54,6 +61,11 @@ export default {
         return await lmsLogin(request, env);
       }
 
+      // --- Réception Brevo : webhook public, protégé par secret ---
+      if (url.pathname === "/api/mail/inbound" && request.method === "POST") {
+        return json(await receiveInboundMail(request, env), env);
+      }
+
       // --- Auth : qui suis-je ---
       if (url.pathname === "/api/auth/me" && request.method === "GET") {
         const user = await authFromRequest(request, env);
@@ -86,6 +98,19 @@ export default {
       if (url.pathname === "/api/lms/unlock" && request.method === "POST") {
         if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
         return await unlockMonth(user, request, env);
+      }
+
+      if (url.pathname === "/api/admin/mail-status" && request.method === "GET") {
+        requireRole(user, ["admin"]);
+        return json(mailStatus(env), env);
+      }
+      if (url.pathname === "/api/admin/mails" && request.method === "GET") {
+        requireRole(user, ["admin"]);
+        return json({ messages: await listMailMessages(env) }, env);
+      }
+      if (url.pathname === "/api/admin/mails/reply" && request.method === "POST") {
+        requireRole(user, ["admin"]);
+        return json(await sendSchoolReply(env, await readJson(request)), env);
       }
 
       if (url.pathname === "/api/admin/inscriptions" && request.method === "GET") {
@@ -489,7 +514,13 @@ async function createPublicInscription(request, env) {
     inscriptionId: inscription.id
   });
   const session = await issueLearnerToken(env, learner);
-  return json({ ok: true, accessCode: learner.code, ...session }, env, existing ? 200 : 201);
+  let mail = { sent: false };
+  try {
+    mail = await sendInscriptionMail(env, inscription, learner.code);
+  } catch (_) {
+    mail = { sent: false };
+  }
+  return json({ ok: true, accessCode: learner.code, emailSent: !!mail.sent, ...session }, env, existing ? 200 : 201);
 }
 
 async function lmsLogin(request, env) {
@@ -540,8 +571,8 @@ async function saveLmsProgress(user, request, env) {
     progress[moduleId] = current;
   }
 
-  if (body.action === "lab") {
-    if (!canAccessPremium(row)) return error("Labs réservés après le paiement du mois", 403, env);
+  if (body.action === "lab" || body.action === "practice") {
+    if (body.action === "lab" && !canAccessPremium(row)) return error("Labs réservés après le paiement du mois", 403, env);
     const moduleId = clean(body.moduleId, 40);
     const labId = clean(body.labId, 40);
     const score = Math.max(0, Math.min(100, Number(body.score) || 0));

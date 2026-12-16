@@ -1,22 +1,10 @@
 window.GocodESecurity = (function () {
-  const MODULE_IDS = new Set([
-    "m1", "m2", "m3",
-    "bur1", "bur2", "bur3",
-    "exa1", "exa2", "exa3",
-    "ux1", "ux2", "ux3",
-    "web1", "web2", "web3",
-    "dj1", "dj2", "dj3",
-    "git1", "git2", "git3",
-    "al1", "al2", "al3"
-  ]);
+  const MODULE_RE = /^[a-z0-9]{2,20}$/;
   const LESSON_IDS = new Set(["l1", "l2", "l3"]);
   const LAB_IDS = new Set(["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7", "lab8"]);
   const EXERCISE_TYPES = new Set(["quiz", "validation"]);
-  const NIVEAUX = new Set([
-    "n1", "n2", "complet",
-    "bur-base", "bur-adv", "ux", "web", "django", "git", "algo"
-  ]);
-  const SCHOOL_IDS = new Set(["bureautique", "design", "web", "python"]);
+  const NIVEAU_RE = /^[a-z0-9-]{2,24}$/;
+  const SCHOOL_IDS = new Set(["bureautique", "industrie", "design", "web", "python"]);
   // FREE-... (inscription) et MOIS-... (déblocage mensuel) autorisés.
   const CODE_RE = /^[A-Z0-9-]{6,32}$/;
 
@@ -45,7 +33,7 @@ window.GocodESecurity = (function () {
 
   function safeModuleId() {
     const id = param("id") || param("module");
-    return MODULE_IDS.has(id) ? id : "";
+    return MODULE_RE.test(id) ? id : "";
   }
 
   function safeLessonId() {
@@ -65,7 +53,7 @@ window.GocodESecurity = (function () {
 
   function safeNiveau(value) {
     const id = value == null || value === "" ? param("niveau") || param("id") : cleanText(value, 32);
-    return NIVEAUX.has(id) ? id : "";
+    return NIVEAU_RE.test(id) ? id : "";
   }
 
   function safeSchoolId(value) {
@@ -75,7 +63,7 @@ window.GocodESecurity = (function () {
 
   function safeCourseId(value) {
     const id = value == null || value === "" ? param("id") || param("cours") || param("niveau") : cleanText(value, 32);
-    return NIVEAUX.has(id) ? id : "";
+    return NIVEAU_RE.test(id) ? id : "";
   }
 
   function safeAccessCode(value) {

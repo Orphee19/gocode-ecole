@@ -238,7 +238,7 @@
     if (nameNode) nameNode.textContent = learner.name;
     if (switcher) {
       switcher.replaceChildren();
-      Object.values(data.niveaux).forEach((item) => {
+      Object.values(data.niveaux).filter((item) => !item.aliasOf).forEach((item) => {
         const option = document.createElement("option");
         option.value = item.id;
         option.textContent = item.title;
@@ -351,6 +351,7 @@
       </div>
       <h2>Leçons</h2>
       <div class="lesson-list" id="lesson-list"></div>
+      <p style="margin:12px 0"><a class="btn btn-ghost" href="atelier.html">Ouvrir l'atelier pratique (aperçu en direct)</a></p>
       <h2>Labs &amp; pratique</h2>
       <p class="lede" style="margin-bottom:12px">${paid ? "Tous les labs du module doivent être validés avant le QCM." : "Labs réservés après paiement du mois."}</p>
       <div class="lesson-list" id="lab-list"></div>

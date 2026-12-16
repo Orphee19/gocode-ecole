@@ -58,6 +58,20 @@
         <button id="logout" class="btn btn-ghost btn-sm" type="button">Quitter</button>
       </div>
       <div id="table-wrap"></div>
+
+      <section class="mail-box panel" aria-labelledby="mail-title">
+        <h2 id="mail-title">Boîte mail</h2>
+        <p id="mail-status" class="note">Chargement de l'état d'envoi et de réception…</p>
+        <div id="mail-list" class="mail-list"></div>
+        <form id="mail-reply" class="mail-reply">
+          <label class="field"><span>Répondre à</span><input name="to" type="email" required></label>
+          <label class="field"><span>Objet</span><input name="subject" required></label>
+          <label class="field"><span>Message</span><textarea name="body" required></textarea></label>
+          <input type="hidden" name="inscriptionId">
+          <button class="btn btn-primary btn-sm" type="submit">Envoyer la réponse</button>
+          <p id="mail-reply-status" class="form-status" hidden></p>
+        </form>
+      </section>
     </div>
   </main>
 
