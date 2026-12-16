@@ -1,9 +1,8 @@
 (function () {
   if (!window.GOCODE) return;
 
-  const KEY = "gocode.students.v1";
-  const SESSION = "gocode.admin.ok";
-  const BACKUP = "gocode.backupAt";
+  const api = window.GocodEApi;
+  let studentsCache = [];
 
   const STATUSES = [
     { id: "nouveau", label: "Nouveau" },
@@ -15,16 +14,25 @@
   ];
 
   const LEVELS = {
-    "bur-base": "Bureautique — Fondamentaux",
-    "bur-adv": "Excel avancé",
+    "bur-1": "Bureautique débutant",
+    "bur-2": "Bureautique intermédiaire",
+    "bur-3": "Bureautique expert",
+    "auto-1": "Automatisme débutant",
+    "auto-2": "Automatisme intermédiaire",
+    "auto-3": "Industrie expert",
     ux: "UX / UI Design",
-    web: "Web HTML/CSS/JS",
-    django: "Django",
-    git: "Git & GitHub",
-    algo: "Algorithmique",
-    n1: "Python Niveau 1",
-    n2: "Python Niveau 2",
-    complet: "Parcours complet"
+    "html-1": "HTML & CSS débutant",
+    "html-2": "HTML & CSS intermédiaire",
+    "html-3": "HTML & CSS expert",
+    "js-1": "JavaScript débutant",
+    "js-2": "JavaScript intermédiaire",
+    "js-3": "JavaScript expert",
+    "dj-1": "Django débutant",
+    "dj-2": "Django intermédiaire",
+    "dj-3": "Django expert",
+    "py-1": "Python débutant",
+    "py-2": "Python intermédiaire",
+    "py-3": "Python niveau 3"
   };
 
   const PLANS = {
@@ -39,11 +47,13 @@
   const dialog = document.getElementById("student-dialog");
   const studentForm = document.getElementById("student-form");
 
-  const load = () => {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-    catch { return []; }
-  };
-  const save = (list) => localStorage.setItem(KEY, JSON.stringify(list));
+  const load = () => studentsCache;
+  const save = (list) => { studentsCache = list; };
+
+  async function refreshStudents() {
+    const data = await api.request("/api/admin/inscriptions");
+    studentsCache = Array.isArray(data.students) ? data.students : [];
+  }
 
   const fcfa = (value) => new Intl.NumberFormat("fr-FR").format(value) + " FCFA";
 
@@ -59,12 +69,17 @@
     return list.find((item) => item.id === id)?.label || id || "—";
   }
 
-  function openApp() {
+  async function openApp() {
     gate.hidden = true;
     app.hidden = false;
     const note = document.getElementById("security-note");
     if (note) note.hidden = false;
     fillFilters();
+    try {
+      await refreshStudents();
+    } catch (err) {
+      alert(err.message || "Impossible de charger les fiches.");
+    }
     render();
   }
 
@@ -140,13 +155,10 @@
     });
 
     const backup = document.getElementById("backup-note");
-    const last = localStorage.getItem(BACKUP);
     if (!students.length) backup.hidden = true;
     else {
       backup.hidden = false;
-      backup.textContent = last
-        ? "Dernière sauvegarde : " + new Date(last).toLocaleString("fr-FR") + ". Les fiches restent dans ce navigateur."
-        : "Ces fiches sont enregistrées uniquement dans ce navigateur. Téléchargez une sauvegarde JSON.";
+      backup.textContent = "Fiches enregistrées dans la base école (Cloudflare D1). Export JSON/CSV toujours disponible.";
     }
 
     const wrap = document.getElementById("table-wrap");
@@ -195,14 +207,17 @@
         option.selected = item.id === student.statut;
         select.append(option);
       });
-      select.addEventListener("change", () => {
-        const list = load();
-        const found = list.find((item) => item.id === student.id);
-        if (!found) return;
-        found.statut = select.value;
-        found.updatedAt = new Date().toISOString();
-        save(list);
-        render();
+      select.addEventListener("change", async () => {
+        try {
+          await api.request("/api/admin/inscriptions/" + encodeURIComponent(student.id), {
+            method: "PATCH",
+            body: { ...student, statut: select.value }
+          });
+          await refreshStudents();
+          render();
+        } catch (err) {
+          alert(err.message || "Statut non enregistré.");
+        }
       });
       state.append(select);
 
@@ -258,24 +273,24 @@
     event.preventDefault();
     const input = document.getElementById("password");
     const error = document.getElementById("login-error");
-    const password = window.GocodESecurity
-      ? await GocodESecurity.sha256(input.value)
-      : input.value;
-    const expected = GOCODE.adminPasswordHash || GOCODE.adminPassword;
-    if (password === expected) {
+    try {
+      const result = await api.request("/api/auth/login", {
+        method: "POST",
+        body: { email: GOCODE.email, password: input.value }
+      });
+      api.setToken(result.token);
       error.hidden = true;
-      sessionStorage.setItem(SESSION, "1");
-      openApp();
-      return;
+      await openApp();
+    } catch (_) {
+      error.hidden = false;
+      error.textContent = "Mot de passe incorrect.";
+      input.value = "";
+      input.focus();
     }
-    error.hidden = false;
-    error.textContent = "Mot de passe incorrect.";
-    input.value = "";
-    input.focus();
   });
 
   document.getElementById("logout").addEventListener("click", () => {
-    sessionStorage.removeItem(SESSION);
+    api.setToken("");
     location.reload();
   });
 
@@ -285,7 +300,7 @@
   studentForm.elements.niveau.addEventListener("change", updateHint);
   studentForm.elements.formule.addEventListener("change", updateHint);
 
-  studentForm.addEventListener("submit", (event) => {
+  studentForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const raw = Object.fromEntries(new FormData(studentForm).entries());
     const clean = window.GocodESecurity?.cleanText || ((v) => String(v || "").trim());
@@ -307,31 +322,31 @@
       alert("Code d'accès invalide. Utilisez 6 à 32 caractères : lettres, chiffres, tirets.");
       return;
     }
-    const list = load();
-    const now = new Date().toISOString();
-    if (data.id) {
-      const found = list.find((item) => item.id === data.id);
-      if (found) Object.assign(found, data, { updatedAt: now });
-    } else {
-      list.unshift({
-        ...data,
-        id: crypto.randomUUID(),
-        statut: data.statut || "nouveau",
-        createdAt: now,
-        updatedAt: now
-      });
+    try {
+      if (data.id) {
+        await api.request("/api/admin/inscriptions/" + encodeURIComponent(data.id), { method: "PATCH", body: data });
+      } else {
+        await api.request("/api/admin/inscriptions", { method: "POST", body: data });
+      }
+      await refreshStudents();
+      dialog.close();
+      render();
+    } catch (err) {
+      alert(err.message || "Enregistrement impossible.");
     }
-    save(list);
-    dialog.close();
-    render();
   });
 
-  document.getElementById("delete-student").addEventListener("click", () => {
+  document.getElementById("delete-student").addEventListener("click", async () => {
     const id = studentForm.elements.id.value;
     if (!id || !confirm("Supprimer cette fiche ?")) return;
-    save(load().filter((item) => item.id !== id));
-    dialog.close();
-    render();
+    try {
+      await api.request("/api/admin/inscriptions/" + encodeURIComponent(id), { method: "DELETE" });
+      await refreshStudents();
+      dialog.close();
+      render();
+    } catch (err) {
+      alert(err.message || "Suppression impossible.");
+    }
   });
 
   document.getElementById("close-dialog").addEventListener("click", () => dialog.close());
@@ -344,7 +359,6 @@
     link.download = filename;
     link.click();
     URL.revokeObjectURL(url);
-    localStorage.setItem(BACKUP, new Date().toISOString());
     render();
   }
 
@@ -373,17 +387,93 @@
       const parsed = JSON.parse(await file.text());
       const incoming = Array.isArray(parsed) ? parsed : parsed.students;
       if (!Array.isArray(incoming)) throw new Error("format");
-      const list = load();
-      incoming.forEach((item) => {
-        if (!item || !item.nom) return;
-        list.push({ ...item, id: crypto.randomUUID(), importedAt: new Date().toISOString() });
-      });
-      save(list);
+      for (const item of incoming) {
+        if (!item || !item.nom) continue;
+        await api.request("/api/admin/inscriptions", { method: "POST", body: item });
+      }
+      await refreshStudents();
       render();
     } catch {
       alert("Ce fichier n'est pas une sauvegarde GocodE.");
     }
   });
 
-  if (sessionStorage.getItem(SESSION) === "1") openApp();
+  async function loadMail() {
+    const status = document.getElementById("mail-status");
+    const list = document.getElementById("mail-list");
+    if (!status || !list) return;
+    try {
+      const info = await api.request("/api/admin/mail-status");
+      const messages = (await api.request("/api/admin/mails")).messages || [];
+      status.textContent = (info.sendReady ? "Envoi Brevo prêt. " : "Envoi Brevo pas encore configuré. ")
+        + (info.receiveReady
+          ? "Réception branchée sur " + info.replyDomain + "."
+          : "Les réponses arrivent pour l'instant sur " + info.schoolEmail + ". La boîte de l'espace école s'active avec le sous-domaine de réception.");
+      list.replaceChildren();
+      if (!messages.length) {
+        const empty = document.createElement("p");
+        empty.className = "note";
+        empty.textContent = "Aucun e-mail enregistré pour l'instant.";
+        list.append(empty);
+        return;
+      }
+      messages.forEach((message) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "mail-item";
+        const title = document.createElement("strong");
+        title.textContent = (message.direction === "in" ? "Reçu · " : "Envoyé · ") + (message.subject || "(sans objet)");
+        const meta = document.createElement("span");
+        meta.textContent = [message.from_email, message.to_email, message.created_at].filter(Boolean).join(" · ");
+        button.append(title, meta);
+        button.addEventListener("click", () => {
+          const form = document.getElementById("mail-reply");
+          form.elements.to.value = message.direction === "in" ? (message.from_email || "") : (message.to_email || "");
+          form.elements.subject.value = message.subject && message.subject.indexOf("Re:") === 0 ? message.subject : "Re: " + (message.subject || "Message GocodE");
+          form.elements.body.value = "";
+          form.elements.inscriptionId.value = message.inscription_id || "";
+          form.elements.body.focus();
+        });
+        list.append(button);
+      });
+    } catch (err) {
+      status.textContent = err.message || "Boîte mail indisponible tant que l'API n'est pas à jour.";
+    }
+  }
+
+  document.getElementById("mail-reply")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const status = document.getElementById("mail-reply-status");
+    try {
+      await api.request("/api/admin/mails/reply", {
+        method: "POST",
+        body: {
+          to: form.elements.to.value,
+          subject: form.elements.subject.value,
+          body: form.elements.body.value,
+          inscriptionId: form.elements.inscriptionId.value
+        }
+      });
+      status.hidden = false;
+      status.textContent = "Réponse envoyée.";
+      form.elements.body.value = "";
+      await loadMail();
+    } catch (err) {
+      status.hidden = false;
+      status.textContent = err.message || "Envoi impossible.";
+    }
+  });
+
+  const openAppWithMail = openApp;
+  openApp = async function () {
+    await openAppWithMail();
+    await loadMail();
+  };
+
+  if (api?.getToken()) {
+    api.request("/api/auth/me").then((me) => {
+      if (me.role === "admin") openApp();
+    }).catch(() => api.setToken(""));
+  }
 })();

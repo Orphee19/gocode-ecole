@@ -22,15 +22,16 @@ GitHub Pages :
 
 ## Inscriptions
 
-Envoi des demandes via **Brevo** (API transactionnelle) vers `gocode21@gmail.com`.
+Dès que l’inscription est enregistrée, le **Worker** envoie via **Brevo** un e-mail à l’étudiant, avec copie à l’école (`gocode21@gmail.com`) et le ticket PDF en pièce jointe.
 
 1. Compte [Brevo](https://app.brevo.com) → **SMTP & API** → créer une clé API  
 2. **Senders** : vérifier `gocode21@gmail.com`  
-3. Coller la clé dans `js/config.js` → `brevoApiKey`  
-4. Redéployer GitHub Pages  
+3. Sur le Worker `gocode-api` : **Settings** → **Variables and Secrets** → `BREVO_API_KEY` en **Secret**  
+4. Optionnel : le même nom en secret GitHub Actions, pour que le déploiement le recopie sur le Worker  
 
-Sans clé, le formulaire propose un repli WhatsApp / mailto (plus de spinner infini).  
-FormSubmit a été retiré (endpoint souvent en erreur 522).
+La clé ne se met **jamais** dans `js/config.js` ni dans le JavaScript public. Sans secret, l’inscription est quand même enregistrée et le code d’accès est affiché.
+
+Réception : les réponses arrivent sur `gocode21@gmail.com`. Pour les lire et y répondre dans l’espace école, suivre **[docs/MAIL_BREVO.md](docs/MAIL_BREVO.md)**.
 
 Paiement : numéro WhatsApp communiqué après la demande (pas affiché en dur comme CTA principal).
 

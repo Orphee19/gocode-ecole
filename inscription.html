@@ -38,7 +38,7 @@
       <div class="advise-copy">
         <h1>Dites-nous ce que vous voulez apprendre et ce que vous savez déjà faire. Nous vous aiderons à comparer <strong>les prérequis, le rythme et les tarifs.</strong></h1>
         <figure class="advise-photo" aria-hidden="true">
-          <img class="advise-photo-live" src="assets/illustrations/mentorat-en-ligne.jpg" alt="" width="720" height="900">
+          <img class="advise-photo-live" src="assets/photos/mentorat-en-ligne.jpg" alt="" width="720" height="900">
           <div class="advise-photo-art"></div>
           <figcaption>
             <span>En ligne · à votre rythme</span>
@@ -83,16 +83,25 @@
             <span>Formation souhaitée*</span>
             <select name="niveau" id="niveau" required>
               <option value="">Choisir une formation</option>
-              <option value="bur-base">Bureautique — Fondamentaux (dès 95 000 FCFA)</option>
-              <option value="bur-adv">Excel avancé &amp; dashboards (dès 165 000 FCFA)</option>
-              <option value="ux">UX / UI Design Figma (dès 195 000 FCFA)</option>
-              <option value="web">Web HTML · CSS · JS (dès 185 000 FCFA)</option>
-              <option value="django">Django applications web (dès 175 000 FCFA)</option>
-              <option value="git">Git &amp; GitHub (dès 75 000 FCFA)</option>
-              <option value="algo">Algorithmique &amp; logique (dès 120 000 FCFA)</option>
-              <option value="n1">Python Niveau 1 — Fondations (dès 210 000 FCFA)</option>
-              <option value="n2">Python Niveau 2 — Full-Stack &amp; IA (dès 150 000 FCFA)</option>
-              <option value="complet">Parcours complet Expert junior (dès 360 000 FCFA)</option>
+              <option value="bur-1">Bureautique débutant — 3 mois (18 000 FCFA / mois)</option>
+              <option value="bur-2">Bureautique intermédiaire — 4 mois (18 000 FCFA / mois)</option>
+              <option value="bur-3">Bureautique expert — 3 mois (25 000 FCFA / mois)</option>
+              <option value="auto-1">Automatisme débutant — 4 mois</option>
+              <option value="auto-2">Automatisme intermédiaire — 4 mois</option>
+              <option value="auto-3">Informatique industrielle expert — 4 mois</option>
+              <option value="ux">UX / UI Design Figma — 3 mois</option>
+              <option value="html-1">HTML &amp; CSS débutant — 3 mois</option>
+              <option value="html-2">HTML &amp; CSS intermédiaire — 3 mois</option>
+              <option value="html-3">HTML &amp; CSS expert — 4 mois</option>
+              <option value="js-1">JavaScript débutant — 3 mois</option>
+              <option value="js-2">JavaScript intermédiaire — 4 mois</option>
+              <option value="js-3">JavaScript expert — 4 mois</option>
+              <option value="dj-1">Django débutant — 3 mois</option>
+              <option value="dj-2">Django intermédiaire — 4 mois</option>
+              <option value="dj-3">Django expert — 4 mois</option>
+              <option value="py-1">Python débutant — 4 mois</option>
+              <option value="py-2">Python intermédiaire — 4 mois</option>
+              <option value="py-3">Python niveau 3 — 45 000 FCFA / mois × 8 (7 mois + examen)</option>
             </select>
             <small class="field-error" data-error-for="niveau"></small>
           </label>
@@ -183,11 +192,12 @@
   <div class="float-stack">
     <button class="float-btn float-top" id="back-top" type="button" aria-label="Remonter en haut">↑</button>
     <a class="float-btn float-contact" href="mailto:gocode21@gmail.com" aria-label="Discuter avec un conseiller">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a8.5 8.5 0 0 0-7.4 12.7L3 21l5.5-1.5A8.5 8.5 0 1 0 12 3zm0 2a6.5 6.5 0 0 1 5.7 9.6l-.3.5.4 1.6-1.6-.4-.5.3A6.5 6.5 0 1 1 12 5z"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-4 3.2V6.5z"/><path d="M8 9h8M8 12h5"/></svg>
     </a>
   </div>
   <script src="js/security.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/courses-data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/form.js"></script>

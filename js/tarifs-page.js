@@ -23,8 +23,11 @@
     `;
     card.querySelector(".num").textContent = course.level + " · " + course.duration;
     card.querySelector("h3").textContent = course.title;
+    const monthly = course.price.monthly
+      ? money(course.price.monthly) + " FCFA / mois"
+      : "Mensuel " + money(course.price.mensuel) + " FCFA";
     card.querySelectorAll("p")[2].textContent =
-      "2 versements " + money(course.price.deux) + " · Mensuel " + money(course.price.mensuel) + " FCFA";
+      "2 versements " + money(course.price.deux) + " · " + monthly;
     card.querySelector(".note").textContent =
       "Tout compris dès " + money(comptant + fee) + " FCFA · " + course.badge;
     grid.append(card);

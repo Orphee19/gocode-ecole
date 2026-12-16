@@ -174,41 +174,31 @@
     return "mailto:" + GOCODE.email + "?subject=" + encodeURIComponent(subjectFor(lead)) + "&body=" + encodeURIComponent(textBody(lead));
   }
 
-  function openFreeCourseAccess(lead) {
-    const KEY = "gocode.lms.v1";
-    const SESSION = "gocode.lms.session";
+  async function openFreeCourseAccess(lead) {
     const niveau = (form.elements.niveau && form.elements.niveau.value) || "n1";
-    const codeBase = String(lead.email || "eleve")
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 10);
-    const code = ("FREE-" + codeBase).slice(0, 32);
-    let db = { learners: {} };
-    try { db = JSON.parse(localStorage.getItem(KEY)) || { learners: {} }; } catch (_) {}
-    if (!db.learners[code]) {
-      db.learners[code] = {
-        code: code,
-        name: (lead.prenom + " " + lead.nom).trim() || "Apprenant",
-        niveau: niveau,
-        badges: [],
-        progress: {},
-        paidMonth: false,
-        access: "free",
-        createdAt: new Date().toISOString()
-      };
-    } else {
-      db.learners[code].name = (lead.prenom + " " + lead.nom).trim() || db.learners[code].name;
-      db.learners[code].niveau = niveau;
-      db.learners[code].access = db.learners[code].paidMonth ? "paid" : "free";
-    }
-    localStorage.setItem(KEY, JSON.stringify(db));
-    sessionStorage.setItem(SESSION, JSON.stringify({ code: code }));
+    const result = await window.GocodEApi.request("/api/inscriptions", {
+      method: "POST",
+      body: {
+        prenom: lead.prenom,
+        nom: lead.nom,
+        email: lead.email,
+        telephone: lead.telephone,
+        ville: lead.ville,
+        niveau,
+        mode: lead.mode,
+        formule: lead.formule,
+        situation: lead.situation,
+        message: lead.message
+      }
+    });
+    window.GocodEApi.setToken(result.token);
     const link = document.getElementById("open-free-cours");
     if (link) link.href = "cours/index.html";
+    return result;
   }
 
-  function showSuccess(lead) {
-    if (lead) openFreeCourseAccess(lead);
+  async function showSuccess(lead) {
+    if (lead) await openFreeCourseAccess(lead);
     form.hidden = true;
     document.querySelector(".enroll-aside")?.setAttribute("hidden", "");
     success.hidden = false;
@@ -224,57 +214,6 @@
     }
   }
 
-  async function fetchWithTimeout(url, options, ms) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), ms);
-    try {
-      return await fetch(url, { ...options, signal: controller.signal });
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  async function sendViaBrevo(lead) {
-    const apiKey = String(GOCODE.brevoApiKey || "").trim();
-    if (!apiKey) {
-      const err = new Error("brevo-missing");
-      throw err;
-    }
-
-    const senderEmail = String(GOCODE.brevoSender || GOCODE.email).trim();
-    const payload = {
-      sender: { name: "GocodE Inscription", email: senderEmail },
-      to: [{ email: GOCODE.email, name: "GocodE" }],
-      replyTo: { email: lead.email, name: lead.prenom + " " + lead.nom },
-      subject: subjectFor(lead),
-      htmlContent: htmlBody(lead),
-      textContent: textBody(lead)
-    };
-
-    const response = await fetchWithTimeout(
-      "https://api.brevo.com/v3/smtp/email",
-      {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          "content-type": "application/json",
-          "api-key": apiKey
-        },
-        body: JSON.stringify(payload)
-      },
-      SEND_TIMEOUT_MS
-    );
-
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const msg = body.message || body.error || ("HTTP " + response.status);
-      const err = new Error(String(msg));
-      err.code = response.status;
-      throw err;
-    }
-    return body;
-  }
-
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     status.hidden = true;
@@ -288,22 +227,21 @@
     button.textContent = "Envoi en cours…";
 
     try {
-      await sendViaBrevo(lead);
-      showSuccess(lead);
+      const result = await openFreeCourseAccess(lead);
+      form.hidden = true;
+      document.querySelector(".enroll-aside")?.setAttribute("hidden", "");
+      success.hidden = false;
+      success.focus();
+      status.hidden = false;
+      status.textContent = result.emailSent
+        ? "Inscription confirmée. Le ticket PDF a été envoyé à " + lead.email + ". Code : " + result.accessCode
+        : "Inscription enregistrée. Code : " + result.accessCode + ". L'e-mail partira dès que l'envoi Brevo sera activé.";
     } catch (error) {
-      const missing = error.message === "brevo-missing";
-      const aborted = error.name === "AbortError";
-      // L'essai gratuit s'ouvre dès l'inscription validée, même si l'e-mail auto échoue.
-      showSuccess(lead);
-      if (!missing) {
-        status.hidden = false;
-        status.textContent = aborted
-          ? "Cours ouverts. L'e-mail auto a expiré : préparez aussi un message via le lien ci-dessous."
-          : "Cours ouverts. L'e-mail auto a échoué (" + error.message + ") : utilisez le lien ci-dessous si besoin.";
-        if (mailto) {
-          mailto.hidden = false;
-          mailto.href = mailtoLink(lead);
-        }
+      status.hidden = false;
+      status.textContent = "Inscription non enregistrée : " + (error.message || "API indisponible") + ". Réessayez ou écrivez-nous.";
+      if (mailto) {
+        mailto.hidden = false;
+        mailto.href = mailtoLink(lead);
       }
       button.disabled = false;
       button.textContent = initial;

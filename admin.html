@@ -43,7 +43,7 @@
         <h1>Les dossiers apprenants.</h1>
         <p class="lede">Les formulaires arrivent sur gocode21@gmail.com. Créez une fiche ici pour suivre la réponse, le numéro WhatsApp envoyé, le paiement et l'ouverture des cours.</p>
       </header>
-      <p id="security-note" class="warn" hidden>Conseil sécurité : changez le hash admin dans js/config.js, exportez souvent vos fiches JSON, et ne saisissez jamais de mots de passe bancaires ici. Sur GitHub Pages, les données restent dans le navigateur.</p>
+        <p id="security-note" class="warn" hidden>Les fiches sont dans la base école Cloudflare. Exportez une sauvegarde JSON de temps en temps. Ne saisissez jamais de mots de passe bancaires ici.</p>
       <div id="stats" class="stats"></div>
       <p id="backup-note" class="note" hidden></p>
       <div class="toolbar">
@@ -58,6 +58,20 @@
         <button id="logout" class="btn btn-ghost btn-sm" type="button">Quitter</button>
       </div>
       <div id="table-wrap"></div>
+
+      <section class="mail-box panel" aria-labelledby="mail-title">
+        <h2 id="mail-title">Boîte mail</h2>
+        <p id="mail-status" class="note">Chargement de l'état d'envoi et de réception…</p>
+        <div id="mail-list" class="mail-list"></div>
+        <form id="mail-reply" class="mail-reply">
+          <label class="field"><span>Répondre à</span><input name="to" type="email" required></label>
+          <label class="field"><span>Objet</span><input name="subject" required></label>
+          <label class="field"><span>Message</span><textarea name="body" required></textarea></label>
+          <input type="hidden" name="inscriptionId">
+          <button class="btn btn-primary btn-sm" type="submit">Envoyer la réponse</button>
+          <p id="mail-reply-status" class="form-status" hidden></p>
+        </form>
+      </section>
     </div>
   </main>
 
@@ -94,6 +108,7 @@
 
   <script src="js/security.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/main.js"></script>
   <script src="js/admin.js"></script>
 </body>

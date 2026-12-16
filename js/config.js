@@ -1,5 +1,7 @@
 window.GOCODE = {
   name: "GocodE",
+  // API Cloudflare Worker (Pages + GitHub Pages appellent cette URL).
+  apiBaseUrl: "https://gocode-api.orpheengouessi0810.workers.dev",
   email: "gocode21@gmail.com",
   // Numéro école non affiché sur le site (envoyé par e-mail après inscription).
   phoneDisplay: "",
@@ -12,25 +14,26 @@ window.GOCODE = {
   // Déblocage mensuel après les 3 premières leçons gratuites du module 1.
   monthlyUnlockCode: "MOIS-GOCODE",
   freeLessonsPerCourse: 3,
-  // Brevo (Sendinblue) — transactional email.
-  // 1) Compte https://app.brevo.com → SMTP & API → Create a new API key
-  // 2) Senders → ajouter / vérifier gocode21@gmail.com
-  // 3) Coller la clé ci-dessous puis redéployer
-  // Attention : sur GitHub Pages la clé est visible dans le JS public.
-  // Préférez une clé limitée à l'envoi transactionnel uniquement.
-  brevoApiKey: "",
-  brevoSender: "gocode21@gmail.com",
   prices: {
     inscription: 10000,
-    "bur-base": { comptant: 95000, deux: 105000, mensuel: 120000 },
-    "bur-adv": { comptant: 165000, deux: 175000, mensuel: 195000 },
-    ux: { comptant: 195000, deux: 210000, mensuel: 230000 },
-    web: { comptant: 185000, deux: 200000, mensuel: 220000 },
-    django: { comptant: 175000, deux: 190000, mensuel: 210000 },
-    git: { comptant: 75000, deux: 82000, mensuel: 90000 },
-    algo: { comptant: 120000, deux: 130000, mensuel: 145000 },
-    n1: { comptant: 210000, deux: 220000, mensuel: 245000 },
-    n2: { comptant: 150000, deux: 145000, mensuel: 175000 },
-    complet: { comptant: 360000, deux: 365000, mensuel: 420000 }
+    "bur-1": { comptant: 45000, deux: 50000, mensuel: 54000, monthly: 18000 },
+    "bur-2": { comptant: 65000, deux: 69000, mensuel: 72000, monthly: 18000 },
+    "bur-3": { comptant: 68000, deux: 72000, mensuel: 75000, monthly: 25000 },
+    "auto-1": { comptant: 110000, deux: 115000, mensuel: 120000, monthly: 30000 },
+    "auto-2": { comptant: 145000, deux: 149000, mensuel: 152000, monthly: 38000 },
+    "auto-3": { comptant: 175000, deux: 178000, mensuel: 180000, monthly: 45000 },
+    ux: { comptant: 120000, deux: 123000, mensuel: 126000, monthly: 42000 },
+    "html-1": { comptant: 85000, deux: 88000, mensuel: 90000, monthly: 30000 },
+    "html-2": { comptant: 105000, deux: 110000, mensuel: 114000, monthly: 38000 },
+    "html-3": { comptant: 140000, deux: 160000, mensuel: 180000, monthly: 45000 },
+    "js-1": { comptant: 90000, deux: 90000, mensuel: 90000, monthly: 30000 },
+    "js-2": { comptant: 145000, deux: 149000, mensuel: 152000, monthly: 38000 },
+    "js-3": { comptant: 175000, deux: 178000, mensuel: 180000, monthly: 45000 },
+    "dj-1": { comptant: 95000, deux: 95000, mensuel: 95000, monthly: 30000 },
+    "dj-2": { comptant: 150000, deux: 151000, mensuel: 152000, monthly: 38000 },
+    "dj-3": { comptant: 180000, deux: 180000, mensuel: 180000, monthly: 45000 },
+    "py-1": { comptant: 110000, deux: 115000, mensuel: 120000, monthly: 30000 },
+    "py-2": { comptant: 145000, deux: 149000, mensuel: 152000, monthly: 38000 },
+    "py-3": { comptant: 340000, deux: 350000, mensuel: 360000, monthly: 45000 }
   }
 };

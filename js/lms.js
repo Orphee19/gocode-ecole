@@ -1,22 +1,19 @@
 (function () {
-  const KEY = "gocode.lms.v1";
-  const SESSION = "gocode.lms.session";
   const data = window.LMS_DATA;
-  if (!data) return;
+  const api = window.GocodEApi;
+  if (!data || !api) return;
+
+  let learnerCache = null;
 
   const store = {
-    load() {
-      try { return JSON.parse(localStorage.getItem(KEY)) || { learners: {} }; }
-      catch { return { learners: {} }; }
-    },
-    save(db) { localStorage.setItem(KEY, JSON.stringify(db)); },
     session() {
-      try { return JSON.parse(sessionStorage.getItem(SESSION)); }
-      catch { return null; }
+      return api.getToken() ? { token: api.getToken() } : null;
     },
     setSession(value) {
-      if (!value) sessionStorage.removeItem(SESSION);
-      else sessionStorage.setItem(SESSION, JSON.stringify(value));
+      if (!value) {
+        api.setToken("");
+        learnerCache = null;
+      }
     }
   };
 
@@ -31,28 +28,9 @@
   const FREE_LESSONS = Math.max(1, Number(window.GOCODE?.freeLessonsPerCourse) || 3);
   const MONTHLY_CODE = learnerKey(window.GOCODE?.monthlyUnlockCode || "MOIS-GOCODE");
 
-  function ensureLearner(code, name, extras) {
-    const db = store.load();
-    const id = learnerKey(code);
-    if (!db.learners[id]) {
-      db.learners[id] = {
-        code: id,
-        name: name || (id === data.demoCode ? "Apprenant démo" : "Apprenant"),
-        niveau: (extras && extras.niveau) || "n1",
-        badges: [],
-        progress: {},
-        paidMonth: false,
-        access: "free",
-        createdAt: new Date().toISOString()
-      };
-      store.save(db);
-    } else {
-      if (!Array.isArray(db.learners[id].badges)) db.learners[id].badges = [];
-      if (db.learners[id].paidMonth == null) db.learners[id].paidMonth = false;
-      if (!db.learners[id].access) db.learners[id].access = db.learners[id].paidMonth ? "paid" : "free";
-      store.save(db);
-    }
-    return db.learners[id];
+  function remember(learner) {
+    learnerCache = learner || null;
+    return learnerCache;
   }
 
   function hasPaidAccess(learner) {
@@ -85,25 +63,20 @@
   }
 
   function bindUnlockForm(root) {
-    root.querySelector("#unlock-month-form")?.addEventListener("submit", (event) => {
+    root.querySelector("#unlock-month-form")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const input = event.target.elements.monthCode;
-      const raw = learnerKey(input.value);
       const error = root.querySelector("#unlock-error");
-      const ok = raw === MONTHLY_CODE || raw === learnerKey(window.GOCODE?.demoAccessCode);
-      if (!ok) {
+      try {
+        const data = await api.request("/api/lms/unlock", { method: "POST", body: { code: input.value } });
+        remember(data.learner);
+        location.reload();
+      } catch (err) {
         if (error) {
           error.hidden = false;
-          error.textContent = "Code invalide. Utilisez le code mensuel reçu après paiement.";
+          error.textContent = err.message || "Code invalide. Utilisez le code mensuel reçu après paiement.";
         }
-        return;
       }
-      updateLearner((current) => {
-        current.paidMonth = true;
-        current.access = "paid";
-        current.paidAt = new Date().toISOString();
-      });
-      location.reload();
     });
   }
 
@@ -118,43 +91,35 @@
 
   function awardBadgeIfReady(learner, course) {
     if (!course || !learner) return null;
-    const allDone = course.modules.every((module) => moduleProgress(learner, module.id).validationPassed);
-    if (!allDone) return null;
-    const meta = courseMeta(course.id);
-    const badgeName = meta?.badge || ("Badge " + course.title);
     const badges = Array.isArray(learner.badges) ? learner.badges : [];
-    if (badges.some((item) => item.id === course.id)) return badgeName;
-    updateLearner((current) => {
-      current.badges = Array.isArray(current.badges) ? current.badges : [];
-      if (!current.badges.some((item) => item.id === course.id)) {
-        current.badges.push({
-          id: course.id,
-          name: badgeName,
-          earnedAt: new Date().toISOString()
-        });
-      }
-    });
-    return badgeName;
+    const found = badges.find((item) => item.id === course.id || item.id === learner.niveau);
+    if (!found) return null;
+    const meta = courseMeta(course.id);
+    return meta?.badge || found.name || ("Badge " + course.title);
   }
 
   function getLearner() {
-    const session = store.session();
-    if (!session?.code) return null;
-    const db = store.load();
-    return db.learners[learnerKey(session.code)] || null;
+    return learnerCache;
   }
 
-  function updateLearner(mutator) {
-    const session = store.session();
-    if (!session?.code) return null;
-    const db = store.load();
-    const id = learnerKey(session.code);
-    const learner = db.learners[id];
-    if (!learner) return null;
-    mutator(learner);
-    learner.updatedAt = new Date().toISOString();
-    store.save(db);
-    return learner;
+  async function hydrateLearner() {
+    if (!api.getToken()) {
+      learnerCache = null;
+      return null;
+    }
+    try {
+      const data = await api.request("/api/lms/me");
+      return remember(data.learner);
+    } catch (_) {
+      api.setToken("");
+      learnerCache = null;
+      return null;
+    }
+  }
+
+  async function updateLearner(body) {
+    const data = await api.request("/api/lms/progress", { method: "POST", body });
+    return remember(data.learner);
   }
 
   function moduleProgress(learner, moduleId) {
@@ -242,37 +207,19 @@
     }
     gate.hidden = false;
     app.hidden = true;
-    document.getElementById("lms-login")?.addEventListener("submit", (event) => {
+    document.getElementById("lms-login")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const raw = document.getElementById("access-code").value;
-      let code = window.GocodESecurity ? GocodESecurity.safeAccessCode(raw) : learnerKey(raw).replace(/\s+/g, "");
-      const demo = learnerKey(data.demoCode || window.GOCODE?.demoAccessCode || "DEMO-GOCODE");
-      if (!code && learnerKey(raw).replace(/[\u2010-\u2015\u2212\s]/g, "-").replace(/-+/g, "-") === demo) {
-        code = demo;
-      }
       const error = document.getElementById("lms-login-error");
-      if (!code) {
-        error.hidden = false;
-        error.textContent = "Code invalide. Utilisez DEMO-GOCODE, votre code d'inscription, ou le code mensuel reçu par e-mail.";
-        return;
-      }
       try {
-        ensureLearner(code);
-        if (code === MONTHLY_CODE) {
-          const db = store.load();
-          if (db.learners[code]) {
-            db.learners[code].paidMonth = true;
-            db.learners[code].access = "paid";
-            store.save(db);
-          }
-        }
-        store.setSession({ code });
+        const result = await api.request("/api/lms/login", { method: "POST", body: { code: raw } });
+        api.setToken(result.token);
+        remember(result.learner);
+        location.href = "index.html";
       } catch (err) {
         error.hidden = false;
-        error.textContent = "Impossible d'enregistrer la session (stockage navigateur bloqué ?). Autorisez les cookies/localStorage pour ce site.";
-        return;
+        error.textContent = err.message || "Code invalide. Utilisez DEMO-GOCODE, votre code d'inscription, ou le code mensuel reçu par e-mail.";
       }
-      location.href = "index.html";
     });
     return null;
   }
@@ -291,7 +238,7 @@
     if (nameNode) nameNode.textContent = learner.name;
     if (switcher) {
       switcher.replaceChildren();
-      Object.values(data.niveaux).forEach((item) => {
+      Object.values(data.niveaux).filter((item) => !item.aliasOf).forEach((item) => {
         const option = document.createElement("option");
         option.value = item.id;
         option.textContent = item.title;
@@ -404,6 +351,7 @@
       </div>
       <h2>Leçons</h2>
       <div class="lesson-list" id="lesson-list"></div>
+      <p style="margin:12px 0"><a class="btn btn-ghost" href="atelier.html">Ouvrir l'atelier pratique (aperçu en direct)</a></p>
       <h2>Labs &amp; pratique</h2>
       <p class="lede" style="margin-bottom:12px">${paid ? "Tous les labs du module doivent être validés avant le QCM." : "Labs réservés après paiement du mois."}</p>
       <div class="lesson-list" id="lab-list"></div>
@@ -478,15 +426,16 @@
       </div>
       <p id="lesson-status" class="note" hidden></p>
     `;
-    document.getElementById("mark-done").addEventListener("click", () => {
-      updateLearner((current) => {
-        const progress = moduleProgress(current, module.id);
-        if (!progress.lessonsDone.includes(lesson.id)) progress.lessonsDone.push(lesson.id);
-        current.progress[module.id] = progress;
-      });
+    document.getElementById("mark-done").addEventListener("click", async () => {
       const status = document.getElementById("lesson-status");
-      status.hidden = false;
-      status.textContent = "Leçon enregistrée. Votre progression a été mise à jour.";
+      try {
+        await updateLearner({ action: "lesson", moduleId: module.id, lessonId: lesson.id });
+        status.hidden = false;
+        status.textContent = "Leçon enregistrée. Votre progression a été mise à jour.";
+      } catch (err) {
+        status.hidden = false;
+        status.textContent = err.message || "Impossible d'enregistrer la leçon.";
+      }
     });
   }
 
@@ -539,22 +488,25 @@
       });
       form.append(fieldset);
     });
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const answers = pack.questions.map((_, index) => form.elements["q" + index].value);
-      const result = scoreQuiz(pack.questions, answers);
-      const passed = result.percent >= pass;
-      updateLearner((current) => {
-        const next = moduleProgress(current, module.id);
-        if (type === "quiz") {
-          next.quizScore = result.percent;
-          next.quizPassed = passed;
-        } else {
-          next.validationScore = result.percent;
-          next.validationPassed = passed;
-        }
-        current.progress[module.id] = next;
-      });
+      const answers = pack.questions.map((_, index) => Number(form.elements["q" + index].value));
+      let result;
+      try {
+        const payload = await api.request("/api/lms/quiz", {
+          method: "POST",
+          body: { moduleId: module.id, type, answers }
+        });
+        remember(payload.learner);
+        result = payload.result;
+      } catch (err) {
+        const box = document.getElementById("quiz-result");
+        box.hidden = false;
+        box.className = "quiz-result is-fail";
+        box.innerHTML = "<p>" + (err.message || "Correction impossible pour le moment.") + "</p>";
+        return;
+      }
+      const passed = result.passed;
       let badgeMsg = "";
       if (type === "validation" && passed) {
         const refreshed = getLearner();
@@ -574,10 +526,10 @@
     });
   }
 
-  document.getElementById("course-switcher")?.addEventListener("change", (event) => {
+  document.getElementById("course-switcher")?.addEventListener("change", async (event) => {
     const next = window.GocodESecurity?.safeNiveau(event.target.value) || "";
     if (!next || !data.niveaux[next]) return;
-    updateLearner((current) => { current.niveau = next; });
+    await updateLearner({ niveau: next });
     location.reload();
   });
 
@@ -586,9 +538,14 @@
     location.href = "index.html";
   });
 
-  const page = document.body.dataset.lms;
-  if (page === "dashboard") renderDashboard();
-  if (page === "module") renderModule();
-  if (page === "lesson") renderLesson();
-  if (page === "exercise") renderExercise();
+  async function boot() {
+    await hydrateLearner();
+    const page = document.body.dataset.lms;
+    if (page === "dashboard") renderDashboard();
+    if (page === "module") renderModule();
+    if (page === "lesson") renderLesson();
+    if (page === "exercise") renderExercise();
+  }
+
+  boot();
 })();

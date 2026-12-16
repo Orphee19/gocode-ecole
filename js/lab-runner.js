@@ -3,8 +3,8 @@
   const labs = window.LAB_DATA;
   if (!sec || !labs) return;
 
-  const KEY = "gocode.lms.v1";
-  const SESSION = "gocode.lms.session";
+  const api = window.GocodEApi;
+  let learnerCache = null;
   let pyodide = null;
   let loading = null;
 
@@ -48,25 +48,18 @@
     helpNext.textContent = helpStep >= steps.length - 1 ? "Revenir au début" : "Étape suivante";
   }
 
-  function sessionCode() {
-    try { return JSON.parse(sessionStorage.getItem(SESSION))?.code || ""; }
-    catch { return ""; }
-  }
-
   function requireAuth() {
-    const code = sec.safeAccessCode(sessionCode());
-    if (!code) {
+    if (!learnerCache) {
       location.href = "index.html";
       return false;
     }
-    return code;
+    return learnerCache.code;
   }
 
   function requirePaidLabAccess() {
     const code = requireAuth();
     if (!code) return false;
-    const db = loadDb();
-    const learner = db.learners[code];
+    const learner = learnerCache;
     if (learner && (learner.paidMonth || learner.access === "paid")) return true;
     const root = document.getElementById("lab-root");
     if (root) {
@@ -81,33 +74,17 @@
     return false;
   }
 
-  function loadDb() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || { learners: {} }; }
-    catch { return { learners: {} }; }
-  }
-
-  function saveProgress(labIdValue, score, passed) {
-    const code = requireAuth();
-    if (!code) return;
-    const db = loadDb();
-    const learner = db.learners[code];
-    if (!learner) return;
-    const moduleId = lab.moduleId;
-    const progress = learner.progress[moduleId] || {
-      lessonsDone: [],
-      labsDone: [],
-      quizScore: null,
-      quizPassed: false,
-      validationScore: null,
-      validationPassed: false
-    };
-    progress.labsDone = Array.isArray(progress.labsDone) ? progress.labsDone : [];
-    progress.labScores = progress.labScores || {};
-    progress.labScores[labIdValue] = score;
-    if (passed && !progress.labsDone.includes(labIdValue)) progress.labsDone.push(labIdValue);
-    learner.progress[moduleId] = progress;
-    learner.updatedAt = new Date().toISOString();
-    localStorage.setItem(KEY, JSON.stringify(db));
+  async function saveProgress(labIdValue, score, passed) {
+    if (!requireAuth() || !api) return;
+    try {
+      const data = await api.request("/api/lms/progress", {
+        method: "POST",
+        body: { action: "lab", moduleId: lab.moduleId, labId: labIdValue, score, passed }
+      });
+      learnerCache = data.learner;
+    } catch (error) {
+      status.textContent = error.message || "Progression non enregistrée.";
+    }
   }
 
   function setOutput(text, kind) {
@@ -255,7 +232,7 @@ except Exception:
         : `${passed}/${lab.tests.length} tests réussis · Score ${score}% — corrigez puis soumettez à nouveau.`,
       success ? "ok" : "err"
     );
-    saveProgress(lab.id, score, success);
+    await saveProgress(lab.id, score, success);
     status.textContent = success
       ? "Exercice validé. Votre progression est enregistrée."
       : "Pas encore validé. Relisez l'énoncé ou utilisez l'indice.";
@@ -370,6 +347,22 @@ except Exception:
     location.href = "lab.html?lab=" + encodeURIComponent(nextId);
   });
 
-  renderShell();
-  ensurePyodide().catch(() => {});
+  async function bootLab() {
+    if (!api?.getToken()) {
+      location.href = "index.html";
+      return;
+    }
+    try {
+      const data = await api.request("/api/lms/me");
+      learnerCache = data.learner;
+    } catch (_) {
+      api.setToken("");
+      location.href = "index.html";
+      return;
+    }
+    renderShell();
+    ensurePyodide().catch(() => {});
+  }
+
+  bootLab();
 })();

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier pratique — GocodE</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lms.css">
+  <link rel="stylesheet" href="../css/lab.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
+      <nav class="nav"><a href="index.html">Mes cours</a></nav>
+    </div>
+  </header>
+  <main class="lms-shell container" id="atelier-root">
+    <p class="eyebrow">Pratique</p>
+    <h1>Atelier — voir le résultat</h1>
+    <p class="lede" id="atelier-help">Modifiez, puis observez le résultat immédiatement.</p>
+    <div id="atelier-code" hidden>
+      <label class="field"><span>Code</span><textarea id="code-editor" rows="12" spellcheck="false"></textarea></label>
+      <iframe id="preview" title="Aperçu" style="width:100%;min-height:280px;border:1px solid #ddd;background:#fff"></iframe>
+    </div>
+    <div id="atelier-process" hidden>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="proc-start" type="button">Marche</button>
+        <button class="btn btn-ghost" id="proc-stop" type="button">Arrêt</button>
+        <button class="btn btn-ghost" id="proc-reset" type="button">Réarmer</button>
+      </div>
+      <p id="proc-state" class="panel" style="margin-top:16px">État : arrêt</p>
+      <div class="stats" id="proc-io"></div>
+    </div>
+    <p id="atelier-status" class="note"></p>
+    <button class="btn btn-primary" id="atelier-save" type="button">Enregistrer la pratique</button>
+  </main>
+  <script src="../js/security.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/atelier.js"></script>
+</body>
+</html>

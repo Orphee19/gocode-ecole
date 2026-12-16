@@ -7,6 +7,29 @@ import { json, error, corsHeaders, readJson } from "./lib/http.js";
 import { verifyPassword, signToken, authFromRequest } from "./lib/auth.js";
 import { requireRole, assertProfClasse } from "./lib/acl.js";
 import { createId } from "./lib/ids.js";
+import {
+  sendInscriptionMail,
+  receiveInboundMail,
+  listMailMessages,
+  sendSchoolReply,
+  mailStatus
+} from "./lib/mail.js";
+import {
+  normalizeCode,
+  publicLearner,
+  getLearner,
+  saveLearner,
+  issueLearnerToken,
+  canAccessLesson,
+  canAccessPremium,
+  awardBadges,
+  scoreAnswers,
+    accessCodeFromEmail,
+    ensureLearner,
+    mapInscription,
+    moduleProgress,
+    safeNiveau
+  } from "./lib/lms.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -28,6 +51,21 @@ export default {
         return await handleLogin(request, env);
       }
 
+      // --- Inscription publique ---
+      if (url.pathname === "/api/inscriptions" && request.method === "POST") {
+        return await createPublicInscription(request, env);
+      }
+
+      // --- LMS : connexion par code ---
+      if (url.pathname === "/api/lms/login" && request.method === "POST") {
+        return await lmsLogin(request, env);
+      }
+
+      // --- Réception Brevo : webhook public, protégé par secret ---
+      if (url.pathname === "/api/mail/inbound" && request.method === "POST") {
+        return json(await receiveInboundMail(request, env), env);
+      }
+
       // --- Auth : qui suis-je ---
       if (url.pathname === "/api/auth/me" && request.method === "GET") {
         const user = await authFromRequest(request, env);
@@ -44,6 +82,55 @@ export default {
       // Routes protégées ci-dessous
       const user = await authFromRequest(request, env);
       if (!user) return error("Non authentifié", 401, env);
+
+      if (url.pathname === "/api/lms/me" && request.method === "GET") {
+        if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
+        return json({ learner: publicLearner(user.learner) }, env);
+      }
+      if (url.pathname === "/api/lms/progress" && request.method === "POST") {
+        if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
+        return await saveLmsProgress(user, request, env);
+      }
+      if (url.pathname === "/api/lms/quiz" && request.method === "POST") {
+        if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
+        return await submitLmsQuiz(user, request, env);
+      }
+      if (url.pathname === "/api/lms/unlock" && request.method === "POST") {
+        if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
+        return await unlockMonth(user, request, env);
+      }
+
+      if (url.pathname === "/api/admin/mail-status" && request.method === "GET") {
+        requireRole(user, ["admin"]);
+        return json(mailStatus(env), env);
+      }
+      if (url.pathname === "/api/admin/mails" && request.method === "GET") {
+        requireRole(user, ["admin"]);
+        return json({ messages: await listMailMessages(env) }, env);
+      }
+      if (url.pathname === "/api/admin/mails/reply" && request.method === "POST") {
+        requireRole(user, ["admin"]);
+        return json(await sendSchoolReply(env, await readJson(request)), env);
+      }
+
+      if (url.pathname === "/api/admin/inscriptions" && request.method === "GET") {
+        requireRole(user, ["admin"]);
+        return await listInscriptions(env);
+      }
+      if (url.pathname === "/api/admin/inscriptions" && request.method === "POST") {
+        requireRole(user, ["admin"]);
+        return await upsertInscription(null, request, env);
+      }
+      const inscriptionMatch = url.pathname.match(/^\/api\/admin\/inscriptions\/([^/]+)$/);
+      if (inscriptionMatch && request.method === "PATCH") {
+        requireRole(user, ["admin"]);
+        return await upsertInscription(inscriptionMatch[1], request, env);
+      }
+      if (inscriptionMatch && request.method === "DELETE") {
+        requireRole(user, ["admin"]);
+        await env.DB.prepare("DELETE FROM inscriptions WHERE id = ?").bind(inscriptionMatch[1]).run();
+        return json({ ok: true }, env);
+      }
 
       // --- Évaluations (liste selon rôle) ---
       if (url.pathname === "/api/evaluations" && request.method === "GET") {
@@ -106,9 +193,9 @@ export default {
 
 async function handleLogin(request, env) {
   const body = await readJson(request);
-  const email = String(body.email || "").trim().toLowerCase();
+  const email = String(body.email || env.ADMIN_EMAIL || "gocode21@gmail.com").trim().toLowerCase();
   const password = String(body.password || "");
-  if (!email || !password) return error("Email et mot de passe requis", 400, env);
+  if (!password) return error("Mot de passe requis", 400, env);
 
   const row = await env.DB.prepare(
     "SELECT id, nom, email, role, classe, password_hash, actif FROM users WHERE email = ?"
@@ -373,4 +460,244 @@ async function importLegacy(request, env) {
     }
   }
   return json({ imported }, env);
+}
+
+function clean(value, max) {
+  return String(value || "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max);
+}
+
+async function createPublicInscription(request, env) {
+  const body = await readJson(request);
+  const prenom = clean(body.prenom, 80);
+  const nom = clean(body.nom, 80);
+  const email = clean(body.email, 120).toLowerCase();
+  if (!prenom || !nom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return error("Prénom, nom et e-mail valides requis", 400, env);
+  }
+
+  const existing = await env.DB.prepare(
+    "SELECT * FROM inscriptions WHERE email = ? ORDER BY created_at DESC"
+  ).bind(email).first();
+
+  let inscription = existing;
+  let code = existing?.access_code;
+  if (!inscription) {
+    code = accessCodeFromEmail(email);
+    const taken = await getLearner(env, code);
+    if (taken) code = ("FREE-" + createId("x").slice(-8)).toUpperCase().slice(0, 32);
+    const id = createId("ins");
+    await env.DB.prepare(
+      `INSERT INTO inscriptions
+       (id, prenom, nom, email, telephone, ville, niveau, mode, formule, situation, message, statut, access_code)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'nouveau', ?)`
+    ).bind(
+      id,
+      prenom,
+      nom,
+      email,
+      clean(body.telephone, 40),
+      clean(body.ville, 80),
+      clean(body.niveau, 40) || "n1",
+      clean(body.mode, 40),
+      clean(body.formule, 40),
+      clean(body.situation, 80),
+      clean(body.message, 1000),
+      code
+    ).run();
+    inscription = await env.DB.prepare("SELECT * FROM inscriptions WHERE id = ?").bind(id).first();
+  }
+
+  const learner = await ensureLearner(env, {
+    code: inscription.access_code,
+    name: (inscription.prenom + " " + inscription.nom).trim(),
+    niveau: inscription.niveau || "n1",
+    inscriptionId: inscription.id
+  });
+  const session = await issueLearnerToken(env, learner);
+  let mail = { sent: false };
+  try {
+    mail = await sendInscriptionMail(env, inscription, learner.code);
+  } catch (_) {
+    mail = { sent: false };
+  }
+  return json({ ok: true, accessCode: learner.code, emailSent: !!mail.sent, ...session }, env, existing ? 200 : 201);
+}
+
+async function lmsLogin(request, env) {
+  const body = await readJson(request);
+  const code = normalizeCode(body.code);
+  if (!code) return error("Code requis", 400, env);
+
+  const demo = normalizeCode(env.DEMO_ACCESS_CODE || "DEMO-GOCODE");
+  const monthly = normalizeCode(env.MONTHLY_UNLOCK_CODE || "MOIS-GOCODE");
+
+  if (code === demo) {
+    const learner = await ensureLearner(env, { code: demo, name: "Apprenant démo", niveau: "n1" });
+    return json(await issueLearnerToken(env, learner), env);
+  }
+
+  if (code === monthly) {
+    const learner = await ensureLearner(env, { code: monthly, name: "Apprenant", niveau: "n1" });
+    learner.paid_month = 1;
+    learner.access = "paid";
+    await saveLearner(env, learner);
+    const refreshed = await getLearner(env, monthly);
+    return json(await issueLearnerToken(env, refreshed), env);
+  }
+
+  const learner = await getLearner(env, code);
+  if (!learner) return error("Code invalide", 401, env);
+  return json(await issueLearnerToken(env, learner), env);
+}
+
+async function saveLmsProgress(user, request, env) {
+  const row = await getLearner(env, user.id);
+  if (!row) return error("Apprenant introuvable", 404, env);
+  const body = await readJson(request);
+  const progress = JSON.parse(row.progress_json || "{}");
+
+  if (body.niveau) {
+    row.niveau = safeNiveau(clean(body.niveau, 40) || row.niveau);
+  }
+
+  if (body.action === "lesson") {
+    const moduleId = clean(body.moduleId, 40);
+    const lessonId = clean(body.lessonId, 40);
+    if (!canAccessLesson(row, moduleId, lessonId)) {
+      return error("Cette leçon est réservée après le paiement du mois", 403, env);
+    }
+    const current = moduleProgress(progress, moduleId);
+    if (!current.lessonsDone.includes(lessonId)) current.lessonsDone.push(lessonId);
+    progress[moduleId] = current;
+  }
+
+  if (body.action === "lab" || body.action === "practice") {
+    if (body.action === "lab" && !canAccessPremium(row)) return error("Labs réservés après le paiement du mois", 403, env);
+    const moduleId = clean(body.moduleId, 40);
+    const labId = clean(body.labId, 40);
+    const score = Math.max(0, Math.min(100, Number(body.score) || 0));
+    const current = moduleProgress(progress, moduleId);
+    current.labScores[labId] = score;
+    if (body.passed && !current.labsDone.includes(labId)) current.labsDone.push(labId);
+    progress[moduleId] = current;
+  }
+
+  row.progress_json = JSON.stringify(progress);
+  row.badges_json = JSON.stringify(awardBadges({ ...row, progress_json: row.progress_json }));
+  await saveLearner(env, row);
+  const refreshed = await getLearner(env, row.code);
+  return json({ learner: publicLearner(refreshed) }, env);
+}
+
+async function submitLmsQuiz(user, request, env) {
+  const row = await getLearner(env, user.id);
+  if (!row) return error("Apprenant introuvable", 404, env);
+  if (!canAccessPremium(row)) return error("QCM réservé après le paiement du mois", 403, env);
+
+  const body = await readJson(request);
+  const moduleId = clean(body.moduleId, 40);
+  const type = body.type === "validation" ? "validation" : "quiz";
+  const progress = JSON.parse(row.progress_json || "{}");
+  const current = moduleProgress(progress, moduleId);
+  if (type === "validation" && !current.quizPassed) {
+    return error("Réussissez d'abord le QCM d'entraînement", 403, env);
+  }
+
+  const result = scoreAnswers(row.niveau, moduleId, type, body.answers);
+  if (!result) return error("Exercice introuvable", 404, env);
+
+  if (type === "quiz") {
+    current.quizScore = result.percent;
+    current.quizPassed = result.passed;
+  } else {
+    current.validationScore = result.percent;
+    current.validationPassed = result.passed;
+  }
+  progress[moduleId] = current;
+  row.progress_json = JSON.stringify(progress);
+  const badges = awardBadges({ ...row, progress_json: row.progress_json });
+  row.badges_json = JSON.stringify(badges);
+  await saveLearner(env, row);
+  const refreshed = await getLearner(env, row.code);
+  return json({ result, learner: publicLearner(refreshed) }, env);
+}
+
+async function unlockMonth(user, request, env) {
+  const row = await getLearner(env, user.id);
+  if (!row) return error("Apprenant introuvable", 404, env);
+  const body = await readJson(request);
+  const code = normalizeCode(body.code);
+  const monthly = normalizeCode(env.MONTHLY_UNLOCK_CODE || "MOIS-GOCODE");
+  const demo = normalizeCode(env.DEMO_ACCESS_CODE || "DEMO-GOCODE");
+  if (code !== monthly && code !== demo) return error("Code invalide", 401, env);
+  row.paid_month = 1;
+  row.access = "paid";
+  await saveLearner(env, row);
+  const refreshed = await getLearner(env, row.code);
+  return json({ learner: publicLearner(refreshed) }, env);
+}
+
+async function listInscriptions(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM inscriptions ORDER BY created_at DESC"
+  ).all();
+  return json({ students: (results || []).map(mapInscription) }, env);
+}
+
+async function upsertInscription(id, request, env) {
+  const body = await readJson(request);
+  const prenom = clean(body.prenom, 80);
+  const nom = clean(body.nom, 80);
+  if (!prenom || !nom) return error("Prénom et nom requis", 400, env);
+
+  const fields = {
+    prenom,
+    nom,
+    email: clean(body.email, 120).toLowerCase(),
+    telephone: clean(body.telephone, 40),
+    ville: clean(body.ville, 80),
+    niveau: clean(body.niveau, 40) || "n1",
+    formule: clean(body.formule, 40),
+    statut: clean(body.statut, 40) || "nouveau",
+    notes: clean(body.notes, 1000),
+    access_code: normalizeCode(body.accessCode) || null
+  };
+
+  if (id) {
+    await env.DB.prepare(
+      `UPDATE inscriptions SET prenom=?, nom=?, email=?, telephone=?, ville=?, niveau=?, formule=?, statut=?, notes=?, access_code=?, updated_at=datetime('now')
+       WHERE id=?`
+    ).bind(
+      fields.prenom, fields.nom, fields.email, fields.telephone, fields.ville,
+      fields.niveau, fields.formule, fields.statut, fields.notes, fields.access_code, id
+    ).run();
+  } else {
+    id = createId("ins");
+    if (!fields.access_code && fields.email) fields.access_code = accessCodeFromEmail(fields.email);
+    await env.DB.prepare(
+      `INSERT INTO inscriptions (id, prenom, nom, email, telephone, ville, niveau, formule, statut, notes, access_code)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      id, fields.prenom, fields.nom, fields.email, fields.telephone, fields.ville,
+      fields.niveau, fields.formule, fields.statut, fields.notes, fields.access_code
+    ).run();
+  }
+
+  if (fields.access_code) {
+    const learner = await ensureLearner(env, {
+      code: fields.access_code,
+      name: (fields.prenom + " " + fields.nom).trim(),
+      niveau: fields.niveau,
+      inscriptionId: id
+    });
+    if (fields.statut === "actif" || fields.statut === "paiement") {
+      learner.paid_month = fields.statut === "actif" ? 1 : learner.paid_month;
+      learner.niveau = fields.niveau;
+      learner.name = (fields.prenom + " " + fields.nom).trim();
+      await saveLearner(env, learner);
+    }
+  }
+
+  const row = await env.DB.prepare("SELECT * FROM inscriptions WHERE id = ?").bind(id).first();
+  return json({ student: mapInscription(row) }, env, request.method === "POST" ? 201 : 200);
 }

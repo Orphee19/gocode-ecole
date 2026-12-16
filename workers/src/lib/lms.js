@@ -1,0 +1,161 @@
+/** Progression LMS + inscriptions — logique métier Worker. */
+
+import { CATALOG } from "../data/catalog.js";
+import { QUIZ_KEYS } from "../data/quiz-keys.js";
+import { createId } from "./ids.js";
+import { signToken } from "./auth.js";
+
+export function normalizeCode(value) {
+  return String(value || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[\u2010-\u2015\u2212\s]/g, "-")
+    .replace(/-+/g, "-");
+}
+
+export function publicLearner(row) {
+  let badges = [];
+  let progress = {};
+  try { badges = JSON.parse(row.badges_json || "[]"); } catch (_) {}
+  try { progress = JSON.parse(row.progress_json || "{}"); } catch (_) {}
+  const paid = !!row.paid_month || row.access === "paid";
+  return {
+    code: row.code,
+    name: row.name,
+    niveau: row.niveau || "n1",
+    paidMonth: paid,
+    access: paid ? "paid" : "free",
+    badges: Array.isArray(badges) ? badges : [],
+    progress: progress && typeof progress === "object" ? progress : {}
+  };
+}
+
+export async function getLearner(env, code) {
+  return env.DB.prepare("SELECT * FROM learners WHERE code = ?").bind(normalizeCode(code)).first();
+}
+
+export async function saveLearner(env, row) {
+  await env.DB.prepare(
+    `UPDATE learners
+     SET name = ?, niveau = ?, paid_month = ?, access = ?, badges_json = ?, progress_json = ?, updated_at = datetime('now')
+     WHERE code = ?`
+  ).bind(
+    row.name,
+    row.niveau,
+    row.paid_month ? 1 : 0,
+    row.paid_month ? "paid" : "free",
+    row.badges_json,
+    row.progress_json,
+    row.code
+  ).run();
+}
+
+export async function issueLearnerToken(env, row) {
+  const token = await signToken(
+    { sub: row.code, role: "eleve", kind: "learner", name: row.name },
+    env.JWT_SECRET
+  );
+  return { token, learner: publicLearner(row) };
+}
+
+export function safeNiveau(niveau) {
+  return CATALOG.courses[niveau] ? niveau : "n1";
+}
+
+function courseModules(niveau) {
+  return CATALOG.courses[safeNiveau(niveau)] || [];
+}
+
+export function canAccessLesson(learner, moduleId, lessonId) {
+  if (learner.paid_month || learner.access === "paid") return true;
+  const modules = courseModules(learner.niveau);
+  if (!modules.length || modules[0].id !== moduleId) return false;
+  const index = modules[0].lessons.indexOf(lessonId);
+  return index >= 0 && index < (CATALOG.freeLessons || 3);
+}
+
+export function canAccessPremium(learner) {
+  return !!(learner.paid_month || learner.access === "paid");
+}
+
+function moduleProgress(progress, moduleId) {
+  const current = progress[moduleId] || {};
+  return {
+    lessonsDone: Array.isArray(current.lessonsDone) ? current.lessonsDone : [],
+    labsDone: Array.isArray(current.labsDone) ? current.labsDone : [],
+    labScores: current.labScores && typeof current.labScores === "object" ? current.labScores : {},
+    quizScore: current.quizScore ?? null,
+    quizPassed: !!current.quizPassed,
+    validationScore: current.validationScore ?? null,
+    validationPassed: !!current.validationPassed
+  };
+}
+
+export function awardBadges(row) {
+  const learner = publicLearner(row);
+  const modules = courseModules(learner.niveau);
+  if (!modules.length) return learner.badges;
+  const allDone = modules.every((module) => moduleProgress(learner.progress, module.id).validationPassed);
+  if (!allDone) return learner.badges;
+  const badges = learner.badges.slice();
+  if (!badges.some((item) => item.id === learner.niveau)) {
+    badges.push({
+      id: learner.niveau,
+      name: "Badge " + learner.niveau,
+      earnedAt: new Date().toISOString()
+    });
+  }
+  return badges;
+}
+
+export function scoreAnswers(niveau, moduleId, type, answers) {
+  const pack = QUIZ_KEYS[niveau]?.[moduleId]?.[type];
+  if (!Array.isArray(pack) || !pack.length) return null;
+  const given = Array.isArray(answers) ? answers : [];
+  let good = 0;
+  pack.forEach((answer, index) => {
+    if (Number(given[index]) === Number(answer)) good += 1;
+  });
+  const percent = Math.round((good / pack.length) * 100);
+  const pass = type === "validation" ? (CATALOG.passValidation || 80) : (CATALOG.passQuiz || 70);
+  return { good, total: pack.length, percent, passed: percent >= pass };
+}
+
+export function accessCodeFromEmail(email) {
+  const base = String(email || "ELEVE").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "ELEVE";
+  return ("FREE-" + base).slice(0, 32);
+}
+
+export async function ensureLearner(env, { code, name, niveau, inscriptionId }) {
+  const normalized = normalizeCode(code);
+  const existing = await getLearner(env, normalized);
+  if (existing) return existing;
+  await env.DB.prepare(
+    `INSERT INTO learners (code, inscription_id, name, niveau, paid_month, access, badges_json, progress_json)
+     VALUES (?, ?, ?, ?, 0, 'free', '[]', '{}')`
+  ).bind(normalized, inscriptionId || null, name || "Apprenant", safeNiveau(niveau || "n1")).run();
+  return getLearner(env, normalized);
+}
+
+export function mapInscription(row) {
+  return {
+    id: row.id,
+    prenom: row.prenom,
+    nom: row.nom,
+    email: row.email,
+    telephone: row.telephone,
+    ville: row.ville,
+    niveau: row.niveau,
+    mode: row.mode,
+    formule: row.formule,
+    situation: row.situation,
+    message: row.message,
+    statut: row.statut,
+    accessCode: row.access_code,
+    notes: row.notes,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
+  };
+}
+
+export { createId, moduleProgress };

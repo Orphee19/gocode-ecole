@@ -14,10 +14,19 @@ compatibility_date = "2024-12-01"
 [vars]
 # Non secret — URL publique du site (Pages)
 PUBLIC_APP_URL = "https://gocode-ecole.pages.dev"
+ADMIN_EMAIL = "gocode21@gmail.com"
+# Expéditeur Brevo. Doit être vérifié dans Brevo. Par défaut : ADMIN_EMAIL.
+# MAIL_FROM = "gocode21@gmail.com"
+# Sous-domaine de réception, distinct de l'expéditeur. Ex. reply.gocode.ga
+# MAIL_REPLY_DOMAIN = ""
+# Codes encore affichés sur le site (démo / test). La validation se fait côté Worker.
+DEMO_ACCESS_CODE = "DEMO-GOCODE"
+MONTHLY_UNLOCK_CODE = "MOIS-GOCODE"
 
 # Secrets (à définir avec : wrangler secret put JWT_SECRET)
 # JWT_SECRET = "..."
 # BREVO_API_KEY = "..."
+# BREVO_INBOUND_SECRET = "..."
 
 [[d1_databases]]
 binding = "DB"
