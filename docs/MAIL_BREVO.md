@@ -2,7 +2,7 @@
 
 La clé Brevo reste un secret Cloudflare. Elle ne se met jamais dans le site public.
 
-Aujourd'hui l'école utilise `gocode21@gmail.com`. Cet adresse peut **envoyer** via Brevo une fois vérifiée. Elle ne peut pas **recevoir dans l'espace école** : Gmail n'est pas un domaine que Brevo peut lire. Les réponses des étudiants arrivent donc dans Gmail, jusqu'à ce qu'un sous-domaine de réception soit branché.
+Aujourd'hui l'école utilise `gocode21@gmail.com`. Cette adresse peut **envoyer** via Brevo une fois vérifiée. Sans nom de domaine, les réponses des étudiants arrivent dans Gmail, puis un script Google les recopie dans la boîte de l'espace école. Le sous-domaine de réception reste l'étape suivante, quand un domaine pourra être acheté.
 
 ## 1) Envoi
 
@@ -17,7 +17,20 @@ Aujourd'hui l'école utilise `gocode21@gmail.com`. Cet adresse peut **envoyer** 
 
 Sans cette clé, l'inscription est enregistrée mais aucun e-mail ne part.
 
-## 2) Réception dans l'espace école
+## 2) Réception sans nom de domaine
+
+Les réponses restent adressées à `gocode21@gmail.com`. Le script `tools/gmail-sync.gs` les recopie ensuite dans l'espace école.
+
+1. Sur le Worker `gocode-api`, ajoute le secret `BREVO_INBOUND_SECRET` = une longue chaîne aléatoire.
+2. Ouvre [script.google.com](https://script.google.com) avec le compte `gocode21@gmail.com`.
+3. **Nouveau projet**, colle le contenu de `tools/gmail-sync.gs`, puis enregistre.
+4. **Paramètres du projet** → **Propriétés du script** → ajoute `INBOUND_SECRET` avec la même chaîne que le secret Cloudflare.
+5. Exécute `installGocodeInboxTrigger`, puis autorise Gmail et l'appel externe quand Google le demande.
+6. Exécute une fois `syncGocodeInbox`.
+
+Le script tourne ensuite toutes les 5 minutes. Il ne recopie que les messages dont l'expéditeur correspond à une inscription.
+
+## 3) Réception avec un nom de domaine, plus tard
 
 Il faut un nom de domaine à toi, par exemple `gocode.ga`, géré dans Cloudflare DNS.
 
@@ -39,9 +52,9 @@ Il faut un nom de domaine à toi, par exemple `gocode.ga`, géré dans Cloudflar
 
 Les réponses arriveront alors dans **Espace école → Boîte mail**, et tu pourras répondre depuis cette page.
 
-## 3) Vérifier
+## 4) Vérifier
 
 1. Déploie le Worker et la migration `0004_mail.sql` (push sur `main`).
 2. Envoie une inscription test.
 3. L'étudiant doit recevoir le ticket PDF. L'école reçoit la copie sur `gocode21@gmail.com`.
-4. Quand le sous-domaine est actif, réponds à cet e-mail : le message doit apparaître dans la boîte mail de l'espace école.
+4. Réponds à cet e-mail depuis l'adresse de l'étudiant. Sans domaine, le message doit apparaître dans la boîte mail de l'espace école après le passage du script Gmail.

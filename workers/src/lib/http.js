@@ -18,6 +18,7 @@ function allowedOrigin(env, request) {
     requested === publicUrl
     || STATIC_ORIGINS.has(requested)
     || /^https:\/\/[a-z0-9-]+\.gocode-ecole\.pages\.dev$/.test(requested)
+    || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requested)
   ) {
     return requested;
   }

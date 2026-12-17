@@ -20,6 +20,7 @@
       <a class="brand" href="index.html"><img src="assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
       <nav id="site-nav" class="nav" aria-label="Navigation">
         <a href="index.html" data-nav="accueil">Accueil</a>
+        <a href="index.html#pourquoi">Pourquoi</a>
         <a href="index.html#ecoles" data-nav="formations">Écoles</a>
         <a href="index.html#formations">Formations</a>
         <a href="tarifs.html" data-nav="tarifs">Tarifs</a>
@@ -65,6 +66,110 @@
             </div>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section class="why" id="pourquoi">
+      <div class="why-hero">
+        <img src="assets/photos/mentorat-en-ligne.jpg" alt="" width="1600" height="900">
+        <div class="container why-hero-copy">
+          <p class="eyebrow light">Pourquoi GocodE</p>
+          <h2>Une école en ligne pensée pour apprendre en pratiquant.</h2>
+          <p>Le parcours reste simple : leçons, QCM, projet, puis badge. Vous voyez votre score, votre avancement, et ce qu'il reste à faire.</p>
+          <div class="why-words" role="group" aria-label="Points forts">
+            <button type="button" data-why-word aria-pressed="true">Conçu pour l'apprenant</button>
+            <button type="button" data-why-word aria-pressed="false">Plus de temps pour pratiquer</button>
+            <button type="button" data-why-word aria-pressed="false">Un suivi clair</button>
+            <button type="button" data-why-word aria-pressed="false">À votre rythme</button>
+          </div>
+        </div>
+      </div>
+      <div class="container why-panels">
+        <article class="why-panel" data-why-panel>
+          <div>
+            <p class="eyebrow">Espace cours</p>
+            <h3>Conçu pour l'apprenant</h3>
+            <p>Chaque leçon mène à un exercice. Le score s'affiche tout de suite, et le module suivant s'ouvre seulement après la validation.</p>
+            <ul>
+              <li>Tableau de bord avec l'avancement</li>
+              <li>QCM noté à 70&nbsp;%</li>
+              <li>Validation de module à 80&nbsp;%</li>
+            </ul>
+          </div>
+          <div class="why-mock" data-why-meter aria-hidden="true">
+            <div class="why-phone">
+              <p>Exemple · quiz module 1</p>
+              <strong>83&nbsp;%</strong>
+              <span class="why-bar"><i style="--fill: 83%"></i></span>
+              <small>Seuil de validation atteint</small>
+            </div>
+            <div class="why-score">
+              <p>Scores</p>
+              <span>Leçon 1 <b>80&nbsp;%</b></span>
+              <span>Leçon 2 <b>75&nbsp;%</b></span>
+              <span>Leçon 3 <b>83&nbsp;%</b></span>
+            </div>
+          </div>
+        </article>
+        <article class="why-panel" data-why-panel hidden>
+          <div>
+            <p class="eyebrow">Pratique</p>
+            <h3>Plus de temps pour pratiquer</h3>
+            <p>80&nbsp;% du parcours se fait en exercices, projets et validations. La théorie sert à produire quelque chose de concret.</p>
+            <ul>
+              <li>Projet certifiant à la fin du niveau</li>
+              <li>Badge après validation</li>
+              <li>Portfolio, pas seulement un cours lu</li>
+            </ul>
+          </div>
+          <div class="why-mock why-mock-practice" aria-hidden="true">
+            <p class="why-kicker">Projet</p>
+            <strong>Badge après validation</strong>
+            <ol>
+              <li>Comprendre</li>
+              <li>S'entraîner</li>
+              <li>Valider</li>
+              <li>Construire</li>
+            </ol>
+          </div>
+        </article>
+        <article class="why-panel" data-why-panel hidden>
+          <div>
+            <p class="eyebrow">Suivi</p>
+            <h3>Un suivi clair</h3>
+            <p>L'école voit l'avancement. Vous voyez vos messages, et le mois à régler apparaît quand les 3 leçons gratuites sont terminées.</p>
+            <ul>
+              <li>Progression enregistrée</li>
+              <li>Messages dans l'espace cours</li>
+              <li>Alerte quand le mois est dû</li>
+            </ul>
+          </div>
+          <div class="why-mock why-mock-follow" aria-hidden="true">
+            <p>Avancement</p>
+            <strong>25&nbsp;%</strong>
+            <span>Dernière leçon · module 1</span>
+            <em>Mois à régler</em>
+          </div>
+        </article>
+        <article class="why-panel" data-why-panel hidden>
+          <div>
+            <p class="eyebrow">En ligne</p>
+            <h3>À votre rythme</h3>
+            <p>La formation se suit depuis chez vous, en FCFA. Les 3 premières leçons sont ouvertes dès l'inscription, puis le mois débloque la suite.</p>
+            <ul>
+              <li>5 écoles, 19 parcours</li>
+              <li>Débutant, intermédiaire, expert</li>
+              <li>Paiement du mois après l'essai</li>
+            </ul>
+          </div>
+          <div class="why-mock why-mock-pace" aria-hidden="true">
+            <span>Bureautique</span>
+            <span>Automatisme</span>
+            <span>UX / UI</span>
+            <span>Web</span>
+            <span>Python</span>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -339,23 +444,49 @@
           <h2>Comment se déroule l'accès.</h2>
           <p>Inscription d'abord, essai gratuit sur 3 leçons, puis paiement du mois pour débloquer la suite. Le WhatsApp de règlement est envoyé par e-mail.</p>
         </div>
-        <div class="step-grid">
-          <article class="step">
+        <ol class="path-flow">
+          <li>
+            <span class="path-draw" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><rect x="14" y="12" width="36" height="28" rx="4"/><path d="M22 46h20M32 40v6"/></svg>
+            </span>
             <p class="num">1</p>
-            <h3>Vous vous inscrivez</h3>
-            <p>Choisissez une formation et envoyez le formulaire. L'accès cours s'ouvre ensuite.</p>
-          </article>
-          <article class="step">
+            <h3>Choisir</h3>
+            <p>Ouvrez une formation et vérifiez le niveau.</p>
+          </li>
+          <li>
+            <span class="path-draw" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><path d="M16 18h32v28H16z"/><path d="M16 18l16 14 16-14"/></svg>
+            </span>
             <p class="num">2</p>
-            <h3>3 leçons gratuites</h3>
-            <p>Dans le premier module, les 3 premières leçons sont ouvertes pour découvrir le parcours.</p>
-          </article>
-          <article class="step">
+            <h3>Envoyer</h3>
+            <p>Le formulaire ouvre l'accès aux cours.</p>
+          </li>
+          <li>
+            <span class="path-draw" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="8"/><path d="M18 48c2-10 8-14 14-14s12 4 14 14"/></svg>
+            </span>
             <p class="num">3</p>
-            <h3>Paiement du mois</h3>
-            <p>Au-delà, le parcours se bloque. Réglez le mois : GocodE vous envoie le code de déblocage.</p>
-          </article>
-        </div>
+            <h3>Recevoir</h3>
+            <p>L'e-mail confirme la demande et le code.</p>
+          </li>
+          <li>
+            <span class="path-draw" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><path d="M18 16h28v32H18z"/><path d="M24 26h16M24 34h12"/></svg>
+            </span>
+            <p class="num">4</p>
+            <h3>Essayer</h3>
+            <p>Les 3 premières leçons sont gratuites.</p>
+          </li>
+          <li>
+            <span class="path-draw" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="24" rx="4"/><path d="M14 28h36"/></svg>
+            </span>
+            <p class="num">5</p>
+            <h3>Régler le mois</h3>
+            <p>Le WhatsApp de paiement arrive par e-mail.</p>
+          </li>
+        </ol>
+        <p class="path-cta"><a class="btn btn-primary" href="inscription.html">Commencer l'inscription <span class="arrow" aria-hidden="true">↗</span></a></p>
       </div>
     </section>
 
@@ -481,5 +612,7 @@
   <script src="js/courses-data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/catalog.js"></script>
+  <script src="js/why.js"></script>
+  <script src="js/guide.js"></script>
 </body>
 </html>

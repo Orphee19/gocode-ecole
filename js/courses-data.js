@@ -76,7 +76,7 @@ window.COURSES_DATA = {
         "bureautique",
         "debutant"
       ],
-      "image": "assets/photos/bureautique.jpg",
+      "image": "assets/photos/courses/bur-1.jpg",
       "tone": "tone-mint",
       "price": {
         "comptant": 45000,
@@ -106,7 +106,7 @@ window.COURSES_DATA = {
       "tags": [
         "bureautique"
       ],
-      "image": "assets/photos/bureautique.jpg",
+      "image": "assets/photos/courses/bur-2.jpg",
       "tone": "tone-lavender",
       "price": {
         "comptant": 65000,
@@ -138,7 +138,7 @@ window.COURSES_DATA = {
         "bureautique",
         "excel"
       ],
-      "image": "assets/photos/bureautique.jpg",
+      "image": "assets/photos/courses/bur-3.jpg",
       "tone": "tone-peach",
       "price": {
         "comptant": 68000,
@@ -170,7 +170,7 @@ window.COURSES_DATA = {
         "automatisme",
         "debutant"
       ],
-      "image": "assets/photos/card-projet.jpg",
+      "image": "assets/photos/courses/auto-1.jpg",
       "tone": "tone-mint",
       "price": {
         "comptant": 110000,
@@ -202,7 +202,7 @@ window.COURSES_DATA = {
         "industrie",
         "automatisme"
       ],
-      "image": "assets/photos/card-projet.jpg",
+      "image": "assets/photos/courses/auto-2.jpg",
       "tone": "tone-lavender",
       "price": {
         "comptant": 145000,
@@ -234,7 +234,7 @@ window.COURSES_DATA = {
         "industrie",
         "automatisme"
       ],
-      "image": "assets/photos/card-projet.jpg",
+      "image": "assets/photos/courses/auto-3.jpg",
       "tone": "tone-peach",
       "price": {
         "comptant": 175000,
@@ -268,7 +268,7 @@ window.COURSES_DATA = {
         "figma",
         "debutant"
       ],
-      "image": "assets/photos/qcm-score.jpg",
+      "image": "assets/photos/courses/ux.jpg",
       "tone": "tone-mint",
       "price": {
         "comptant": 120000,
@@ -301,7 +301,7 @@ window.COURSES_DATA = {
         "css",
         "debutant"
       ],
-      "image": "assets/photos/card-competence.jpg",
+      "image": "assets/photos/courses/html-1.jpg",
       "tone": "tone-mint",
       "price": {
         "comptant": 85000,
@@ -333,7 +333,7 @@ window.COURSES_DATA = {
         "html",
         "css"
       ],
-      "image": "assets/photos/card-competence.jpg",
+      "image": "assets/photos/courses/html-2.jpg",
       "tone": "tone-lavender",
       "price": {
         "comptant": 105000,
@@ -365,7 +365,7 @@ window.COURSES_DATA = {
         "html",
         "css"
       ],
-      "image": "assets/photos/card-competence.jpg",
+      "image": "assets/photos/courses/html-3.jpg",
       "tone": "tone-peach",
       "price": {
         "comptant": 140000,
@@ -398,7 +398,7 @@ window.COURSES_DATA = {
         "javascript",
         "debutant"
       ],
-      "image": "assets/photos/card-competence.jpg",
+      "image": "assets/photos/courses/js-1.jpg",
       "tone": "tone-mint",
       "price": {
         "comptant": 90000,
@@ -429,7 +429,7 @@ window.COURSES_DATA = {
         "web",
         "javascript"
       ],
-      "image": "assets/photos/card-competence.jpg",
+      "image": "assets/photos/courses/js-2.jpg",
       "tone": "tone-lavender",
       "price": {
         "comptant": 145000,
@@ -461,7 +461,7 @@ window.COURSES_DATA = {
         "web",
         "javascript"
       ],
-      "image": "assets/photos/card-competence.jpg",
+      "image": "assets/photos/courses/js-3.jpg",
       "tone": "tone-peach",
       "price": {
         "comptant": 175000,
@@ -495,7 +495,7 @@ window.COURSES_DATA = {
         "python",
         "debutant"
       ],
-      "image": "assets/photos/card-competence.jpg",
+      "image": "assets/photos/courses/dj-1.jpg",
       "tone": "tone-mint",
       "price": {
         "comptant": 95000,
@@ -526,7 +526,7 @@ window.COURSES_DATA = {
         "web",
         "django"
       ],
-      "image": "assets/photos/card-competence.jpg",
+      "image": "assets/photos/courses/dj-2.jpg",
       "tone": "tone-lavender",
       "price": {
         "comptant": 150000,
@@ -558,7 +558,7 @@ window.COURSES_DATA = {
         "web",
         "django"
       ],
-      "image": "assets/photos/card-competence.jpg",
+      "image": "assets/photos/courses/dj-3.jpg",
       "tone": "tone-peach",
       "price": {
         "comptant": 180000,
@@ -591,7 +591,7 @@ window.COURSES_DATA = {
         "debutant",
         "algo"
       ],
-      "image": "assets/photos/card-reconversion.jpg",
+      "image": "assets/photos/courses/py-1.jpg",
       "tone": "tone-mint",
       "price": {
         "comptant": 110000,
@@ -622,7 +622,7 @@ window.COURSES_DATA = {
       "tags": [
         "python"
       ],
-      "image": "assets/photos/card-reconversion.jpg",
+      "image": "assets/photos/courses/py-2.jpg",
       "tone": "tone-lavender",
       "price": {
         "comptant": 145000,
@@ -654,7 +654,7 @@ window.COURSES_DATA = {
         "python",
         "avance"
       ],
-      "image": "assets/photos/card-reconversion.jpg",
+      "image": "assets/photos/courses/py-3.jpg",
       "tone": "tone-peach",
       "price": {
         "comptant": 340000,

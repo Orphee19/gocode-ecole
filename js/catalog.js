@@ -53,6 +53,7 @@
       card.querySelector(".course-summary").textContent = course.summary;
       card.querySelector(".course-goal").textContent = course.goal + " · " + course.badge;
       card.querySelector(".note").textContent = "Projet : badge après validation";
+      card.querySelector("img").alt = course.title;
       card.querySelector(".course-link").href = hrefFor(course);
       grid.append(card);
     });

@@ -62,6 +62,8 @@ jobs:
           test -f migrations/0003_lms_crm.sql
           test -f migrations/0004_mail.sql
           test -f migrations/0005_security.sql
+          test -f migrations/0006_followup.sql
+          node --check js/messages.js
           node tools/check-public-secrets.mjs
           # Contrôles frontend critiques
           node --check js/lms.js

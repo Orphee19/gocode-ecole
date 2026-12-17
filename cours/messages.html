@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Messages — GocodE</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lms.css">
+</head>
+<body data-page="cours">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
+      <nav class="nav" aria-label="Navigation">
+        <a href="index.html">Mes cours</a>
+        <a href="messages.html" aria-current="page">Messages</a>
+        <button class="btn btn-ghost btn-sm" id="lms-logout" type="button">Quitter</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="lms-shell container">
+    <p class="eyebrow">Espace apprenant</p>
+    <h1>Messages avec l’école</h1>
+    <p class="lede">Écrivez à GocodE. Le message part aussi par e-mail, et la réponse de l’école revient ici.</p>
+    <p id="messages-status" class="note">Chargement des messages…</p>
+    <div id="message-thread" class="message-thread"></div>
+    <form id="message-form" class="panel message-form">
+      <label class="field">
+        <span>Votre message</span>
+        <textarea name="body" rows="5" required maxlength="4000" placeholder="Question sur le cours, le paiement ou votre accès"></textarea>
+      </label>
+      <button class="btn btn-primary" type="submit">Envoyer à l’école</button>
+      <p id="message-send-status" class="form-status" hidden></p>
+    </form>
+  </main>
+
+  <script src="../js/security.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/messages.js"></script>
+</body>
+</html>

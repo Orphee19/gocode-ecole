@@ -31,7 +31,7 @@ Dès que l’inscription est enregistrée, le **Worker** envoie via **Brevo** un
 
 La clé ne se met **jamais** dans `js/config.js` ni dans le JavaScript public. Sans secret, l’inscription est quand même enregistrée et le code d’accès est affiché.
 
-Réception : les réponses arrivent sur `gocode21@gmail.com`. Pour les lire et y répondre dans l’espace école, suivre **[docs/MAIL_BREVO.md](docs/MAIL_BREVO.md)**.
+Réception : les réponses arrivent sur `gocode21@gmail.com`, puis le script Gmail les recopie dans l’espace école. Voir **[docs/MAIL_BREVO.md](docs/MAIL_BREVO.md)**.
 
 Paiement : numéro WhatsApp communiqué après la demande (pas affiché en dur comme CTA principal).
 

@@ -13,7 +13,10 @@ import {
   receiveInboundMail,
   listMailMessages,
   sendSchoolReply,
-  mailStatus
+  mailStatus,
+  listLearnerMessages,
+  sendLearnerMessage,
+  notifyPaymentDue
 } from "./lib/mail.js";
 import {
   normalizeCode,
@@ -27,6 +30,7 @@ import {
     scoreAnswers,
     randomAccessCode,
     ensureLearner,
+    followUp,
     mapInscription,
     moduleProgress,
     safeNiveau
@@ -100,6 +104,14 @@ export default {
       if (url.pathname === "/api/lms/unlock" && request.method === "POST") {
         if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
         return await unlockMonth(user, request, env);
+      }
+      if (url.pathname === "/api/lms/messages" && request.method === "GET") {
+        if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
+        return await listLearnerInbox(user, env);
+      }
+      if (url.pathname === "/api/lms/messages" && request.method === "POST") {
+        if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
+        return await postLearnerMessage(user, request, env);
       }
 
       if (url.pathname === "/api/admin/mail-status" && request.method === "GET") {
@@ -602,7 +614,54 @@ async function saveLmsProgress(user, request, env) {
   row.badges_json = JSON.stringify(awardBadges({ ...row, progress_json: row.progress_json }));
   await saveLearner(env, row);
   const refreshed = await getLearner(env, row.code);
+  await maybeAlertPayment(env, refreshed);
   return json({ learner: publicLearner(refreshed) }, env);
+}
+
+async function inscriptionForLearner(env, learner) {
+  if (learner.inscription_id) {
+    const byId = await env.DB.prepare("SELECT * FROM inscriptions WHERE id = ?").bind(learner.inscription_id).first();
+    if (byId) return byId;
+  }
+  return env.DB.prepare(
+    "SELECT * FROM inscriptions WHERE access_code = ? ORDER BY created_at DESC"
+  ).bind(learner.code).first();
+}
+
+async function maybeAlertPayment(env, learner) {
+  if (!learner || learner.code === "DEMO-GOCODE") return;
+  const follow = followUp(learner);
+  if (!follow.needsPayment) return;
+  const inscription = await inscriptionForLearner(env, learner);
+  if (!inscription) return;
+  try {
+    await notifyPaymentDue(env, inscription, learner);
+  } catch (_) {
+    // L'alerte ne doit pas bloquer l'enregistrement du cours.
+  }
+}
+
+async function listLearnerInbox(user, env) {
+  const learner = await getLearner(env, user.id);
+  if (!learner) return error("Apprenant introuvable", 404, env);
+  const inscription = await inscriptionForLearner(env, learner);
+  return json({
+    messages: await listLearnerMessages(env, learner, inscription),
+    canWrite: !!inscription?.email
+  }, env);
+}
+
+async function postLearnerMessage(user, request, env) {
+  const learner = await getLearner(env, user.id);
+  if (!learner) return error("Apprenant introuvable", 404, env);
+  const limitKey = "message:" + clientIp(request);
+  await assertNotLocked(env, limitKey);
+  await recordFailure(env, limitKey, 12);
+  const inscription = await inscriptionForLearner(env, learner);
+  if (!inscription) return error("Aucune fiche n'est liée à ce compte.", 400, env);
+  const body = await readJson(request);
+  const result = await sendLearnerMessage(env, learner, inscription, body.body);
+  return json(result, env, 201);
 }
 
 async function submitLmsQuiz(user, request, env) {
@@ -661,7 +720,14 @@ async function unlockMonth(user, request, env) {
 
 async function listInscriptions(env) {
   const { results } = await env.DB.prepare(
-    "SELECT * FROM inscriptions ORDER BY created_at DESC"
+    `SELECT inscriptions.*,
+            learners.progress_json AS learner_progress,
+            learners.paid_month AS learner_paid,
+            learners.access AS learner_access,
+            learners.niveau AS learner_niveau
+     FROM inscriptions
+     LEFT JOIN learners ON learners.code = inscriptions.access_code
+     ORDER BY inscriptions.created_at DESC`
   ).all();
   return json({ students: (results || []).map(mapInscription) }, env);
 }

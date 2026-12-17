@@ -219,7 +219,10 @@
     status.hidden = true;
     if (mailto) mailto.hidden = true;
     if (form.elements._honey.value) return;
-    if (!validate()) return;
+    if (!validate()) {
+      form.dispatchEvent(new CustomEvent("gocode:form-invalid"));
+      return;
+    }
 
     const lead = readLead();
     button.disabled = true;
@@ -232,6 +235,7 @@
       document.querySelector(".enroll-aside")?.setAttribute("hidden", "");
       success.hidden = false;
       success.focus();
+      form.dispatchEvent(new CustomEvent("gocode:form-success"));
       status.hidden = false;
       status.textContent = result.emailSent
         ? "Inscription confirmée. Le ticket PDF a été envoyé à " + lead.email + ". Code : " + result.accessCode
@@ -239,6 +243,7 @@
     } catch (error) {
       status.hidden = false;
       status.textContent = "Inscription non enregistrée : " + (error.message || "API indisponible") + ". Réessayez ou écrivez-nous.";
+      form.dispatchEvent(new CustomEvent("gocode:form-failed"));
       if (mailto) {
         mailto.hidden = false;
         mailto.href = mailtoLink(lead);
