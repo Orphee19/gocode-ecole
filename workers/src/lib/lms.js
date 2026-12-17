@@ -4,6 +4,7 @@ import { CATALOG } from "../data/catalog.js";
 import { QUIZ_KEYS } from "../data/quiz-keys.js";
 import { createId } from "./ids.js";
 import { signToken } from "./auth.js";
+import { COURSE_TITLES } from "../data/prices.js";
 
 export function normalizeCode(value) {
   return String(value || "")
@@ -97,15 +98,33 @@ export function awardBadges(row) {
   if (!modules.length) return learner.badges;
   const allDone = modules.every((module) => moduleProgress(learner.progress, module.id).validationPassed);
   if (!allDone) return learner.badges;
+  const niveau = safeNiveau(learner.niveau);
   const badges = learner.badges.slice();
-  if (!badges.some((item) => item.id === learner.niveau)) {
+  if (!badges.some((item) => item.id === niveau)) {
     badges.push({
-      id: learner.niveau,
-      name: "Badge " + learner.niveau,
-      earnedAt: new Date().toISOString()
+      id: niveau,
+      name: "Badge " + (COURSE_TITLES[niveau] || niveau),
+      earnedAt: new Date().toISOString(),
+      certificateCode: certificateCode({ ...row, niveau })
     });
   }
   return badges;
+}
+
+/** Code lisible de l'attestation : GOC-{NIVEAU}-{4 derniers caractères du code d'accès}. */
+export function certificateCode(learner) {
+  const niveau = String(safeNiveau(learner?.niveau)).toUpperCase();
+  const tail = String(learner?.code || "").replace(/[^A-Za-z0-9]/g, "").slice(-4).toUpperCase() || "0000";
+  return "GOC-" + niveau + "-" + tail;
+}
+
+export function hasCourseBadge(learner) {
+  const niveau = safeNiveau(learner?.niveau);
+  let badges = learner?.badges;
+  if (!Array.isArray(badges)) {
+    try { badges = JSON.parse(learner?.badges_json || "[]"); } catch (_) { badges = []; }
+  }
+  return Array.isArray(badges) && badges.some((item) => item.id === niveau);
 }
 
 export function scoreAnswers(niveau, moduleId, type, answers) {

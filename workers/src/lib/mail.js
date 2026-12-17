@@ -2,6 +2,7 @@
 
 import { COURSE_PRICES, COURSE_TITLES, formatDual } from "../data/prices.js";
 import { LOGO_PNG_B64 } from "../data/logo-png.js";
+import { certificateCode } from "./lms.js";
 
 function pdfEscape(value) {
   let out = "";
@@ -165,6 +166,150 @@ export async function buildTicketPdf(lines) {
   for (let i = 1; i < offsets.length; i += 1) xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
   xref += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${position}\n%%EOF`;
   return concat([header, ...objects, encodeLatin1(xref)]);
+}
+
+// Largeurs Helvetica (1/1000 em) des caractères ASCII 32 à 126, pour centrer le texte du PDF.
+const HELVETICA_WIDTHS = [
+  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+  556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+  1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+  333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+  556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584
+];
+
+function helveticaWidth(text, size) {
+  let units = 0;
+  for (const ch of String(text || "")) {
+    const code = ch.charCodeAt(0);
+    units += code >= 32 && code <= 126 ? HELVETICA_WIDTHS[code - 32] : 556;
+  }
+  return (units * size) / 1000;
+}
+
+/** Attestation de réussite : A4 paysage (842 x 595), Helvetica, logo comme le ticket. */
+export async function buildAttestationPdf({ name, course, date, code }) {
+  const PAGE_W = 842;
+  const PAGE_H = 595;
+  const logo = await decodeLogoRgb(b64ToBytes(LOGO_PNG_B64));
+  const drawW = 130;
+  const drawH = Math.round((logo.height / logo.width) * drawW);
+  const logoX = Math.round((PAGE_W - drawW) / 2);
+  const logoY = PAGE_H - 45 - drawH;
+
+  const centered = (text, size, y) => {
+    const x = Math.max(40, Math.round((PAGE_W - helveticaWidth(text, size)) / 2));
+    return `BT /F1 ${size} Tf ${x} ${y} Td (${pdfEscape(text)}) Tj ET`;
+  };
+
+  let cursor = logoY - 42;
+  const content = [
+    "q",
+    "0.2 0.4 0.35 RG 3 w 24 24 794 547 re S",
+    "0.2 0.4 0.35 RG 0.8 w 32 32 778 531 re S",
+    "Q",
+    `q\n${drawW} 0 0 ${drawH} ${logoX} ${logoY} cm\n/Im1 Do\nQ`,
+    centered("ATTESTATION DE FORMATION", 30, cursor)
+  ];
+  cursor -= 42;
+  content.push(centered("GocodE certifie que", 14, cursor));
+  cursor -= 44;
+  content.push(centered(String(name || "Apprenant"), 28, cursor));
+  cursor -= 38;
+  content.push(centered("a validé tous les modules et le projet de la formation", 14, cursor));
+  cursor -= 40;
+  content.push(centered(String(course || "Formation GocodE"), 22, cursor));
+  cursor -= 56;
+  content.push(centered("Délivrée le " + String(date || ""), 13, cursor));
+  cursor -= 22;
+  content.push(centered("Code d'attestation : " + String(code || ""), 13, cursor));
+  content.push(centered("GocodE - gocode-ecole.pages.dev", 10, 52));
+  const streamBytes = encodeLatin1(content.join("\n"));
+
+  const objects = [
+    encodeLatin1("1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"),
+    encodeLatin1("2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"),
+    encodeLatin1(`3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /XObject << /Im1 6 0 R >> >> >> endobj\n`),
+    concat([
+      encodeLatin1(`4 0 obj << /Length ${streamBytes.length} >> stream\n`),
+      streamBytes,
+      encodeLatin1("\nendstream endobj\n")
+    ]),
+    encodeLatin1("5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\n"),
+    concat([
+      encodeLatin1(`6 0 obj << /Type /XObject /Subtype /Image /Width ${logo.width} /Height ${logo.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${logo.rgb.length} >> stream\n`),
+      logo.rgb,
+      encodeLatin1("\nendstream endobj\n")
+    ])
+  ];
+
+  const header = encodeLatin1("%PDF-1.4\n");
+  const offsets = [0];
+  let position = header.length;
+  objects.forEach((obj) => {
+    offsets.push(position);
+    position += obj.length;
+  });
+  let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i < offsets.length; i += 1) xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  xref += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${position}\n%%EOF`;
+  return concat([header, ...objects, encodeLatin1(xref)]);
+}
+
+export function attestationFields(learner) {
+  return {
+    name: learner.name || "Apprenant",
+    course: COURSE_TITLES[learner.niveau] || learner.niveau || "Formation GocodE",
+    date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Libreville" }),
+    code: certificateCode(learner)
+  };
+}
+
+export async function sendAttestationMail(env, learner, inscription) {
+  const key = String(env.BREVO_API_KEY || "").trim();
+  if (!key) return { sent: false, reason: "brevo-missing" };
+  const to = String(inscription?.email || "").trim();
+  if (!to) return { sent: false, reason: "no-email" };
+
+  const fields = attestationFields(learner);
+  const pdf = await buildAttestationPdf(fields);
+  const subject = "Votre attestation GocodE — " + fields.course;
+  const html = `
+    <h1>Félicitations ${htmlEscape(inscription.prenom || learner.name)}</h1>
+    <p>Vous avez validé la formation <strong>${htmlEscape(fields.course)}</strong>.</p>
+    <p>Votre attestation PDF est jointe (code : <strong>${htmlEscape(fields.code)}</strong>). Vous pouvez aussi la télécharger à tout moment depuis votre espace de cours.</p>
+  `;
+  const payload = {
+    sender: { name: "GocodE", email: senderEmail(env) },
+    to: [{ email: to, name: ((inscription.prenom || "") + " " + (inscription.nom || "")).trim() || learner.name }],
+    replyTo: { email: replyMailbox(env, inscription.id), name: "GocodE" },
+    subject,
+    htmlContent: html,
+    attachment: [{ name: "attestation-gocode.pdf", content: bytesToB64(pdf) }]
+  };
+  const school = schoolEmail(env);
+  if (to.toLowerCase() !== school) payload.cc = [{ email: school, name: "GocodE" }];
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "content-type": "application/json", "api-key": key, accept: "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!response.ok) {
+    const body = await response.text();
+    return { sent: false, reason: body.slice(0, 180) };
+  }
+  await recordMail(env, {
+    direction: "out",
+    fromEmail: senderEmail(env),
+    fromName: "GocodE",
+    toEmail: to,
+    subject,
+    body: "Attestation " + fields.code + " — " + fields.course,
+    inscriptionId: inscription.id,
+    learnerCode: learner.code
+  });
+  return { sent: true };
 }
 
 export async function sendInscriptionMail(env, inscription, accessCode) {

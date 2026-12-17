@@ -226,6 +226,108 @@ export const CATALOG = {
         ]
       }
     ],
+    "algo-1": [
+      {
+        "id": "algo1m1",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "algo1m2",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "algo1m3",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "algo1m4",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      }
+    ],
+    "algo-2": [
+      {
+        "id": "algo2m1",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "algo2m2",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "algo2m3",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "algo2m4",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      }
+    ],
+    "algo-3": [
+      {
+        "id": "algo3m1",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "algo3m2",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "algo3m3",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "algo3m4",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      }
+    ],
     "ux": [
       {
         "id": "uxm1",
@@ -994,7 +1096,7 @@ export const CATALOG = {
     ],
     "algo": [
       {
-        "id": "py1m1",
+        "id": "algo1m1",
         "lessons": [
           "l1",
           "l2",
@@ -1002,7 +1104,7 @@ export const CATALOG = {
         ]
       },
       {
-        "id": "py1m2",
+        "id": "algo1m2",
         "lessons": [
           "l1",
           "l2",
@@ -1010,7 +1112,7 @@ export const CATALOG = {
         ]
       },
       {
-        "id": "py1m3",
+        "id": "algo1m3",
         "lessons": [
           "l1",
           "l2",
@@ -1018,7 +1120,7 @@ export const CATALOG = {
         ]
       },
       {
-        "id": "py1m4",
+        "id": "algo1m4",
         "lessons": [
           "l1",
           "l2",

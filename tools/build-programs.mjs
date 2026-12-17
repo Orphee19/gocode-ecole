@@ -8,16 +8,18 @@ import { SUITE2 } from "./curriculum-suite2.mjs";
 import { FINAL } from "./curriculum-final.mjs";
 import { DATA } from "./curriculum-data.mjs";
 import { PY3 } from "./curriculum-py3.mjs";
+import { ALGO } from "./curriculum-algo.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
-const lessonsByCourse = { ...CURRICULUM, ...SUITE, ...WEB, ...CODE, ...SUITE2, ...FINAL, ...DATA, ...PY3 };
+const lessonsByCourse = { ...CURRICULUM, ...SUITE, ...WEB, ...CODE, ...SUITE2, ...FINAL, ...DATA, ...PY3, ...ALGO };
 
 const schools = [
   { id: "bureautique", title: "École des outils bureautiques", countLabel: "3 programmes", summary: "Word, Excel, PowerPoint et Google Workspace : débutant, intermédiaire et expert.", tags: ["bureautique", "excel", "debutant"] },
   { id: "industrie", title: "École automatisme & informatique industrielle", countLabel: "3 programmes", summary: "Commande, GRAFCET, automates et supervision. L'étudiant voit le procédé réagir en direct.", tags: ["industrie", "automatisme", "debutant"] },
+  { id: "algo", title: "École bases de la programmation & algorithmique", countLabel: "3 programmes", summary: "Penser le problème, écrire la logique, puis monter en structures et parcours — avant Python ou JavaScript.", tags: ["algo", "programmation", "debutant"] },
   { id: "design", title: "École de design UX/UI", countLabel: "1 programme", summary: "Recherche utilisateur, Figma, wireframes et interfaces prêtes pour le web.", tags: ["ux", "design", "figma"] },
   { id: "web", title: "École de développement web", countLabel: "9 programmes", summary: "HTML & CSS, JavaScript et Django, chacun en débutant, intermédiaire et expert. Git dès le premier mois.", tags: ["web", "html", "javascript", "django", "git"] },
-  { id: "python", title: "École Python", countLabel: "3 programmes", summary: "Python débutant, intermédiaire et niveau 3 : 7 mois de cours, puis l'examen.", tags: ["python", "algo", "debutant"] },
+  { id: "python", title: "École Python", countLabel: "3 programmes", summary: "Python débutant, intermédiaire et niveau 3 : 7 mois de cours, puis l'examen.", tags: ["python", "debutant"] },
   { id: "donnees", title: "École gestion des données & Big Data", countLabel: "3 programmes", summary: "Lire, nettoyer et expliquer des données, puis construire une petite chaîne Big Data.", tags: ["donnees", "bigdata", "sql", "debutant"] }
 ];
 
@@ -34,6 +36,9 @@ const courses = [
   course("auto-1", "industrie", "Automatisme débutant", "Débutant", 4, price(110000, 4, 30000), "Cycle d'une machine simulée, marche/arrêt et sécurité.", ["industrie", "automatisme", "debutant"], ["Électricité de commande", "Capteurs et actionneurs", "GRAFCET de base", "Projet machine simulée"]),
   course("auto-2", "industrie", "Automatisme intermédiaire", "Intermédiaire", 4, price(145000, 4, 38000), "Convoyeur ou pompage avec modes et alarmes.", ["industrie", "automatisme"], ["Ladder et temporisations", "Modes manuel et automatique", "Alarmes et défauts", "Projet convoyeur"]),
   course("auto-3", "industrie", "Informatique industrielle expert", "Expert", 4, price(175000, 4, 45000), "Mini-supervision : états, courbes et journal d'alarmes.", ["industrie", "automatisme"], ["Supervision et synoptique", "Mesures et seuils", "Consignes et journal", "Projet supervision"]),
+  course("algo-1", "algo", "Bases de la programmation", "Débutant", 3, price(85000, 3, 30000), "Mini outil notes : moyenne, min, max et 3 tests.", ["algo", "programmation", "debutant"], ["Penser le problème", "Variables et expressions", "Conditions", "Boucles, tableaux et projet"]),
+  course("algo-2", "algo", "Algorithmique intermédiaire", "Intermédiaire", 4, price(120000, 4, 35000), "Planning de tâches sous contrainte, testé et documenté.", ["algo", "programmation"], ["Fonctions et décomposition", "Recherche, tri et coût", "Récursivité et invariants", "Projet planning"]),
+  course("algo-3", "algo", "Algorithmique expert", "Expert", 4, price(155000, 4, 42000), "Itinéraire sur graphe, score prouvé et soutenance portfolio.", ["algo", "programmation"], ["Structures de données", "Graphes et parcours", "Optimisation et revue", "Projet itinéraire"]),
   course("ux", "design", "UX / UI Design avec Figma", "Parcours", 3, price(120000, 3, 42000), "Prototype Figma d'une application.", ["ux", "design", "figma", "debutant"], ["Recherche utilisateur", "Parcours, wireframes et prototype", "Interface, test et correction"]),
   course("html-1", "web", "HTML & CSS débutant", "Débutant", 3, price(85000, 3, 30000), "Site vitrine d'une page, aperçu en direct.", ["web", "html", "css", "debutant"], ["HTML sémantique", "CSS et mise en page", "Git, GitHub et projet"]),
   course("html-2", "web", "HTML & CSS intermédiaire", "Intermédiaire", 3, price(105000, 3, 38000), "Site multi-pages responsive.", ["web", "html", "css"], ["Mise en page responsive", "Formulaires et médias", "Projet multi-pages"]),
@@ -126,7 +131,7 @@ if (missing.length) throw new Error("Cours sans leçons : " + missing.join(", ")
 
 const tracks = {};
 for (const item of courses) tracks[item.id] = buildTrack(item);
-const aliases = { "bur-base": "bur-1", "bur-adv": "bur-3", n1: "py-1", n2: "py-2", complet: "py-3", web: "html-1", django: "dj-1", git: "html-1", algo: "py-1" };
+const aliases = { "bur-base": "bur-1", "bur-adv": "bur-3", n1: "py-1", n2: "py-2", complet: "py-3", web: "html-1", django: "dj-1", git: "html-1", algo: "algo-1" };
 for (const [alias, target] of Object.entries(aliases)) {
   tracks[alias] = { ...tracks[target], id: alias, aliasOf: target };
 }

@@ -16,8 +16,11 @@ import {
   mailStatus,
   listLearnerMessages,
   sendLearnerMessage,
-  notifyPaymentDue
+  notifyPaymentDue,
+  sendAttestationMail,
+  buildAttestationPdf
 } from "./lib/mail.js";
+import { COURSE_TITLES } from "./data/prices.js";
 import {
   normalizeCode,
   publicLearner,
@@ -27,6 +30,8 @@ import {
   canAccessLesson,
   canAccessPremium,
   awardBadges,
+    hasCourseBadge,
+    certificateCode,
     scoreAnswers,
     randomAccessCode,
     ensureLearner,
@@ -100,6 +105,10 @@ export default {
       if (url.pathname === "/api/lms/quiz" && request.method === "POST") {
         if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
         return await submitLmsQuiz(user, request, env);
+      }
+      if (url.pathname === "/api/lms/certificate" && request.method === "GET") {
+        if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
+        return await downloadCertificate(user, env);
       }
       if (url.pathname === "/api/lms/unlock" && request.method === "POST") {
         if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
@@ -691,10 +700,43 @@ async function submitLmsQuiz(user, request, env) {
   progress[moduleId] = current;
   row.progress_json = JSON.stringify(progress);
   const badges = awardBadges({ ...row, progress_json: row.progress_json });
+  const hadBadge = hasCourseBadge(row);
   row.badges_json = JSON.stringify(badges);
   await saveLearner(env, row);
   const refreshed = await getLearner(env, row.code);
+  if (!hadBadge && hasCourseBadge(refreshed)) {
+    try {
+      const inscription = await inscriptionForLearner(env, refreshed);
+      if (inscription) await sendAttestationMail(env, refreshed, inscription);
+    } catch (_) {
+      // L'e-mail d'attestation ne doit pas bloquer la validation du module.
+    }
+  }
   return json({ result, learner: publicLearner(refreshed) }, env);
+}
+
+async function downloadCertificate(user, env) {
+  const row = await getLearner(env, user.id);
+  if (!row) return error("Apprenant introuvable", 404, env);
+  if (!hasCourseBadge(row)) {
+    return error("Attestation disponible après validation de tous les modules.", 403, env);
+  }
+  const niveau = safeNiveau(row.niveau);
+  const pdf = await buildAttestationPdf({
+    name: row.name || "Apprenant",
+    course: COURSE_TITLES[niveau] || niveau,
+    date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Libreville" }),
+    code: certificateCode(row)
+  });
+  return new Response(pdf, {
+    status: 200,
+    headers: {
+      ...corsHeaders(env),
+      "content-type": "application/pdf",
+      "content-disposition": 'attachment; filename="attestation-gocode.pdf"',
+      "cache-control": "no-store"
+    }
+  });
 }
 
 async function unlockMonth(user, request, env) {

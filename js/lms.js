@@ -38,14 +38,30 @@
     return false;
   }
 
-  function paywallHtml(reason) {
+  function resolveCourseId(learner) {
+    const niveau = learner?.niveau || "";
+    return data.niveaux[niveau]?.aliasOf || niveau;
+  }
+
+  function formatFcfa(value) {
+    return new Intl.NumberFormat("fr-FR").format(Number(value) || 0).replace(/[\u202f\u00a0]/g, " ") + " FCFA";
+  }
+
+  function paywallHtml(reason, learner) {
+    const courseId = resolveCourseId(learner || getLearner());
+    const meta = courseMeta(courseId);
+    const pack = window.GOCODE?.prices?.[courseId];
+    const monthly = pack?.monthly ? formatFcfa(pack.monthly) : "";
+    const badgeName = meta?.badge || (meta?.title ? "Badge " + meta.title : "le badge de la formation");
     return `
       <div class="panel paywall-panel">
         <p class="eyebrow">Accès gratuit terminé</p>
         <h2>Continuez avec le paiement du mois</h2>
         <p>${reason || "Les 3 premières leçons du premier module sont gratuites après inscription. Pour la suite du parcours (leçons suivantes, QCM, labs, modules), réglez le mois en cours."}</p>
-        <p>1. Payez le mois sur le WhatsApp envoyé par l’école.</p>
-        <p>2. Entrez ci-dessous le code mensuel reçu après le paiement.</p>
+        ${monthly ? `<p><strong>Mensualité : ${monthly}</strong>${meta?.title ? " · " + meta.title : ""}</p>` : ""}
+        <p>En terminant tous les modules et le projet, vous obtenez « ${badgeName} » et une attestation PDF téléchargeable.</p>
+        <p>1. Payez le mois par WhatsApp (numéro envoyé par l’école).</p>
+        <p>2. Entrez ensuite ci-dessous le code reçu après le paiement.</p>
         <form id="unlock-month-form" class="advise-form" style="max-width:420px;margin-top:16px">
           <label class="field">
             <span>Code de déblocage mensuel</span>
@@ -100,6 +116,53 @@
 
   function getLearner() {
     return learnerCache;
+  }
+
+  function hasCourseBadge(learner) {
+    const badges = Array.isArray(learner?.badges) ? learner.badges : [];
+    const courseId = resolveCourseId(learner);
+    return badges.some((item) => item.id === courseId || item.id === learner.niveau);
+  }
+
+  async function downloadCertificate() {
+    const base = String(window.GOCODE?.apiBaseUrl || "").replace(/\/$/, "");
+    const response = await fetch(base + "/api/lms/certificate", {
+      method: "GET",
+      headers: { Authorization: "Bearer " + api.getToken() }
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || "Attestation indisponible pour le moment.");
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "attestation-gocode.pdf";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function certificateButton(statusNode) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-primary btn-sm";
+    button.textContent = "Télécharger l'attestation PDF";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        await downloadCertificate();
+        if (statusNode) { statusNode.hidden = false; statusNode.textContent = "Attestation téléchargée."; }
+      } catch (err) {
+        if (statusNode) { statusNode.hidden = false; statusNode.textContent = err.message || "Téléchargement impossible."; }
+        else alert(err.message || "Téléchargement impossible.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+    return button;
   }
 
   async function hydrateLearner() {
@@ -246,7 +309,7 @@
       if (!badges.length) {
         const empty = document.createElement("p");
         empty.className = "note";
-        empty.textContent = "Aucun badge encore. Validez tous les modules + projet certifiant.";
+        empty.textContent = "Aucun badge encore. Validez tous les modules + projet certifiant pour obtenir le badge et l'attestation PDF.";
         badgeBox.append(empty);
       } else {
         badges.forEach((badge) => {
@@ -255,6 +318,15 @@
           pill.textContent = badge.name;
           badgeBox.append(pill);
         });
+        if (hasCourseBadge(learner)) {
+          const certStatus = document.createElement("p");
+          certStatus.className = "note";
+          certStatus.hidden = true;
+          const wrapper = document.createElement("div");
+          wrapper.style.marginTop = "10px";
+          wrapper.append(certificateButton(certStatus));
+          badgeBox.append(wrapper, certStatus);
+        }
       }
     }
     if (statsNode) {
@@ -327,7 +399,7 @@
     if (!isModuleUnlocked(learner, course, index)) {
       root.innerHTML = hasPaidAccess(learner)
         ? "<p class='empty panel'>Ce module est encore verrouillé. Validez le module précédent.</p>"
-        : paywallHtml("Ce module est réservé après le paiement du mois.");
+        : paywallHtml("Ce module est réservé après le paiement du mois.", learner);
       bindUnlockForm(root);
       return;
     }
@@ -359,7 +431,7 @@
       <h2 style="margin-top:28px">Validation des compétences</h2>
       <p class="lede" style="margin-bottom:12px">Score minimum : ${data.passValidation}%. Débloque le module suivant.</p>
       <a class="btn btn-primary ${paid && progress.quizPassed ? "" : "is-disabled"}" href="${paid && progress.quizPassed ? `exercice.html?module=${module.id}&type=validation` : "#"}">Passer la validation</a>
-      ${paid ? "" : paywallHtml()}
+      ${paid ? "" : paywallHtml("", learner)}
     `;
     if (!paid) bindUnlockForm(root);
     const list = root.querySelector("#lesson-list");
@@ -413,7 +485,7 @@
     const moduleIndex = course.modules.findIndex((item) => item.id === module.id);
     const lessonIndex = module.lessons.findIndex((item) => item.id === lesson.id);
     if (!canAccessLesson(learner, course, moduleIndex, lessonIndex)) {
-      root.innerHTML = paywallHtml("Cette leçon est au-delà des " + FREE_LESSONS + " leçons gratuites du premier module.");
+      root.innerHTML = paywallHtml("Cette leçon est au-delà des " + FREE_LESSONS + " leçons gratuites du premier module.", learner);
       bindUnlockForm(root);
       return;
     }
@@ -459,7 +531,7 @@
     }
     const progress = moduleProgress(learner, module.id);
     if (!canAccessPremium(learner)) {
-      root.innerHTML = paywallHtml("Les QCM et validations sont inclus après le paiement du mois.");
+      root.innerHTML = paywallHtml("Les QCM et validations sont inclus après le paiement du mois.", learner);
       bindUnlockForm(root);
       return;
     }
@@ -517,7 +589,7 @@
       if (type === "validation" && passed) {
         const refreshed = getLearner();
         const earned = awardBadgeIfReady(refreshed, course);
-        if (earned) badgeMsg = " Badge obtenu : " + earned + ".";
+        if (earned) badgeMsg = " Badge obtenu : " + earned + ". Votre attestation PDF est disponible au téléchargement.";
       }
       const box = document.getElementById("quiz-result");
       box.hidden = false;
@@ -528,6 +600,15 @@
         <p>${passed ? (type === "validation" ? "Module validé. Le suivant est débloqué." + badgeMsg : "Vous pouvez passer la validation du module.") : "Relisez les leçons, puis retentez."}</p>
         <a class="btn btn-primary btn-sm" href="module.html?id=${module.id}">Retour au module</a>
       `;
+      if (type === "validation" && passed && hasCourseBadge(getLearner())) {
+        const certStatus = document.createElement("p");
+        certStatus.className = "note";
+        certStatus.hidden = true;
+        const wrapper = document.createElement("div");
+        wrapper.style.marginTop = "10px";
+        wrapper.append(certificateButton(certStatus));
+        box.append(wrapper, certStatus);
+      }
       box.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }

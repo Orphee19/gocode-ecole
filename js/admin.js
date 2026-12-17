@@ -35,7 +35,10 @@
     "py-3": "Python niveau 3",
     "data-1": "Données débutant",
     "data-2": "Données intermédiaire",
-    "data-3": "Big Data expert"
+    "data-3": "Big Data expert",
+    "algo-1": "Bases de la programmation",
+    "algo-2": "Algorithmique intermédiaire",
+    "algo-3": "Algorithmique expert"
   };
 
   const PLANS = {
@@ -72,6 +75,43 @@
     return list.find((item) => item.id === id)?.label || id || "—";
   }
 
+  function whatsappAccessMessage(student) {
+    const name = (student.prenom || "").trim() || "Bonjour";
+    const course = LEVELS[student.niveau] || "votre formation";
+    const code = student.accessCode ? "Votre code d'accès : " + student.accessCode + ". " : "";
+    return "Bonjour " + name + ", votre paiement GocodE pour « " + course + " » est bien reçu. "
+      + "Votre accès complet est ouvert (leçons, QCM, validations). "
+      + code
+      + "Connectez-vous sur " + location.origin + "/cours/ avec votre code. Bon apprentissage !";
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function openPaidAccess(student) {
+    try {
+      await api.request("/api/admin/inscriptions/" + encodeURIComponent(student.id), {
+        method: "PATCH",
+        body: { ...student, statut: "actif" }
+      });
+      const message = whatsappAccessMessage(student);
+      const copied = await copyText(message);
+      await refreshStudents();
+      render();
+      alert(copied
+        ? "Accès ouvert. Le message WhatsApp est copié : collez-le dans la conversation avec l'apprenant."
+        : "Accès ouvert. Copiez ce message WhatsApp :\n\n" + message);
+    } catch (err) {
+      alert(err.message || "Accès non ouvert.");
+    }
+  }
+
   async function openApp() {
     gate.hidden = true;
     app.hidden = false;
@@ -93,6 +133,10 @@
     all.value = "";
     all.textContent = "Tous les statuts";
     filter.append(all);
+    const relancer = document.createElement("option");
+    relancer.value = "relancer";
+    relancer.textContent = "Essai terminé · à relancer";
+    filter.append(relancer);
     STATUSES.forEach((status) => {
       const option = document.createElement("option");
       option.value = status.id;
@@ -128,7 +172,7 @@
     const visible = students.filter((student) => {
       const blob = [student.prenom, student.nom, student.email, student.telephone].join(" ").toLowerCase();
       const matchesQuery = !query || blob.includes(query);
-      const matchesStatus = !status || student.statut === status;
+      const matchesStatus = !status || (status === "relancer" ? student.needsPayment : student.statut === status);
       return matchesQuery && matchesStatus;
     });
 
@@ -147,7 +191,7 @@
       [counts.attente, "En cours de contact"],
       [counts.payes, "Paiement reçu ou accès ouvert"],
       [counts.actifs, "Accès aux cours ouvert"],
-      [counts.aPayer, "Doivent payer le mois"]
+      [counts.aPayer, "Essai terminé · à relancer"]
     ].forEach(([value, text]) => {
       const card = document.createElement("article");
       card.className = "stat";
@@ -174,6 +218,17 @@
         line.textContent = (student.prenom || "") + " " + (student.nom || "") + " · " + (student.email || "sans e-mail") + " · " + (student.lastLesson || "3 leçons gratuites");
         alerts.append(line);
       });
+      const hint = document.createElement("p");
+      hint.textContent = "Relancez par WhatsApp, puis utilisez « Paiement → accès » sur la fiche dès le paiement reçu.";
+      const showDue = document.createElement("button");
+      showDue.type = "button";
+      showDue.className = "btn btn-ghost btn-sm";
+      showDue.textContent = "Voir les apprenants à relancer";
+      showDue.addEventListener("click", () => {
+        document.getElementById("filter-status").value = "relancer";
+        render();
+      });
+      alerts.append(hint, showDue);
     }
 
     const backup = document.getElementById("backup-note");
@@ -242,6 +297,10 @@
         select.append(option);
       });
       select.addEventListener("change", async () => {
+        if (select.value === "actif" && student.statut !== "actif") {
+          await openPaidAccess(student);
+          return;
+        }
         try {
           await api.request("/api/admin/inscriptions/" + encodeURIComponent(student.id), {
             method: "PATCH",
@@ -263,9 +322,17 @@
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "linkish";
-      edit.textContent = "Ouvrir";
+      edit.textContent = "Fiche";
       edit.addEventListener("click", () => openDialog(student.id));
       actions.append(edit);
+      if (student.statut !== "actif") {
+        const pay = document.createElement("button");
+        pay.type = "button";
+        pay.className = "linkish";
+        pay.textContent = "Paiement → accès";
+        pay.addEventListener("click", () => openPaidAccess(student));
+        actions.append(" ", pay);
+      }
 
       row.append(who, training, progress, month, state, money, actions);
       body.append(row);
