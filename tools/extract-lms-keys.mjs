@@ -37,4 +37,17 @@ fs.writeFileSync(
   path.join(outDir, "quiz-keys.js"),
   `/** Corrigés QCM — généré, jamais envoyé au navigateur. */\nexport const QUIZ_KEYS = ${JSON.stringify(keys, null, 2)};\n`
 );
+
+for (const course of Object.values(data.niveaux)) {
+  for (const module of course.modules || []) {
+    for (const question of module.quiz?.questions || []) delete question.answer;
+    for (const question of module.validation?.questions || []) delete question.answer;
+  }
+}
+const publicTracks = {};
+for (const course of Object.values(data.niveaux)) publicTracks[course.id] = course;
+fs.writeFileSync(
+  path.join(root, "js/lms-tracks.js"),
+  `(function () {\n  const data = window.LMS_DATA;\n  if (!data) return;\n  const tracks = ${JSON.stringify(publicTracks)};\n  Object.keys(tracks).forEach((id) => { data.niveaux[id] = tracks[id]; });\n})();\n`
+);
 console.log("courses", Object.keys(catalog.courses).join(", "));

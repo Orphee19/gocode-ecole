@@ -20,7 +20,10 @@ export const COURSE_TITLES = {
   "dj-3": "Django expert",
   "py-1": "Python débutant",
   "py-2": "Python intermédiaire",
-  "py-3": "Python niveau 3"
+  "py-3": "Python niveau 3",
+  "data-1": "Données débutant",
+  "data-2": "Données intermédiaire",
+  "data-3": "Big Data expert"
 };
 
 export const COURSE_PRICES = {
@@ -42,7 +45,10 @@ export const COURSE_PRICES = {
   "dj-3": { comptant: 180000, monthly: 45000 },
   "py-1": { comptant: 110000, monthly: 30000 },
   "py-2": { comptant: 145000, monthly: 38000 },
-  "py-3": { comptant: 340000, monthly: 45000 }
+  "py-3": { comptant: 340000, monthly: 45000 },
+  "data-1": { comptant: 120000, monthly: 30000 },
+  "data-2": { comptant: 155000, monthly: 40000 },
+  "data-3": { comptant: 185000, monthly: 48000 }
 };
 
 export function formatDual(fcfa) {

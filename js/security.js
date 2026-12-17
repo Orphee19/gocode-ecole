@@ -4,7 +4,7 @@ window.GocodESecurity = (function () {
   const LAB_IDS = new Set(["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7", "lab8"]);
   const EXERCISE_TYPES = new Set(["quiz", "validation"]);
   const NIVEAU_RE = /^[a-z0-9-]{2,24}$/;
-  const SCHOOL_IDS = new Set(["bureautique", "industrie", "design", "web", "python"]);
+  const SCHOOL_IDS = new Set(["bureautique", "industrie", "design", "web", "python", "donnees"]);
   // Codes d'accès : lettres, chiffres et tirets.
   const CODE_RE = /^[A-Z0-9-]{6,32}$/;
 

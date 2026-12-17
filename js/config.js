@@ -37,7 +37,10 @@
       "dj-3": { comptant: 180000, deux: 180000, mensuel: 180000, monthly: 45000 },
       "py-1": { comptant: 110000, deux: 115000, mensuel: 120000, monthly: 30000 },
       "py-2": { comptant: 145000, deux: 149000, mensuel: 152000, monthly: 38000 },
-      "py-3": { comptant: 340000, deux: 350000, mensuel: 360000, monthly: 45000 }
+      "py-3": { comptant: 340000, deux: 350000, mensuel: 360000, monthly: 45000 },
+      "data-1": { comptant: 120000, deux: 120000, mensuel: 120000, monthly: 30000 },
+      "data-2": { comptant: 155000, deux: 158000, mensuel: 160000, monthly: 40000 },
+      "data-3": { comptant: 185000, deux: 189000, mensuel: 192000, monthly: 48000 }
     }
   };
 

@@ -57,7 +57,8 @@
       <div class="section-head">
         <p class="eyebrow">Parcours</p>
         <h2>Leçons → QCM → projet → badge.</h2>
-        <p>Chaque module se termine par un QCM. Le dernier module valide un <strong>vrai projet</strong> et délivre le badge <strong>${sec.escapeHtml(course.badge)}</strong>.</p>
+        <p>Chaque module a trois leçons, un exercice guidé et un exercice seul. Le QCM demande 70&nbsp;%, la validation 80&nbsp;%. Le dernier module valide un <strong>vrai projet</strong> et délivre le badge <strong>${sec.escapeHtml(course.badge)}</strong>.</p>
+        <p>${sec.escapeHtml(course.followUp || "L'école voit l'avancement. Le projet se dépose en fin de niveau.")}</p>
       </div>
       <div class="grid-2" style="margin-bottom:28px">
         <article class="card">
