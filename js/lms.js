@@ -26,7 +26,6 @@
   }
 
   const FREE_LESSONS = Math.max(1, Number(window.GOCODE?.freeLessonsPerCourse) || 3);
-  const MONTHLY_CODE = learnerKey(window.GOCODE?.monthlyUnlockCode || "MOIS-GOCODE");
 
   function remember(learner) {
     learnerCache = learner || null;
@@ -176,15 +175,6 @@
     return moduleProgress(learner, previous.id).validationPassed;
   }
 
-  function scoreQuiz(questions, answers) {
-    let good = 0;
-    questions.forEach((item, index) => {
-      if (Number(answers[index]) === item.answer) good += 1;
-    });
-    const percent = Math.round((good / questions.length) * 100);
-    return { good, total: questions.length, percent };
-  }
-
   function qsModule() {
     return window.GocodESecurity ? GocodESecurity.safeModuleId() : "";
   }
@@ -218,7 +208,7 @@
         location.href = "index.html";
       } catch (err) {
         error.hidden = false;
-        error.textContent = err.message || "Code invalide. Utilisez DEMO-GOCODE, votre code d'inscription, ou le code mensuel reçu par e-mail.";
+        error.textContent = err.message || "Code invalide. Utilisez votre code d'inscription.";
       }
     });
     return null;

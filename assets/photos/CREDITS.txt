@@ -6,3 +6,24 @@ Photos de personnes réelles, licence Pexels (usage libre) :
 - card-projet.jpg — Katerina Holmes, Pexels 5905836
 - qcm-score.jpg — George Milton, Pexels 7015113
 - bureautique.jpg — SHVETS production, Pexels 7191982
+
+Photos de formations, licence Pexels (usage libre), une image par parcours :
+- courses/bur-1.jpg — Pexels 8653648
+- courses/bur-2.jpg — Pexels 7735769
+- courses/bur-3.jpg — Pexels 7567533
+- courses/auto-1.jpg — Pexels 32845663
+- courses/auto-2.jpg — Pexels 37769419
+- courses/auto-3.jpg — Pexels 32845700
+- courses/ux.jpg — Pexels 196644
+- courses/html-1.jpg — Pexels 574071
+- courses/html-2.jpg — Pexels 1181244
+- courses/html-3.jpg — Pexels 1181675
+- courses/js-1.jpg — Pexels 41691691
+- courses/js-2.jpg — Pexels 1181263
+- courses/js-3.jpg — Pexels 3861958
+- courses/dj-1.jpg — Pexels 577585
+- courses/dj-2.jpg — Pexels 1181354
+- courses/dj-3.jpg — Pexels 7988114
+- courses/py-1.jpg — Pexels 1181290
+- courses/py-2.jpg — Pexels 1181282
+- courses/py-3.jpg — Pexels 6424590

@@ -45,7 +45,7 @@
           </div>
         </div>
         <figure class="page-hero-photo">
-          <img src="${sec.escapeHtml(course.image)}" alt="" width="800" height="560">
+          <img src="${sec.escapeHtml(course.image)}" alt="${sec.escapeHtml(course.title)}" width="800" height="560">
         </figure>
       </div>
     </header>

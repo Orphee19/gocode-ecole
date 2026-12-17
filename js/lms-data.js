@@ -74,23 +74,19 @@ else:
             questions: [
               {
                 q: "Un algorithme, c'est surtout :",
-                choices: ["Une suite d'instructions pour résoudre un problème", "Un langage de programmation", "Un fichier Python", "Un serveur web"],
-                answer: 0
+                choices: ["Une suite d'instructions pour résoudre un problème", "Un langage de programmation", "Un fichier Python", "Un serveur web"]
               },
               {
                 q: "Quel type Python convient pour True/False ?",
-                choices: ["str", "bool", "float", "list"],
-                answer: 1
+                choices: ["str", "bool", "float", "list"]
               },
               {
                 q: "Quel nom de variable est le plus clair ?",
-                choices: ["x", "a1", "prix_total", "var"],
-                answer: 2
+                choices: ["x", "a1", "prix_total", "var"]
               },
               {
                 q: "Dans un if, le bloc indenté s'exécute :",
-                choices: ["Toujours", "Seulement si la condition est vraie", "Seulement si la condition est fausse", "Une fois par semaine"],
-                answer: 1
+                choices: ["Toujours", "Seulement si la condition est vraie", "Seulement si la condition est fausse", "Une fois par semaine"]
               }
             ]
           },
@@ -99,28 +95,23 @@ else:
             questions: [
               {
                 q: "Les trois parties classiques d'un algorithme sont :",
-                choices: ["HTML, CSS, JS", "Entrée, traitement, sortie", "Git, SQL, API", "Classe, objet, héritage"],
-                answer: 1
+                choices: ["HTML, CSS, JS", "Entrée, traitement, sortie", "Git, SQL, API", "Classe, objet, héritage"]
               },
               {
                 q: "age = 18 crée principalement :",
-                choices: ["Une chaîne", "Un booléen", "Un entier", "Une liste"],
-                answer: 2
+                choices: ["Une chaîne", "Un booléen", "Un entier", "Une liste"]
               },
               {
                 q: "Que fait else dans un if ?",
-                choices: ["Il répète la boucle", "Il gère le cas où la condition est fausse", "Il importe un module", "Il affiche toujours True"],
-                answer: 1
+                choices: ["Il répète la boucle", "Il gère le cas où la condition est fausse", "Il importe un module", "Il affiche toujours True"]
               },
               {
                 q: "Pourquoi écrire un algorithme avant le code ?",
-                choices: ["Pour clarifier la logique avant de coder", "Parce que Python l'exige", "Pour remplacer les tests", "Pour créer une base SQL"],
-                answer: 0
+                choices: ["Pour clarifier la logique avant de coder", "Parce que Python l'exige", "Pour remplacer les tests", "Pour créer une base SQL"]
               },
               {
                 q: "Quelle affirmation est vraie ?",
-                choices: ["Python ignore l'indentation", "L'indentation structure les blocs", "if n'existe pas en Python", "bool ne sert jamais"],
-                answer: 1
+                choices: ["Python ignore l'indentation", "L'indentation structure les blocs", "if n'existe pas en Python", "bool ne sert jamais"]
               }
             ]
           }
@@ -166,18 +157,15 @@ print(message)</pre>
             questions: [
               {
                 q: "range(3) produit typiquement :",
-                choices: ["1, 2, 3", "0, 1, 2", "3, 2, 1", "0, 3"],
-                answer: 1
+                choices: ["1, 2, 3", "0, 1, 2", "3, 2, 1", "0, 3"]
               },
               {
                 q: "Une fonction sert surtout à :",
-                choices: ["Stocker une image", "Regrouper une logique réutilisable", "Créer une base SQL", "Remplacer Git"],
-                answer: 1
+                choices: ["Stocker une image", "Regrouper une logique réutilisable", "Créer une base SQL", "Remplacer Git"]
               },
               {
                 q: "while s'exécute :",
-                choices: ["Exactement 10 fois", "Tant que sa condition est vraie", "Une seule fois", "Jamais"],
-                answer: 1
+                choices: ["Exactement 10 fois", "Tant que sa condition est vraie", "Une seule fois", "Jamais"]
               }
             ]
           },
@@ -186,23 +174,19 @@ print(message)</pre>
             questions: [
               {
                 q: "Que renvoie return dans une fonction ?",
-                choices: ["Un résultat utilisable ensuite", "Toujours None", "Une erreur", "Un commit Git"],
-                answer: 0
+                choices: ["Un résultat utilisable ensuite", "Toujours None", "Une erreur", "Un commit Git"]
               },
               {
                 q: "for i in range(2): print(i) affiche :",
-                choices: ["1 puis 2", "0 puis 1", "2 puis 1", "rien"],
-                answer: 1
+                choices: ["1 puis 2", "0 puis 1", "2 puis 1", "rien"]
               },
               {
                 q: "Un risque classique avec while :",
-                choices: ["La boucle infinie si la condition ne change pas", "L'absence d'indentation obligatoire", "L'interdiction de print", "L'obligation d'utiliser SQL"],
-                answer: 0
+                choices: ["La boucle infinie si la condition ne change pas", "L'absence d'indentation obligatoire", "L'interdiction de print", "L'obligation d'utiliser SQL"]
               },
               {
                 q: "def calcul(a, b): définit :",
-                choices: ["Une variable globale", "Une fonction avec 2 paramètres", "Une classe", "Un fichier"],
-                answer: 1
+                choices: ["Une variable globale", "Une fonction avec 2 paramètres", "Une classe", "Un fichier"]
               }
             ]
           }
@@ -240,18 +224,15 @@ print(etudiant["nom"])</pre>
             questions: [
               {
                 q: "Dans notes = [12, 15], notes[0] vaut :",
-                choices: ["15", "12", "0", "2"],
-                answer: 1
+                choices: ["15", "12", "0", "2"]
               },
               {
                 q: "Un dictionnaire associe :",
-                choices: ["Des fichiers à Git", "Des clés à des valeurs", "Des serveurs à Django", "Des images à SQL"],
-                answer: 1
+                choices: ["Des fichiers à Git", "Des clés à des valeurs", "Des serveurs à Django", "Des images à SQL"]
               },
               {
                 q: "append sur une liste :",
-                choices: ["Supprime le premier élément", "Ajoute un élément à la fin", "Trie automatiquement", "Convertit en bool"],
-                answer: 1
+                choices: ["Supprime le premier élément", "Ajoute un élément à la fin", "Trie automatiquement", "Convertit en bool"]
               }
             ]
           },
@@ -260,23 +241,19 @@ print(etudiant["nom"])</pre>
             questions: [
               {
                 q: "Len([1, 2, 3]) vaut :",
-                choices: ["2", "3", "1", "0"],
-                answer: 1
+                choices: ["2", "3", "1", "0"]
               },
               {
                 q: "etudiant['niveau'] lit :",
-                choices: ["Une clé de dictionnaire", "Un index de liste obligatoire", "Un fichier CSV", "Une classe UML"],
-                answer: 0
+                choices: ["Une clé de dictionnaire", "Un index de liste obligatoire", "Un fichier CSV", "Une classe UML"]
               },
               {
                 q: "Quelle structure est ordonnée par index numérique ?",
-                choices: ["dict uniquement", "list", "bool", "None"],
-                answer: 1
+                choices: ["dict uniquement", "list", "bool", "None"]
               },
               {
                 q: "Pourquoi utiliser un dict pour un apprenant ?",
-                choices: ["Pour regrouper des infos nommées", "Parce que Python interdit les listes", "Pour remplacer les fonctions", "Pour éviter les variables"],
-                answer: 0
+                choices: ["Pour regrouper des infos nommées", "Parce que Python interdit les listes", "Pour remplacer les fonctions", "Pour éviter les variables"]
               }
             ]
           }

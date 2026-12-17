@@ -3,7 +3,8 @@
  * Toutes les requêtes métier passent ici. Aucun accès D1/R2 depuis le frontend.
  */
 
-import { json, error, corsHeaders, readJson } from "./lib/http.js";
+import { json, error, corsHeaders, readJson, scopeEnv } from "./lib/http.js";
+import { clientIp, assertNotLocked, recordFailure, clearFailures } from "./lib/limits.js";
 import { verifyPassword, signToken, authFromRequest } from "./lib/auth.js";
 import { requireRole, assertProfClasse } from "./lib/acl.js";
 import { createId } from "./lib/ids.js";
@@ -12,7 +13,10 @@ import {
   receiveInboundMail,
   listMailMessages,
   sendSchoolReply,
-  mailStatus
+  mailStatus,
+  listLearnerMessages,
+  sendLearnerMessage,
+  notifyPaymentDue
 } from "./lib/mail.js";
 import {
   normalizeCode,
@@ -23,9 +27,10 @@ import {
   canAccessLesson,
   canAccessPremium,
   awardBadges,
-  scoreAnswers,
-    accessCodeFromEmail,
+    scoreAnswers,
+    randomAccessCode,
     ensureLearner,
+    followUp,
     mapInscription,
     moduleProgress,
     safeNiveau
@@ -33,6 +38,7 @@ import {
 
 export default {
   async fetch(request, env, ctx) {
+    env = scopeEnv(env, request);
     const url = new URL(request.url);
 
     // Préflight CORS
@@ -98,6 +104,14 @@ export default {
       if (url.pathname === "/api/lms/unlock" && request.method === "POST") {
         if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
         return await unlockMonth(user, request, env);
+      }
+      if (url.pathname === "/api/lms/messages" && request.method === "GET") {
+        if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
+        return await listLearnerInbox(user, env);
+      }
+      if (url.pathname === "/api/lms/messages" && request.method === "POST") {
+        if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
+        return await postLearnerMessage(user, request, env);
       }
 
       if (url.pathname === "/api/admin/mail-status" && request.method === "GET") {
@@ -192,6 +206,9 @@ export default {
 };
 
 async function handleLogin(request, env) {
+  const limitKey = "admin:" + clientIp(request);
+  await assertNotLocked(env, limitKey);
+
   const body = await readJson(request);
   const email = String(body.email || env.ADMIN_EMAIL || "gocode21@gmail.com").trim().toLowerCase();
   const password = String(body.password || "");
@@ -201,10 +218,12 @@ async function handleLogin(request, env) {
     "SELECT id, nom, email, role, classe, password_hash, actif FROM users WHERE email = ?"
   ).bind(email).first();
 
-  if (!row || !row.actif) return error("Identifiants invalides", 401, env);
-
-  const ok = await verifyPassword(password, row.password_hash);
-  if (!ok) return error("Identifiants invalides", 401, env);
+  const ok = row && row.actif ? await verifyPassword(password, row.password_hash) : false;
+  if (!ok) {
+    await recordFailure(env, limitKey, 5);
+    return error("Identifiants invalides", 401, env);
+  }
+  await clearFailures(env, limitKey);
 
   const token = await signToken(
     { sub: row.id, role: row.role, classe: row.classe, email: row.email },
@@ -466,7 +485,20 @@ function clean(value, max) {
   return String(value || "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max);
 }
 
+async function allocateAccessCode(env) {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const code = randomAccessCode();
+    const taken = await getLearner(env, code);
+    if (!taken) return code;
+  }
+  return randomAccessCode();
+}
+
 async function createPublicInscription(request, env) {
+  const limitKey = "inscription:" + clientIp(request);
+  await assertNotLocked(env, limitKey);
+  await recordFailure(env, limitKey, 8);
+
   const body = await readJson(request);
   const prenom = clean(body.prenom, 80);
   const nom = clean(body.nom, 80);
@@ -482,9 +514,7 @@ async function createPublicInscription(request, env) {
   let inscription = existing;
   let code = existing?.access_code;
   if (!inscription) {
-    code = accessCodeFromEmail(email);
-    const taken = await getLearner(env, code);
-    if (taken) code = ("FREE-" + createId("x").slice(-8)).toUpperCase().slice(0, 32);
+    code = await allocateAccessCode(env);
     const id = createId("ins");
     await env.DB.prepare(
       `INSERT INTO inscriptions
@@ -528,25 +558,23 @@ async function lmsLogin(request, env) {
   const code = normalizeCode(body.code);
   if (!code) return error("Code requis", 400, env);
 
+  const limitKey = "lms:" + clientIp(request);
+  await assertNotLocked(env, limitKey);
+
   const demo = normalizeCode(env.DEMO_ACCESS_CODE || "DEMO-GOCODE");
-  const monthly = normalizeCode(env.MONTHLY_UNLOCK_CODE || "MOIS-GOCODE");
 
   if (code === demo) {
+    await clearFailures(env, limitKey);
     const learner = await ensureLearner(env, { code: demo, name: "Apprenant démo", niveau: "n1" });
     return json(await issueLearnerToken(env, learner), env);
   }
 
-  if (code === monthly) {
-    const learner = await ensureLearner(env, { code: monthly, name: "Apprenant", niveau: "n1" });
-    learner.paid_month = 1;
-    learner.access = "paid";
-    await saveLearner(env, learner);
-    const refreshed = await getLearner(env, monthly);
-    return json(await issueLearnerToken(env, refreshed), env);
-  }
-
   const learner = await getLearner(env, code);
-  if (!learner) return error("Code invalide", 401, env);
+  if (!learner) {
+    await recordFailure(env, limitKey, 8);
+    return error("Code invalide", 401, env);
+  }
+  await clearFailures(env, limitKey);
   return json(await issueLearnerToken(env, learner), env);
 }
 
@@ -586,7 +614,54 @@ async function saveLmsProgress(user, request, env) {
   row.badges_json = JSON.stringify(awardBadges({ ...row, progress_json: row.progress_json }));
   await saveLearner(env, row);
   const refreshed = await getLearner(env, row.code);
+  await maybeAlertPayment(env, refreshed);
   return json({ learner: publicLearner(refreshed) }, env);
+}
+
+async function inscriptionForLearner(env, learner) {
+  if (learner.inscription_id) {
+    const byId = await env.DB.prepare("SELECT * FROM inscriptions WHERE id = ?").bind(learner.inscription_id).first();
+    if (byId) return byId;
+  }
+  return env.DB.prepare(
+    "SELECT * FROM inscriptions WHERE access_code = ? ORDER BY created_at DESC"
+  ).bind(learner.code).first();
+}
+
+async function maybeAlertPayment(env, learner) {
+  if (!learner || learner.code === "DEMO-GOCODE") return;
+  const follow = followUp(learner);
+  if (!follow.needsPayment) return;
+  const inscription = await inscriptionForLearner(env, learner);
+  if (!inscription) return;
+  try {
+    await notifyPaymentDue(env, inscription, learner);
+  } catch (_) {
+    // L'alerte ne doit pas bloquer l'enregistrement du cours.
+  }
+}
+
+async function listLearnerInbox(user, env) {
+  const learner = await getLearner(env, user.id);
+  if (!learner) return error("Apprenant introuvable", 404, env);
+  const inscription = await inscriptionForLearner(env, learner);
+  return json({
+    messages: await listLearnerMessages(env, learner, inscription),
+    canWrite: !!inscription?.email
+  }, env);
+}
+
+async function postLearnerMessage(user, request, env) {
+  const learner = await getLearner(env, user.id);
+  if (!learner) return error("Apprenant introuvable", 404, env);
+  const limitKey = "message:" + clientIp(request);
+  await assertNotLocked(env, limitKey);
+  await recordFailure(env, limitKey, 12);
+  const inscription = await inscriptionForLearner(env, learner);
+  if (!inscription) return error("Aucune fiche n'est liée à ce compte.", 400, env);
+  const body = await readJson(request);
+  const result = await sendLearnerMessage(env, learner, inscription, body.body);
+  return json(result, env, 201);
 }
 
 async function submitLmsQuiz(user, request, env) {
@@ -626,10 +701,16 @@ async function unlockMonth(user, request, env) {
   const row = await getLearner(env, user.id);
   if (!row) return error("Apprenant introuvable", 404, env);
   const body = await readJson(request);
+  const limitKey = "unlock:" + clientIp(request);
+  await assertNotLocked(env, limitKey);
   const code = normalizeCode(body.code);
-  const monthly = normalizeCode(env.MONTHLY_UNLOCK_CODE || "MOIS-GOCODE");
-  const demo = normalizeCode(env.DEMO_ACCESS_CODE || "DEMO-GOCODE");
-  if (code !== monthly && code !== demo) return error("Code invalide", 401, env);
+  const monthly = normalizeCode(env.MONTHLY_UNLOCK_CODE || "");
+  if (!monthly) return error("Code mensuel non configuré", 503, env);
+  if (code !== monthly) {
+    await recordFailure(env, limitKey, 8);
+    return error("Code invalide", 401, env);
+  }
+  await clearFailures(env, limitKey);
   row.paid_month = 1;
   row.access = "paid";
   await saveLearner(env, row);
@@ -639,7 +720,14 @@ async function unlockMonth(user, request, env) {
 
 async function listInscriptions(env) {
   const { results } = await env.DB.prepare(
-    "SELECT * FROM inscriptions ORDER BY created_at DESC"
+    `SELECT inscriptions.*,
+            learners.progress_json AS learner_progress,
+            learners.paid_month AS learner_paid,
+            learners.access AS learner_access,
+            learners.niveau AS learner_niveau
+     FROM inscriptions
+     LEFT JOIN learners ON learners.code = inscriptions.access_code
+     ORDER BY inscriptions.created_at DESC`
   ).all();
   return json({ students: (results || []).map(mapInscription) }, env);
 }
@@ -673,7 +761,7 @@ async function upsertInscription(id, request, env) {
     ).run();
   } else {
     id = createId("ins");
-    if (!fields.access_code && fields.email) fields.access_code = accessCodeFromEmail(fields.email);
+    if (!fields.access_code) fields.access_code = await allocateAccessCode(env);
     await env.DB.prepare(
       `INSERT INTO inscriptions (id, prenom, nom, email, telephone, ville, niveau, formule, statut, notes, access_code)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`

@@ -31,7 +31,7 @@ Dès que l’inscription est enregistrée, le **Worker** envoie via **Brevo** un
 
 La clé ne se met **jamais** dans `js/config.js` ni dans le JavaScript public. Sans secret, l’inscription est quand même enregistrée et le code d’accès est affiché.
 
-Réception : les réponses arrivent sur `gocode21@gmail.com`. Pour les lire et y répondre dans l’espace école, suivre **[docs/MAIL_BREVO.md](docs/MAIL_BREVO.md)**.
+Réception : les réponses arrivent sur `gocode21@gmail.com`, puis le script Gmail les recopie dans l’espace école. Voir **[docs/MAIL_BREVO.md](docs/MAIL_BREVO.md)**.
 
 Paiement : numéro WhatsApp communiqué après la demande (pas affiché en dur comme CTA principal).
 
@@ -39,33 +39,32 @@ Paiement : numéro WhatsApp communiqué après la demande (pas affiché en dur c
 
 `cours/index.html`
 
-- Code démo : `DEMO-GOCODE`
+- Code démo : `DEMO-GOCODE` (leçons gratuites seulement)
 - Parcours : leçons → **labs Python live** (éditeur + résultat) → QCM (70 %) → validation module (80 %)
-- Progression stockée dans le navigateur de l'apprenant
+- Progression enregistrée dans la base école. Le navigateur garde seulement le jeton de session.
 
 ## Espace école (admin)
 
 `admin.html`
 
-- Mot de passe actuel : `GocodE-Admin-2026!`
-- Seul le **hash SHA-256** est dans `js/config.js` (pas le mot de passe en clair)
-- Pour changer le mot de passe : calculez le SHA-256 du nouveau mot de passe et remplacez `adminPasswordHash`
+- Connexion par e-mail école et mot de passe, vérifiés par le serveur.
+- Le mot de passe et le code mensuel ne sont jamais écrits dans le site public.
+- Le code mensuel est un secret du Worker `MONTHLY_UNLOCK_CODE`.
 
-Les fiches apprenants sont locales au navigateur : exportez souvent en JSON/CSV.
+Les fiches et la progression sont dans Cloudflare D1. Export admin JSON/CSV toujours disponible. Sauvegarde chiffrée : **[docs/SAUVEGARDE_D1.md](docs/SAUVEGARDE_D1.md)**.
 
-## Sécurité (GitHub Pages)
-
-Ce site est **statique** : pas de base SQL serveur, donc pas d'injection SQL classique.
+## Sécurité
 
 Protections en place :
 
 - paramètres d'URL filtrés (liste blanche des modules / labs / leçons)
 - rejet des caractères d'injection dans les query strings
 - nettoyage des champs formulaire / fiches admin
-- mot de passe admin stocké en hash
+- mot de passe admin vérifié côté serveur, stocké en empreinte PBKDF2
+- corrigés de QCM absents du JavaScript public
+- codes d'accès tirés au hasard
+- limite de tentatives sur la connexion admin, les codes d'accès et les inscriptions
 - exécution Python des labs **isolée dans le navigateur** (Pyodide), pas sur un serveur
-
-Limite importante : sur un site 100 % GitHub Pages, un attaquant motivé peut encore inspecter le JavaScript. Pour une sécurité bancaire / comptes multi-appareils, il faudra plus tard un backend (auth serveur). Pour le lancement, exportez vos données et changez le mot de passe admin dès la mise en ligne.
 
 ## Labs code
 

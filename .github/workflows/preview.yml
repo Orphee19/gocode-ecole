@@ -33,6 +33,7 @@ jobs:
           node --check workers/src/index.js
           node --check js/lms.js
           test -f index.html
+          node tools/check-public-secrets.mjs
 
       - name: Préparer dist
         run: |
@@ -44,6 +45,7 @@ jobs:
             --exclude 'workers' \
             --exclude 'migrations' \
             --exclude 'dist' \
+            --exclude 'tools' \
             ./ dist/
 
       - name: Déployer preview Pages

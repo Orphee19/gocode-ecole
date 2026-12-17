@@ -121,9 +121,16 @@ export function scoreAnswers(niveau, moduleId, type, answers) {
   return { good, total: pack.length, percent, passed: percent >= pass };
 }
 
+export function randomAccessCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  let body = "";
+  for (const value of bytes) body += alphabet[value % alphabet.length];
+  return "GC-" + body.slice(0, 4) + "-" + body.slice(4);
+}
+
 export function accessCodeFromEmail(email) {
-  const base = String(email || "ELEVE").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "ELEVE";
-  return ("FREE-" + base).slice(0, 32);
+  return randomAccessCode();
 }
 
 export async function ensureLearner(env, { code, name, niveau, inscriptionId }) {
@@ -137,7 +144,56 @@ export async function ensureLearner(env, { code, name, niveau, inscriptionId }) 
   return getLearner(env, normalized);
 }
 
+export function followUp(row) {
+  const empty = {
+    percent: 0,
+    lessonsDone: 0,
+    lessons: 0,
+    lastLesson: "",
+    paidMonth: false,
+    needsPayment: false
+  };
+  if (!row) return empty;
+
+  const progress = (() => {
+    try { return JSON.parse(row.learner_progress || row.progress_json || "{}"); }
+    catch (_) { return {}; }
+  })();
+  const niveau = row.learner_niveau || row.niveau || "n1";
+  const modules = courseModules(niveau);
+  const paidMonth = !!(row.learner_paid || row.paid_month || row.learner_access === "paid" || row.access === "paid");
+  let lessonsDone = 0;
+  let lessons = 0;
+  let lastLesson = "";
+
+  modules.forEach((module, moduleIndex) => {
+    const done = moduleProgress(progress, module.id).lessonsDone;
+    lessons += module.lessons.length;
+    lessonsDone += done.filter((id) => module.lessons.includes(id)).length;
+    if (done.length) {
+      const lessonId = done[done.length - 1];
+      const lessonIndex = module.lessons.indexOf(lessonId);
+      lastLesson = "Module " + (moduleIndex + 1) + " · leçon " + ((lessonIndex >= 0 ? lessonIndex : done.length - 1) + 1);
+    }
+  });
+
+  const first = modules[0];
+  const freeCount = CATALOG.freeLessons || 3;
+  const firstDone = first ? moduleProgress(progress, first.id).lessonsDone : [];
+  const freeFinished = !!first && first.lessons.slice(0, freeCount).every((id) => firstDone.includes(id));
+
+  return {
+    percent: lessons ? Math.round((lessonsDone / lessons) * 100) : 0,
+    lessonsDone,
+    lessons,
+    lastLesson,
+    paidMonth,
+    needsPayment: !paidMonth && freeFinished
+  };
+}
+
 export function mapInscription(row) {
+  const follow = followUp(row);
   return {
     id: row.id,
     prenom: row.prenom,
@@ -154,7 +210,14 @@ export function mapInscription(row) {
     accessCode: row.access_code,
     notes: row.notes,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
+    paymentAlertAt: row.payment_alert_at || null,
+    progressPercent: follow.percent,
+    lessonsDone: follow.lessonsDone,
+    lessonsTotal: follow.lessons,
+    lastLesson: follow.lastLesson,
+    paidMonth: follow.paidMonth,
+    needsPayment: follow.needsPayment
   };
 }
 

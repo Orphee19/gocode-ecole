@@ -5,7 +5,7 @@ window.GocodESecurity = (function () {
   const EXERCISE_TYPES = new Set(["quiz", "validation"]);
   const NIVEAU_RE = /^[a-z0-9-]{2,24}$/;
   const SCHOOL_IDS = new Set(["bureautique", "industrie", "design", "web", "python"]);
-  // FREE-... (inscription) et MOIS-... (déblocage mensuel) autorisés.
+  // Codes d'accès : lettres, chiffres et tirets.
   const CODE_RE = /^[A-Z0-9-]{6,32}$/;
 
   function escapeHtml(value) {

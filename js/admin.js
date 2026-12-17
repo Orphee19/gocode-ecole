@@ -133,7 +133,8 @@
       total: students.length,
       attente: students.filter((s) => ["nouveau", "contacte", "whatsapp"].includes(s.statut)).length,
       payes: students.filter((s) => s.statut === "paiement" || s.statut === "actif").length,
-      actifs: students.filter((s) => s.statut === "actif").length
+      actifs: students.filter((s) => s.statut === "actif").length,
+      aPayer: students.filter((s) => s.needsPayment).length
     };
 
     const stats = document.getElementById("stats");
@@ -142,7 +143,8 @@
       [counts.total, "Fiches"],
       [counts.attente, "En cours de contact"],
       [counts.payes, "Paiement reçu ou accès ouvert"],
-      [counts.actifs, "Accès aux cours ouvert"]
+      [counts.actifs, "Accès aux cours ouvert"],
+      [counts.aPayer, "Doivent payer le mois"]
     ].forEach(([value, text]) => {
       const card = document.createElement("article");
       card.className = "stat";
@@ -153,6 +155,23 @@
       card.append(number, label);
       stats.append(card);
     });
+
+    const alerts = document.getElementById("payment-alerts");
+    const due = students.filter((student) => student.needsPayment);
+    alerts.replaceChildren();
+    alerts.hidden = !due.length;
+    if (due.length) {
+      const title = document.createElement("strong");
+      title.textContent = due.length === 1
+        ? "1 apprenant a terminé les leçons gratuites et doit payer le mois."
+        : due.length + " apprenants ont terminé les leçons gratuites et doivent payer le mois.";
+      alerts.append(title);
+      due.forEach((student) => {
+        const line = document.createElement("p");
+        line.textContent = (student.prenom || "") + " " + (student.nom || "") + " · " + (student.email || "sans e-mail") + " · " + (student.lastLesson || "3 leçons gratuites");
+        alerts.append(line);
+      });
+    }
 
     const backup = document.getElementById("backup-note");
     if (!students.length) backup.hidden = true;
@@ -177,7 +196,7 @@
     table.className = "sheet";
     const head = document.createElement("thead");
     const headRow = document.createElement("tr");
-    ["Apprenant", "Formation", "Statut", "Montant indicatif", ""].forEach((title) => {
+    ["Apprenant", "Formation", "Avancement", "Mois", "Statut", "Montant indicatif", ""].forEach((title) => {
       const cell = document.createElement("th");
       cell.textContent = title;
       headRow.append(cell);
@@ -196,6 +215,18 @@
 
       const training = document.createElement("td");
       training.textContent = (LEVELS[student.niveau] || "—") + " · " + (PLANS[student.formule] || "—");
+
+      const progress = document.createElement("td");
+      const progressMain = document.createElement("strong");
+      progressMain.textContent = (student.progressPercent || 0) + " %";
+      const progressMeta = document.createElement("div");
+      progressMeta.textContent = student.lastLesson
+        ? student.lastLesson + " · " + (student.lessonsDone || 0) + "/" + (student.lessonsTotal || 0)
+        : "Pas encore commencé";
+      progress.append(progressMain, progressMeta);
+
+      const month = document.createElement("td");
+      month.textContent = student.paidMonth ? "Payé" : (student.needsPayment ? "À payer" : "Essai gratuit");
 
       const state = document.createElement("td");
       const select = document.createElement("select");
@@ -233,7 +264,7 @@
       edit.addEventListener("click", () => openDialog(student.id));
       actions.append(edit);
 
-      row.append(who, training, state, money, actions);
+      row.append(who, training, progress, month, state, money, actions);
       body.append(row);
     });
 
@@ -368,7 +399,7 @@
   });
 
   document.getElementById("export-csv").addEventListener("click", () => {
-    const headers = ["prenom", "nom", "email", "telephone", "ville", "niveau", "formule", "statut", "notes", "createdAt"];
+    const headers = ["prenom", "nom", "email", "telephone", "ville", "niveau", "formule", "statut", "progressPercent", "lastLesson", "paidMonth", "needsPayment", "notes", "createdAt"];
     const lines = [headers.join(";")];
     load().forEach((student) => {
       lines.push(headers.map((key) => {
@@ -406,9 +437,11 @@
       const info = await api.request("/api/admin/mail-status");
       const messages = (await api.request("/api/admin/mails")).messages || [];
       status.textContent = (info.sendReady ? "Envoi Brevo prêt. " : "Envoi Brevo pas encore configuré. ")
-        + (info.receiveReady
+        + (info.receiveMode === "domain"
           ? "Réception branchée sur " + info.replyDomain + "."
-          : "Les réponses arrivent pour l'instant sur " + info.schoolEmail + ". La boîte de l'espace école s'active avec le sous-domaine de réception.");
+          : info.receiveMode === "gmail"
+            ? "Réception Gmail active. Les réponses des étudiants arrivées sur " + info.schoolEmail + " sont recopiées ici."
+            : "Les réponses arrivent sur " + info.schoolEmail + ". La recopie vers cette boîte attend le secret de réception.");
       list.replaceChildren();
       if (!messages.length) {
         const empty = document.createElement("p");
