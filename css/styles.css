@@ -451,15 +451,34 @@ h1, h2, h3 {
 }
 .ambition.has-photo .num { margin-top: 4px; }
 
+.section-head.split-head,
 .split-head {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 20px;
-  align-items: end;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 28px;
+  align-items: start;
+  max-width: none;
+  width: 100%;
+  margin-bottom: 22px;
 }
-.split-head > p { color: var(--ink-soft); margin: 0; }
+.split-head > div { min-width: 0; }
+.split-head h2 {
+  max-width: none;
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+}
+.split-head > p {
+  color: var(--ink-soft);
+  margin: 0;
+  max-width: none;
+  padding-top: 1.7rem;
+}
 @media (max-width: 860px) {
   .split-head { grid-template-columns: 1fr; }
+  .split-head > p { padding-top: 0; }
+}
+#ecoles.section {
+  padding-top: 28px;
+  padding-bottom: 52px;
 }
 .schools-grid {
   display: grid;
