@@ -45,7 +45,6 @@
           <div class="hero-actions">
             <a class="btn btn-primary" href="${enrollHref}">Commencer gratuitement</a>
             <a class="btn btn-ghost" href="tarifs.html#${encodeURIComponent(course.id)}">Voir les tarifs</a>
-            <a class="btn btn-ghost" href="cours/index.html">Espace cours / démo</a>
           </div>
         </div>
         <figure class="page-hero-photo">
@@ -78,9 +77,20 @@
         <a class="btn btn-ghost" href="ecole.html?id=${encodeURIComponent(course.schoolId)}">Voir l'école</a>
       </div>
     </section>
-    <div class="enroll-sticky">
+    <div class="enroll-sticky" hidden>
       <p>${sec.escapeHtml(course.title)} · 3 leçons gratuites</p>
       <a class="btn btn-primary" href="${enrollHref}">Commencer gratuitement</a>
     </div>
   `;
+
+  const sticky = root.querySelector(".enroll-sticky");
+  const heroCta = root.querySelector(".page-hero .btn-primary");
+  if (sticky && heroCta && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      sticky.hidden = entry.isIntersecting;
+    }, { threshold: 0.4 });
+    observer.observe(heroCta);
+  } else if (sticky) {
+    sticky.hidden = false;
+  }
 })();
