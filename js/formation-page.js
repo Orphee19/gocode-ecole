@@ -21,7 +21,11 @@
   }
 
   const school = catalog.schoolsById[course.schoolId];
+  const enrollHref = "inscription.html?niveau=" + encodeURIComponent(course.id);
   document.title = course.title + " — GocodE";
+  document.querySelectorAll("[data-enroll]").forEach((link) => {
+    link.href = enrollHref;
+  });
 
   const outline = (course.modulesOutline || [])
     .map((item, index) => {
@@ -39,7 +43,7 @@
           <p class="lede">${sec.escapeHtml(course.summary)}</p>
           <p class="note" style="display:inline-block">${sec.escapeHtml(course.level)} · ${sec.escapeHtml(course.duration)} · dès ${money(course.price.comptant)}</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="inscription.html?niveau=${encodeURIComponent(course.id)}">S'inscrire</a>
+            <a class="btn btn-primary" href="${enrollHref}">Commencer gratuitement</a>
             <a class="btn btn-ghost" href="tarifs.html#${encodeURIComponent(course.id)}">Voir les tarifs</a>
             <a class="btn btn-ghost" href="cours/index.html">Espace cours / démo</a>
           </div>
@@ -70,9 +74,13 @@
       </div>
       <div class="ambition-grid">${outline}</div>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="inscription.html?niveau=${encodeURIComponent(course.id)}">Demander cette formation</a>
+        <a class="btn btn-primary" href="${enrollHref}">Commencer les 3 leçons gratuites</a>
         <a class="btn btn-ghost" href="ecole.html?id=${encodeURIComponent(course.schoolId)}">Voir l'école</a>
       </div>
     </section>
+    <div class="enroll-sticky">
+      <p>${sec.escapeHtml(course.title)} · 3 leçons gratuites</p>
+      <a class="btn btn-primary" href="${enrollHref}">Commencer gratuitement</a>
+    </div>
   `;
 })();

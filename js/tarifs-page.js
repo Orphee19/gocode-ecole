@@ -13,13 +13,19 @@
     card.className = "price-card";
     card.id = course.id;
     const comptant = course.price.comptant;
+    const startHref = "inscription.html?niveau=" + encodeURIComponent(course.id);
+    const programHref = "formation.html?id=" + encodeURIComponent(course.id);
     card.innerHTML = `
+      <a class="card-hit" href="${startHref}"><span class="sr-only"></span></a>
       <p class="num"></p>
       <h3 style="font-size:1.2rem;margin:8px 0"></h3>
       <p class="amount">${money(comptant)} <span>FCFA</span></p>
       <p></p>
       <p class="note" style="display:inline-block;margin-top:10px"></p>
-      <p style="margin-top:12px"><a class="course-link" href="inscription.html?niveau=${encodeURIComponent(course.id)}">S'inscrire <span aria-hidden="true">↗</span></a></p>
+      <div class="course-actions">
+        <a class="course-link" href="${programHref}">Voir le programme <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-primary btn-sm" href="${startHref}">Commencer les 3 leçons gratuites</a>
+      </div>
     `;
     card.querySelector(".num").textContent = course.level + " · " + course.duration;
     card.querySelector("h3").textContent = course.title;
@@ -30,6 +36,7 @@
       "2 versements " + money(course.price.deux) + " · " + monthly;
     card.querySelector(".note").textContent =
       "Tout compris dès " + money(comptant + fee) + " FCFA · " + course.badge;
+    card.querySelector(".card-hit .sr-only").textContent = "Commencer " + course.title;
     grid.append(card);
   });
 })();

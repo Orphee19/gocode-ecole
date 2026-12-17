@@ -37,6 +37,18 @@ body {
 }
 
 img { max-width: 100%; height: auto; display: block; }
+
+.preview-banner {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  padding: 8px 16px;
+  background: #111;
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+}
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
@@ -329,12 +341,15 @@ h1, h2, h3 {
 }
 .media-content p { color: #d8d8d8; max-width: 28ch; }
 .media-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.media-tags span {
+.media-tags span,
+.media-tags a {
   border: 1px solid rgba(255,255,255,0.18);
   border-radius: 999px;
   padding: 5px 10px;
   font-size: 0.8rem;
+  color: inherit;
 }
+.media-tags a:hover { border-color: #fff; }
 
 .section { padding: 84px 0; }
 .section-white { background: #fff; }
@@ -428,8 +443,10 @@ h1, h2, h3 {
   gap: 18px 28px;
 }
 .school-card {
+  position: relative;
   padding: 8px 0 18px;
   border-bottom: 1px solid var(--line);
+  cursor: pointer;
 }
 .school-card .count {
   color: var(--muted);
@@ -455,12 +472,14 @@ h1, h2, h3 {
   overflow: hidden;
 }
 .program-row {
+  position: relative;
   display: flex;
   justify-content: space-between;
   gap: 18px;
   align-items: end;
   padding: 22px 22px;
   border-bottom: 1px solid var(--line);
+  cursor: pointer;
 }
 .program-row:last-child { border-bottom: 0; }
 .program-row h3 { font-size: 1.35rem; margin: 6px 0 8px; }
@@ -536,6 +555,7 @@ h1, h2, h3 {
   gap: 18px;
 }
 .course-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: 24px;
@@ -543,6 +563,7 @@ h1, h2, h3 {
   background: #fff;
   border: 1px solid var(--line);
   min-height: 100%;
+  cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .course-card:hover {
@@ -690,6 +711,10 @@ h1, h2, h3 {
 
 .step .num { font-size: 1.5rem; letter-spacing: -0.04em; }
 
+.price-card {
+  position: relative;
+  cursor: pointer;
+}
 .price-card .amount {
   font-size: clamp(2rem, 3vw, 2.6rem);
   letter-spacing: -0.05em;
@@ -1790,6 +1815,59 @@ dialog.panel::backdrop { background: rgba(12, 12, 14, 0.5); }
   .path-flow li { min-height: 0; }
   .why-hero { min-height: 460px; }
 }
+.card-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.course-actions,
+.school-card .course-link,
+.program-row .course-actions,
+.price-card .course-actions {
+  position: relative;
+  z-index: 2;
+}
+.course-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 14px;
+}
+.course-actions .course-link { margin-top: 0; padding-top: 0; }
+.success-code {
+  margin: 12px 0;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.enroll-sticky {
+  position: sticky;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 28px 0 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.enroll-sticky p { font-weight: 800; }
+body:has(.enroll-sticky) .float-contact { display: none; }
+
+@media (max-width: 720px) {
+  .enroll-sticky {
+    flex-direction: column;
+    align-items: stretch;
+    bottom: 12px;
+  }
+  body:has(.enroll-sticky) { padding-bottom: 24px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .path-flow::before, .guide-face, .guide-eye, .why-mock.is-live .why-bar i { animation: none; transition: none; }
   .why-bar i { width: var(--fill); }

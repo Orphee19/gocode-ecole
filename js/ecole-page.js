@@ -43,17 +43,24 @@
   courses.forEach((course) => {
     const row = document.createElement("article");
     row.className = "program-row";
+    const programHref = courseHref(course);
+    const startHref = "inscription.html?niveau=" + encodeURIComponent(course.id);
     row.innerHTML = `
+      <a class="card-hit" href="${programHref}"><span class="sr-only"></span></a>
       <div>
         <div class="course-meta"><span>${sec.escapeHtml(course.level)}</span><span>${sec.escapeHtml(course.duration)}</span></div>
         <h3></h3>
         <p></p>
         <p class="note" style="display:inline-block;margin-top:8px">dès ${money(course.price.comptant)} · ${sec.escapeHtml(course.badge)}</p>
       </div>
-      <a class="course-link" href="${courseHref(course)}">Voir le programme <span aria-hidden="true">↗</span></a>
+      <div class="course-actions">
+        <a class="course-link" href="${programHref}">Voir le programme <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-primary btn-sm" href="${startHref}">Commencer les 3 leçons gratuites</a>
+      </div>
     `;
     row.querySelector("h3").textContent = course.title;
     row.querySelector("p").textContent = course.summary;
+    row.querySelector(".card-hit .sr-only").textContent = "Voir le programme " + course.title;
     list.append(row);
   });
 })();
