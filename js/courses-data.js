@@ -24,6 +24,17 @@ window.COURSES_DATA = {
       ]
     },
     {
+      "id": "algo",
+      "title": "École bases de la programmation & algorithmique",
+      "countLabel": "3 programmes",
+      "summary": "Penser le problème, écrire la logique, puis monter en structures et parcours — avant Python ou JavaScript.",
+      "tags": [
+        "algo",
+        "programmation",
+        "debutant"
+      ]
+    },
+    {
       "id": "design",
       "title": "École de design UX/UI",
       "countLabel": "1 programme",
@@ -54,7 +65,6 @@ window.COURSES_DATA = {
       "summary": "Python débutant, intermédiaire et niveau 3 : 7 mois de cours, puis l'examen.",
       "tags": [
         "python",
-        "algo",
         "debutant"
       ]
     },
@@ -266,6 +276,106 @@ window.COURSES_DATA = {
         "Mesures et seuils",
         "Consignes et journal",
         "Projet supervision"
+      ]
+    },
+    {
+      "id": "algo-1",
+      "schoolId": "algo",
+      "title": "Bases de la programmation",
+      "level": "Débutant",
+      "duration": "3 mois",
+      "months": 3,
+      "weeks": 12,
+      "summary": "Mini outil notes : moyenne, min, max et 3 tests.",
+      "goal": "Débutant · projet certifiant",
+      "badge": "Badge Bases de la programmation",
+      "project": "Mini outil notes : moyenne, min, max et 3 tests.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
+      "tags": [
+        "algo",
+        "programmation",
+        "debutant"
+      ],
+      "image": "assets/photos/courses/algo-1.jpg",
+      "tone": "tone-mint",
+      "price": {
+        "comptant": 85000,
+        "deux": 88000,
+        "mensuel": 90000,
+        "monthly": 30000,
+        "months": 3
+      },
+      "modulesOutline": [
+        "Penser le problème",
+        "Variables et expressions",
+        "Conditions",
+        "Boucles, tableaux et projet"
+      ]
+    },
+    {
+      "id": "algo-2",
+      "schoolId": "algo",
+      "title": "Algorithmique intermédiaire",
+      "level": "Intermédiaire",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Planning de tâches sous contrainte, testé et documenté.",
+      "goal": "Intermédiaire · projet certifiant",
+      "badge": "Badge Algorithmique intermédiaire",
+      "project": "Planning de tâches sous contrainte, testé et documenté.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
+      "tags": [
+        "algo",
+        "programmation"
+      ],
+      "image": "assets/photos/courses/algo-2.jpg",
+      "tone": "tone-lavender",
+      "price": {
+        "comptant": 120000,
+        "deux": 130000,
+        "mensuel": 140000,
+        "monthly": 35000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Fonctions et décomposition",
+        "Recherche, tri et coût",
+        "Récursivité et invariants",
+        "Projet planning"
+      ]
+    },
+    {
+      "id": "algo-3",
+      "schoolId": "algo",
+      "title": "Algorithmique expert",
+      "level": "Expert",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Itinéraire sur graphe, score prouvé et soutenance portfolio.",
+      "goal": "Expert · projet certifiant",
+      "badge": "Badge Algorithmique expert",
+      "project": "Itinéraire sur graphe, score prouvé et soutenance portfolio.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
+      "tags": [
+        "algo",
+        "programmation"
+      ],
+      "image": "assets/photos/courses/algo-3.jpg",
+      "tone": "tone-peach",
+      "price": {
+        "comptant": 155000,
+        "deux": 162000,
+        "mensuel": 168000,
+        "monthly": 42000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Structures de données",
+        "Graphes et parcours",
+        "Optimisation et revue",
+        "Projet itinéraire"
       ]
     },
     {

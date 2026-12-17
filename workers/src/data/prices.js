@@ -23,7 +23,10 @@ export const COURSE_TITLES = {
   "py-3": "Python niveau 3",
   "data-1": "Données débutant",
   "data-2": "Données intermédiaire",
-  "data-3": "Big Data expert"
+  "data-3": "Big Data expert",
+  "algo-1": "Bases de la programmation",
+  "algo-2": "Algorithmique intermédiaire",
+  "algo-3": "Algorithmique expert"
 };
 
 export const COURSE_PRICES = {
@@ -48,7 +51,10 @@ export const COURSE_PRICES = {
   "py-3": { comptant: 340000, monthly: 45000 },
   "data-1": { comptant: 120000, monthly: 30000 },
   "data-2": { comptant: 155000, monthly: 40000 },
-  "data-3": { comptant: 185000, monthly: 48000 }
+  "data-3": { comptant: 185000, monthly: 48000 },
+  "algo-1": { comptant: 85000, monthly: 30000 },
+  "algo-2": { comptant: 120000, monthly: 35000 },
+  "algo-3": { comptant: 155000, monthly: 42000 }
 };
 
 export function formatDual(fcfa) {

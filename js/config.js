@@ -40,7 +40,10 @@
       "py-3": { comptant: 340000, deux: 350000, mensuel: 360000, monthly: 45000 },
       "data-1": { comptant: 120000, deux: 120000, mensuel: 120000, monthly: 30000 },
       "data-2": { comptant: 155000, deux: 158000, mensuel: 160000, monthly: 40000 },
-      "data-3": { comptant: 185000, deux: 189000, mensuel: 192000, monthly: 48000 }
+      "data-3": { comptant: 185000, deux: 189000, mensuel: 192000, monthly: 48000 },
+      "algo-1": { comptant: 85000, deux: 88000, mensuel: 90000, monthly: 30000 },
+      "algo-2": { comptant: 120000, deux: 130000, mensuel: 140000, monthly: 35000 },
+      "algo-3": { comptant: 155000, deux: 162000, mensuel: 168000, monthly: 42000 }
     }
   };
 

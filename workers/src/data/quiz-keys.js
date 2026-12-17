@@ -404,6 +404,192 @@ export const QUIZ_KEYS = {
       ]
     }
   },
+  "algo-1": {
+    "algo1m1": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "algo1m2": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "algo1m3": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "algo1m4": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "algo-2": {
+    "algo2m1": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "algo2m2": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "algo2m3": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "algo2m4": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "algo-3": {
+    "algo3m1": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "algo3m2": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "algo3m3": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "algo3m4": {
+      "quiz": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
   "ux": {
     "uxm1": {
       "quiz": [
@@ -1801,7 +1987,7 @@ export const QUIZ_KEYS = {
     }
   },
   "algo": {
-    "py1m1": {
+    "algo1m1": {
       "quiz": [
         0,
         0,
@@ -1816,7 +2002,7 @@ export const QUIZ_KEYS = {
         0
       ]
     },
-    "py1m2": {
+    "algo1m2": {
       "quiz": [
         0,
         0,
@@ -1831,7 +2017,7 @@ export const QUIZ_KEYS = {
         0
       ]
     },
-    "py1m3": {
+    "algo1m3": {
       "quiz": [
         0,
         0,
@@ -1846,7 +2032,7 @@ export const QUIZ_KEYS = {
         0
       ]
     },
-    "py1m4": {
+    "algo1m4": {
       "quiz": [
         0,
         0,
