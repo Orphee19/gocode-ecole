@@ -31,7 +31,10 @@
       card.className = "course-card";
       card.dataset.tags = course.tags.join(" ");
       card.dataset.title = course.title + " " + course.summary;
+      const programHref = hrefFor(course);
+      const startHref = "inscription.html?niveau=" + encodeURIComponent(course.id);
       card.innerHTML = `
+        <a class="card-hit" href="${programHref}"><span class="sr-only"></span></a>
         <div class="course-cover">
           <img src="${course.image}" alt="" width="640" height="360" loading="lazy">
         </div>
@@ -42,7 +45,10 @@
           <p class="course-summary"></p>
           <p class="course-goal"></p>
           <p class="note" style="display:inline-block;margin:8px 0 0"></p>
-          <a class="course-link" href="#">Voir la formation <span aria-hidden="true">↗</span></a>
+          <div class="course-actions">
+            <a class="course-link" href="${programHref}">Voir le programme <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-primary btn-sm" href="${startHref}">Commencer les 3 leçons gratuites</a>
+          </div>
         </div>
       `;
       const meta = card.querySelectorAll(".course-meta span");
@@ -54,7 +60,7 @@
       card.querySelector(".course-goal").textContent = course.goal + " · " + course.badge;
       card.querySelector(".note").textContent = "Projet : badge après validation";
       card.querySelector("img").alt = course.title;
-      card.querySelector(".course-link").href = hrefFor(course);
+      card.querySelector(".card-hit .sr-only").textContent = "Voir le programme " + course.title;
       grid.append(card);
     });
   }

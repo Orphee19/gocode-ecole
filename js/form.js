@@ -193,7 +193,14 @@
     });
     window.GocodEApi.setToken(result.token);
     const link = document.getElementById("open-free-cours");
-    if (link) link.href = "cours/index.html";
+    if (link) {
+      link.href = "cours/index.html";
+      link.textContent = "Ouvrir ma formation";
+    }
+    const codeNode = document.getElementById("success-code");
+    if (codeNode) codeNode.textContent = result.accessCode
+      ? "Votre code d'accès : " + result.accessCode
+      : "Votre code d'accès vous a été envoyé par e-mail.";
     return result;
   }
 

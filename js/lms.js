@@ -44,17 +44,18 @@
         <p class="eyebrow">Accès gratuit terminé</p>
         <h2>Continuez avec le paiement du mois</h2>
         <p>${reason || "Les 3 premières leçons du premier module sont gratuites après inscription. Pour la suite du parcours (leçons suivantes, QCM, labs, modules), réglez le mois en cours."}</p>
-        <p>Après règlement, GocodE vous envoie le code mensuel par e-mail. Entrez-le ci-dessous.</p>
+        <p>1. Payez le mois sur le WhatsApp envoyé par l’école.</p>
+        <p>2. Entrez ci-dessous le code mensuel reçu après le paiement.</p>
         <form id="unlock-month-form" class="advise-form" style="max-width:420px;margin-top:16px">
           <label class="field">
             <span>Code de déblocage mensuel</span>
-            <input name="monthCode" autocomplete="off" spellcheck="false" placeholder="Code reçu par e-mail" required>
+            <input name="monthCode" autocomplete="off" spellcheck="false" placeholder="Code reçu après paiement" required>
           </label>
           <p id="unlock-error" class="form-status" hidden></p>
           <button class="btn btn-primary" type="submit">Débloquer mon mois</button>
         </form>
         <div class="hero-actions" style="margin-top:14px">
-          <a class="btn btn-ghost" href="../inscription.html">Demander le paiement du mois</a>
+          <a class="btn btn-ghost" href="messages.html">Écrire à l’école</a>
           <a class="btn btn-ghost" href="index.html">Retour à mes cours</a>
         </div>
       </div>
@@ -217,12 +218,15 @@
   function renderDashboard() {
     const learner = renderGate();
     if (!learner) return;
-    if (!data.niveaux[learner.niveau]) learner.niveau = "n1";
     const course = data.niveaux[learner.niveau];
+    const list = document.getElementById("module-list");
+    if (!course) {
+      if (list) list.innerHTML = "<p class='empty panel'>Formation introuvable. Choisissez une formation depuis le catalogue.</p>";
+      return;
+    }
     const stats = courseStats(learner, course);
     const nameNode = document.getElementById("learner-name");
     const statsNode = document.getElementById("learner-stats");
-    const list = document.getElementById("module-list");
     const switcher = document.getElementById("course-switcher");
     const badgeBox = document.getElementById("learner-badges");
     if (nameNode) nameNode.textContent = learner.name;
@@ -309,8 +313,12 @@
     const learner = renderGate();
     if (!learner) return;
     const course = data.niveaux[learner.niveau];
-    const module = course.modules.find((item) => item.id === qsModule());
     const root = document.getElementById("module-root");
+    if (!course) {
+      if (root) root.innerHTML = "<p class='empty panel'>Formation introuvable.</p>";
+      return;
+    }
+    const module = course.modules.find((item) => item.id === qsModule());
     if (!module || !root) {
       if (root) root.innerHTML = "<p class='empty panel'>Module introuvable ou identifiant non autorisé.</p>";
       return;
@@ -391,9 +399,13 @@
     const learner = renderGate();
     if (!learner) return;
     const course = data.niveaux[learner.niveau];
+    const root = document.getElementById("lesson-root");
+    if (!course) {
+      if (root) root.innerHTML = "<p class='empty panel'>Formation introuvable.</p>";
+      return;
+    }
     const module = course.modules.find((item) => item.id === qsModule());
     const lesson = module?.lessons.find((item) => item.id === qsLesson());
-    const root = document.getElementById("lesson-root");
     if (!module || !lesson || !root) {
       if (root) root.innerHTML = "<p class='empty panel'>Leçon introuvable.</p>";
       return;
@@ -433,10 +445,14 @@
     const learner = renderGate();
     if (!learner) return;
     const course = data.niveaux[learner.niveau];
+    const root = document.getElementById("exercise-root");
+    if (!course) {
+      if (root) root.innerHTML = "<p class='empty panel'>Formation introuvable.</p>";
+      return;
+    }
     const module = course.modules.find((item) => item.id === qsModule());
     const type = qsType();
     const pack = module?.[type];
-    const root = document.getElementById("exercise-root");
     if (!module || !pack || !root) {
       if (root) root.innerHTML = "<p class='empty panel'>Exercice introuvable.</p>";
       return;
