@@ -14,7 +14,7 @@
 </head>
 <body data-page="accueil">
   <a class="skip" href="#contenu">Aller au contenu</a>
-  <div class="topbar">Bureautique · UX · Web · Python — <a href="#ecoles">Découvrir les écoles</a></div>
+  <div class="topbar">Bureautique · UX · Web · Python — <a href="#formations">Voir les formations</a></div>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html"><img src="assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
@@ -63,6 +63,33 @@
             </div>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section class="section catalog-section" id="formations">
+      <div class="container">
+        <div class="section-head catalog-head">
+          <p class="eyebrow">Nos formations</p>
+          <h2>Choisissez une formation</h2>
+        </div>
+
+        <div class="catalog-toolbar">
+          <label class="searchbox">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="course-search" type="search" placeholder="Formation ou compétence" aria-label="Rechercher une formation">
+          </label>
+          <div class="chips-row" role="group" aria-label="Filtres">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">Toutes</button>
+            <button class="chip" type="button" data-filter="bureautique" aria-pressed="false">Bureautique</button>
+            <button class="chip" type="button" data-filter="industrie" aria-pressed="false">Automatisme</button>
+            <button class="chip" type="button" data-filter="ux" aria-pressed="false">UX Design</button>
+            <button class="chip" type="button" data-filter="web" aria-pressed="false">Web</button>
+            <button class="chip" type="button" data-filter="python" aria-pressed="false">Python</button>
+            <button class="chip" type="button" data-filter="debutant" aria-pressed="false">Débutant</button>
+          </div>
+        </div>
+        <p class="catalog-count" id="catalog-count">19 formations</p>
+        <div class="course-grid" id="course-grid"></div>
       </div>
     </section>
 
@@ -245,34 +272,6 @@
             <a class="course-link" href="ecole.html?id=python">Découvrir l'école <span aria-hidden="true">↗</span></a>
           </article>
         </div>
-      </div>
-    </section>
-
-    <section class="section" id="formations">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Nos formations</p>
-          <h2>Que voulez-vous apprendre&nbsp;?</h2>
-          <p>Chaque parcours : leçons, QCM, projet réel, puis <strong>badge certifié</strong>. Prix différenciés selon la durée et le niveau.</p>
-        </div>
-
-        <div class="catalog-toolbar">
-          <label class="searchbox">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <input id="course-search" type="search" placeholder="Formation ou compétence" aria-label="Rechercher une formation">
-          </label>
-          <div class="chips-row" role="group" aria-label="Filtres">
-            <button class="chip" type="button" data-filter="all" aria-pressed="true">Toutes</button>
-            <button class="chip" type="button" data-filter="bureautique" aria-pressed="false">Bureautique</button>
-            <button class="chip" type="button" data-filter="industrie" aria-pressed="false">Automatisme</button>
-            <button class="chip" type="button" data-filter="ux" aria-pressed="false">UX Design</button>
-            <button class="chip" type="button" data-filter="web" aria-pressed="false">Web</button>
-            <button class="chip" type="button" data-filter="python" aria-pressed="false">Python</button>
-            <button class="chip" type="button" data-filter="debutant" aria-pressed="false">Débutant</button>
-          </div>
-        </div>
-        <p class="catalog-count" id="catalog-count">19 formations</p>
-        <div class="course-grid" id="course-grid"></div>
       </div>
     </section>
 

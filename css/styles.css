@@ -504,7 +504,24 @@ h1, h2, h3 {
 .ambition h3 { font-size: 1.45rem; margin: 12px 0 8px; }
 .ambition p { color: var(--ink-soft); }
 
-.catalog-toolbar { display: grid; gap: 14px; margin-bottom: 18px; }
+.catalog-section { padding: 28px 0 56px; }
+.catalog-head { margin-bottom: 14px; }
+.catalog-head h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.catalog-toolbar .searchbox { flex: 1 1 240px; min-height: 46px; }
+.catalog-toolbar .searchbox input { min-height: 40px; }
+.tarifs-hero { padding: 28px 0 0; }
+.tarifs-hero h1 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.tarifs-list { padding-top: 22px; }
+.school-hero { padding-bottom: 0; }
+.school-hero h1 { font-size: clamp(1.8rem, 3.6vw, 2.8rem); }
+.school-programs { padding-top: 8px; }
 .searchbox {
   display: flex;
   align-items: center;
@@ -1841,6 +1858,7 @@ dialog.panel::backdrop { background: rgba(12, 12, 14, 0.5); }
   font-weight: 800;
   font-size: 1.15rem;
 }
+.enroll-sticky[hidden] { display: none; }
 .enroll-sticky {
   position: sticky;
   bottom: 16px;
