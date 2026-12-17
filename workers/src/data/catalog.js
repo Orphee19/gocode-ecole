@@ -660,6 +660,108 @@ export const CATALOG = {
         ]
       }
     ],
+    "data-1": [
+      {
+        "id": "data1m1",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "data1m2",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "data1m3",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "data1m4",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      }
+    ],
+    "data-2": [
+      {
+        "id": "data2m1",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "data2m2",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "data2m3",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "data2m4",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      }
+    ],
+    "data-3": [
+      {
+        "id": "data3m1",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "data3m2",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "data3m3",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "id": "data3m4",
+        "lessons": [
+          "l1",
+          "l2",
+          "l3"
+        ]
+      }
+    ],
     "bur-base": [
       {
         "id": "bur1m1",

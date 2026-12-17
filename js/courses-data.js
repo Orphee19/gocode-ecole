@@ -57,6 +57,18 @@ window.COURSES_DATA = {
         "algo",
         "debutant"
       ]
+    },
+    {
+      "id": "donnees",
+      "title": "École gestion des données & Big Data",
+      "countLabel": "3 programmes",
+      "summary": "Lire, nettoyer et expliquer des données, puis construire une petite chaîne Big Data.",
+      "tags": [
+        "donnees",
+        "bigdata",
+        "sql",
+        "debutant"
+      ]
     }
   ],
   "courses": [
@@ -72,6 +84,7 @@ window.COURSES_DATA = {
       "goal": "Débutant · projet certifiant",
       "badge": "Badge Bureautique débutant",
       "project": "Dossier pro : CV, tableau de suivi, présentation.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "bureautique",
         "debutant"
@@ -86,9 +99,9 @@ window.COURSES_DATA = {
         "months": 3
       },
       "modulesOutline": [
-        "Prise en main et fichiers",
+        "Fichiers et documents",
         "Word : styles et documents",
-        "Excel essentiel et graphiques"
+        "Excel essentiel et dossier pro"
       ]
     },
     {
@@ -103,6 +116,7 @@ window.COURSES_DATA = {
       "goal": "Intermédiaire · projet certifiant",
       "badge": "Badge Bureautique intermédiaire",
       "project": "Classeur de gestion pour une petite structure.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "bureautique"
       ],
@@ -134,6 +148,7 @@ window.COURSES_DATA = {
       "goal": "Expert · projet certifiant",
       "badge": "Badge Bureautique expert",
       "project": "Tableau de bord ventes ou RH.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "bureautique",
         "excel"
@@ -165,6 +180,7 @@ window.COURSES_DATA = {
       "goal": "Débutant · projet certifiant",
       "badge": "Badge Automatisme débutant",
       "project": "Cycle d'une machine simulée, marche/arrêt et sécurité.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "industrie",
         "automatisme",
@@ -198,6 +214,7 @@ window.COURSES_DATA = {
       "goal": "Intermédiaire · projet certifiant",
       "badge": "Badge Automatisme intermédiaire",
       "project": "Convoyeur ou pompage avec modes et alarmes.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "industrie",
         "automatisme"
@@ -213,7 +230,7 @@ window.COURSES_DATA = {
       },
       "modulesOutline": [
         "Ladder et temporisations",
-        "Modes manu / auto",
+        "Modes manuel et automatique",
         "Alarmes et défauts",
         "Projet convoyeur"
       ]
@@ -230,6 +247,7 @@ window.COURSES_DATA = {
       "goal": "Expert · projet certifiant",
       "badge": "Badge Informatique industrielle expert",
       "project": "Mini-supervision : états, courbes et journal d'alarmes.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "industrie",
         "automatisme"
@@ -245,8 +263,8 @@ window.COURSES_DATA = {
       },
       "modulesOutline": [
         "Supervision et synoptique",
-        "Mesures temps réel",
-        "Journal et consignes",
+        "Mesures et seuils",
+        "Consignes et journal",
         "Projet supervision"
       ]
     },
@@ -262,6 +280,7 @@ window.COURSES_DATA = {
       "goal": "Parcours · projet certifiant",
       "badge": "Badge UX / UI Design avec Figma",
       "project": "Prototype Figma d'une application.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "ux",
         "design",
@@ -278,9 +297,9 @@ window.COURSES_DATA = {
         "months": 3
       },
       "modulesOutline": [
-        "Recherche UX",
-        "Wireframes et Figma",
-        "UI et projet prototype"
+        "Recherche utilisateur",
+        "Parcours, wireframes et prototype",
+        "Interface, test et correction"
       ]
     },
     {
@@ -295,6 +314,7 @@ window.COURSES_DATA = {
       "goal": "Débutant · projet certifiant",
       "badge": "Badge HTML & CSS débutant",
       "project": "Site vitrine d'une page, aperçu en direct.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "web",
         "html",
@@ -328,6 +348,7 @@ window.COURSES_DATA = {
       "goal": "Intermédiaire · projet certifiant",
       "badge": "Badge HTML & CSS intermédiaire",
       "project": "Site multi-pages responsive.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "web",
         "html",
@@ -343,7 +364,7 @@ window.COURSES_DATA = {
         "months": 3
       },
       "modulesOutline": [
-        "Responsive",
+        "Mise en page responsive",
         "Formulaires et médias",
         "Projet multi-pages"
       ]
@@ -360,6 +381,7 @@ window.COURSES_DATA = {
       "goal": "Expert · projet certifiant",
       "badge": "Badge HTML & CSS expert",
       "project": "Interface accessible et soignée, prête portfolio.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "web",
         "html",
@@ -393,6 +415,7 @@ window.COURSES_DATA = {
       "goal": "Débutant · projet certifiant",
       "badge": "Badge JavaScript débutant",
       "project": "Page interactive : menu, formulaire, résultat immédiat.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "web",
         "javascript",
@@ -409,8 +432,8 @@ window.COURSES_DATA = {
       },
       "modulesOutline": [
         "Bases JavaScript",
-        "DOM et événements",
-        "Git et projet interactif"
+        "DOM, clic et formulaire",
+        "Projet interactif et Git"
       ]
     },
     {
@@ -425,6 +448,7 @@ window.COURSES_DATA = {
       "goal": "Intermédiaire · projet certifiant",
       "badge": "Badge JavaScript intermédiaire",
       "project": "Application navigateur avec données locales.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "web",
         "javascript"
@@ -440,7 +464,7 @@ window.COURSES_DATA = {
       },
       "modulesOutline": [
         "Tableaux et objets",
-        "Fetch et JSON",
+        "JSON et chargement",
         "Organisation du code",
         "Projet application"
       ]
@@ -457,6 +481,7 @@ window.COURSES_DATA = {
       "goal": "Expert · projet certifiant",
       "badge": "Badge JavaScript expert",
       "project": "Application complète, tests manuels et README GitHub.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "web",
         "javascript"
@@ -471,9 +496,9 @@ window.COURSES_DATA = {
         "months": 4
       },
       "modulesOutline": [
-        "Modules et état",
+        "Modules, état et rendu",
         "API et erreurs",
-        "Qualité et Git",
+        "Tests, README et Git",
         "Projet final"
       ]
     },
@@ -489,6 +514,7 @@ window.COURSES_DATA = {
       "goal": "Débutant · projet certifiant",
       "badge": "Badge Django débutant",
       "project": "Site Django avec pages et modèle simple.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "web",
         "django",
@@ -506,8 +532,8 @@ window.COURSES_DATA = {
       },
       "modulesOutline": [
         "Projet Django et Git",
-        "Modèles et admin",
-        "Vues, templates, projet"
+        "Modèles, migrations et admin",
+        "Vues, templates et projet"
       ]
     },
     {
@@ -522,6 +548,7 @@ window.COURSES_DATA = {
       "goal": "Intermédiaire · projet certifiant",
       "badge": "Badge Django intermédiaire",
       "project": "Application CRUD avec comptes utilisateurs.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "web",
         "django"
@@ -536,9 +563,9 @@ window.COURSES_DATA = {
         "months": 4
       },
       "modulesOutline": [
-        "Formulaires",
-        "Authentification",
-        "CRUD protégé",
+        "Formulaires et validation",
+        "Comptes et pages protégées",
+        "CRUD réservé au propriétaire",
         "Projet métier"
       ]
     },
@@ -554,6 +581,7 @@ window.COURSES_DATA = {
       "goal": "Expert · projet certifiant",
       "badge": "Badge Django expert",
       "project": "Application déployable, API et documentation.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "web",
         "django"
@@ -568,9 +596,9 @@ window.COURSES_DATA = {
         "months": 4
       },
       "modulesOutline": [
-        "API",
-        "Sécurité",
-        "Déploiement",
+        "API JSON et documentation",
+        "Droits et données sensibles",
+        "Mise en ligne",
         "Projet final"
       ]
     },
@@ -586,6 +614,7 @@ window.COURSES_DATA = {
       "goal": "Débutant · projet certifiant",
       "badge": "Badge Python débutant",
       "project": "Outil console utile, exécuté dans le navigateur.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "python",
         "debutant",
@@ -601,10 +630,10 @@ window.COURSES_DATA = {
         "months": 4
       },
       "modulesOutline": [
-        "Logique et premiers scripts",
+        "Scripts, types et saisie",
         "Conditions et boucles",
         "Fonctions et listes",
-        "Git et projet console"
+        "Projet console et Git"
       ]
     },
     {
@@ -619,6 +648,7 @@ window.COURSES_DATA = {
       "goal": "Intermédiaire · projet certifiant",
       "badge": "Badge Python intermédiaire",
       "project": "Script de traitement de fichiers et données.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "python"
       ],
@@ -634,7 +664,7 @@ window.COURSES_DATA = {
       "modulesOutline": [
         "Fichiers et erreurs",
         "Dictionnaires et modules",
-        "Données tabulaires",
+        "CSV et totaux",
         "Projet données"
       ]
     },
@@ -650,6 +680,7 @@ window.COURSES_DATA = {
       "goal": "Expert · projet certifiant",
       "badge": "Badge Python niveau 3",
       "project": "7 mois de cours, 8e mois : examen et projet soutenu.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "python",
         "avance"
@@ -664,14 +695,115 @@ window.COURSES_DATA = {
         "months": 8
       },
       "modulesOutline": [
-        "POO",
+        "Programmation orientée objet",
         "SQL",
         "Tests",
         "API Python",
         "Données",
         "Projet guidé",
-        "Préparation examen",
+        "Préparation de l'examen",
         "Examen et soutenance"
+      ]
+    },
+    {
+      "id": "data-1",
+      "schoolId": "donnees",
+      "title": "Données débutant",
+      "level": "Débutant",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Dossier ventes du mois : fichier propre, 5 réponses et un graphique.",
+      "goal": "Débutant · projet certifiant",
+      "badge": "Badge Données débutant",
+      "project": "Dossier ventes du mois : fichier propre, 5 réponses et un graphique.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
+      "tags": [
+        "donnees",
+        "bigdata",
+        "debutant"
+      ],
+      "image": "assets/photos/courses/data-1.jpg",
+      "tone": "tone-mint",
+      "price": {
+        "comptant": 120000,
+        "deux": 120000,
+        "mensuel": 120000,
+        "monthly": 30000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Lire un tableau",
+        "Nettoyer les données",
+        "Calculer et conclure",
+        "SQL de base et projet"
+      ]
+    },
+    {
+      "id": "data-2",
+      "schoolId": "donnees",
+      "title": "Données intermédiaire",
+      "level": "Intermédiaire",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Tableau de bord d'une petite structure, avec une note au responsable.",
+      "goal": "Intermédiaire · projet certifiant",
+      "badge": "Badge Données intermédiaire",
+      "project": "Tableau de bord d'une petite structure, avec une note au responsable.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
+      "tags": [
+        "donnees",
+        "bigdata",
+        "sql"
+      ],
+      "image": "assets/photos/courses/data-2.jpg",
+      "tone": "tone-lavender",
+      "price": {
+        "comptant": 155000,
+        "deux": 158000,
+        "mensuel": 160000,
+        "monthly": 40000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "SQL : jointures et regroupements",
+        "Python et pandas",
+        "Qualité des données",
+        "Tableau de bord et projet"
+      ]
+    },
+    {
+      "id": "data-3",
+      "schoolId": "donnees",
+      "title": "Big Data expert",
+      "level": "Expert",
+      "duration": "4 mois",
+      "months": 4,
+      "weeks": 16,
+      "summary": "Mini-chaîne de données, du fichier brut au tableau publié.",
+      "goal": "Expert · projet certifiant",
+      "badge": "Badge Big Data expert",
+      "project": "Mini-chaîne de données, du fichier brut au tableau publié.",
+      "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
+      "tags": [
+        "donnees",
+        "bigdata"
+      ],
+      "image": "assets/photos/courses/data-3.jpg",
+      "tone": "tone-peach",
+      "price": {
+        "comptant": 185000,
+        "deux": 189000,
+        "mensuel": 192000,
+        "monthly": 48000,
+        "months": 4
+      },
+      "modulesOutline": [
+        "Fichiers, bases et entrepôt",
+        "Pipeline de données",
+        "Grands volumes",
+        "Gouvernance et projet"
       ]
     }
   ]

@@ -32,7 +32,10 @@
     "dj-3": "Django expert",
     "py-1": "Python débutant",
     "py-2": "Python intermédiaire",
-    "py-3": "Python niveau 3"
+    "py-3": "Python niveau 3",
+    "data-1": "Données débutant",
+    "data-2": "Données intermédiaire",
+    "data-3": "Big Data expert"
   };
 
   const PLANS = {

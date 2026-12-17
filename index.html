@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GocodE — École en ligne · Bureautique, Design, Web &amp; Python</title>
-  <meta name="description" content="GocodE : formations en ligne en bureautique, UX design, web, GitHub et Python. 80 % de pratique, projets certifiants, badges, depuis chez vous.">
+  <title>GocodE — École en ligne · Bureautique, Design, Web, Python &amp; Données</title>
+  <meta name="description" content="GocodE : formations en ligne en bureautique, UX design, web, Python et gestion des données. 80 % de pratique, projets certifiants, badges, depuis chez vous.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 </head>
 <body data-page="accueil">
   <a class="skip" href="#contenu">Aller au contenu</a>
-  <div class="topbar">Bureautique · UX · Web · Python — <a href="#formations">Voir les formations</a></div>
+  <div class="topbar">Bureautique · UX · Web · Python · Données — <a href="#formations">Voir les formations</a></div>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html"><img src="assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
@@ -40,7 +40,7 @@
       <div class="container hero-grid">
         <div>
           <h1>Choisissez votre école.<br><span class="red">Apprenez en ligne.</span></h1>
-          <p class="lede">Bureautique, UX design, web, GitHub et Python : des parcours clairs, des projets concrets et un badge certifié. 80&nbsp;% de pratique, depuis chez vous.</p>
+          <p class="lede">Bureautique, UX design, web, Python et gestion des données : des parcours clairs, des projets concrets et un badge certifié. 80&nbsp;% de pratique, depuis chez vous.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#formations">Choisir une formation <span class="arrow" aria-hidden="true">↗</span></a>
             <a class="btn btn-ghost" href="inscription.html">Commencer gratuitement</a>
@@ -60,6 +60,7 @@
               <a href="ecole.html?id=design">Figma</a>
               <a href="formation.html?id=html-1">HTML/CSS</a>
               <a href="ecole.html?id=python">Python</a>
+              <a href="ecole.html?id=donnees">Données</a>
             </div>
           </div>
         </aside>
@@ -85,10 +86,11 @@
             <button class="chip" type="button" data-filter="ux" aria-pressed="false">UX Design</button>
             <button class="chip" type="button" data-filter="web" aria-pressed="false">Web</button>
             <button class="chip" type="button" data-filter="python" aria-pressed="false">Python</button>
+            <button class="chip" type="button" data-filter="donnees" aria-pressed="false">Données</button>
             <button class="chip" type="button" data-filter="debutant" aria-pressed="false">Débutant</button>
           </div>
         </div>
-        <p class="catalog-count" id="catalog-count">19 formations</p>
+        <p class="catalog-count" id="catalog-count">22 formations</p>
         <div class="course-grid" id="course-grid"></div>
       </div>
     </section>
@@ -181,7 +183,7 @@
             <h3>À votre rythme</h3>
             <p>La formation se suit depuis chez vous, en FCFA. Les 3 premières leçons sont ouvertes dès l'inscription, puis le mois débloque la suite.</p>
             <ul>
-              <li>5 écoles, 19 parcours</li>
+              <li>6 écoles, 22 parcours</li>
               <li>Débutant, intermédiaire, expert</li>
               <li>Paiement du mois après l'essai</li>
             </ul>
@@ -233,7 +235,7 @@
             <p class="eyebrow">En ligne · GocodE</p>
             <h2>Choisissez votre école. Apprenez en ligne.</h2>
           </div>
-          <p>Bureautique, automatisme, design, web et Python — débutant, intermédiaire et expert.</p>
+          <p>Bureautique, automatisme, design, web, Python et données — débutant, intermédiaire et expert.</p>
         </div>
         <div class="schools-grid">
           <article class="school-card">
@@ -271,6 +273,13 @@
             <p>Débutant, intermédiaire, puis niveau 3 : 7 mois de cours et un mois d'examen.</p>
             <a class="course-link" href="ecole.html?id=python">Découvrir l'école <span aria-hidden="true">↗</span></a>
           </article>
+          <article class="school-card">
+            <a class="card-hit" href="ecole.html?id=donnees"><span class="sr-only">Découvrir l'école gestion des données</span></a>
+            <p class="count">3 programmes</p>
+            <h3>École gestion des données &amp; Big Data</h3>
+            <p>Lire, nettoyer et expliquer des données, puis construire une petite chaîne Big Data.</p>
+            <a class="course-link" href="ecole.html?id=donnees">Découvrir l'école <span aria-hidden="true">↗</span></a>
+          </article>
         </div>
       </div>
     </section>
@@ -306,6 +315,12 @@
             <a href="formation.html?id=py-1">Python débutant</a>
             <a href="formation.html?id=py-2">Python intermédiaire</a>
             <a href="formation.html?id=py-3">Python niveau 3 · 8 mois</a>
+          </div>
+          <div class="domain">
+            <h3>Données</h3>
+            <a href="formation.html?id=data-1">Données débutant</a>
+            <a href="formation.html?id=data-2">Données intermédiaire</a>
+            <a href="formation.html?id=data-3">Big Data expert</a>
           </div>
         </div>
         <p class="hashtag" aria-hidden="true">#LearnByMaking</p>
@@ -512,6 +527,7 @@
             <article class="job"><strong>Intégrateur / front junior</strong><span>HTML, CSS, JavaScript et sites responsive.</span></article>
             <article class="job"><strong>Développeur web Django</strong><span>Applications web structurées et maintenables.</span></article>
             <article class="job"><strong>Développeur Python junior</strong><span>Scripts, données, APIs et projets portfolio.</span></article>
+            <article class="job"><strong>Analyste données junior</strong><span>Tableaux propres, SQL, indicateurs et note de décision.</span></article>
           </div>
         </div>
       </div>
@@ -578,7 +594,7 @@
     <div class="container footer-grid">
       <div>
         <h2>GocodE</h2>
-        <p>École en ligne. Bureautique, design, web et Python — 80&nbsp;% de pratique, projets et badges.</p>
+        <p>École en ligne. Bureautique, design, web, Python et données — 80&nbsp;% de pratique, projets et badges.</p>
       </div>
       <div>
         <h2>Formation</h2>

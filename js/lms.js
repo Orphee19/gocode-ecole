@@ -236,7 +236,7 @@
         const option = document.createElement("option");
         option.value = item.id;
         option.textContent = item.title;
-        if (item.id === learner.niveau) option.selected = true;
+        if (item.id === (course.aliasOf || learner.niveau)) option.selected = true;
         switcher.append(option);
       });
     }
