@@ -24,12 +24,12 @@
   const courses = catalog.courses.filter((item) => item.schoolId === school.id);
 
   root.innerHTML = `
-    <header class="page-hero school-hero" style="padding-top:0">
+    <header class="page-hero school-hero">
       <p class="eyebrow">Écoles GocodE</p>
       <h1>${sec.escapeHtml(school.title)}</h1>
       <p class="lede">${sec.escapeHtml(school.summary)}</p>
     </header>
-    <section class="section school-programs" style="padding-top:8px">
+    <section class="section school-programs">
       <div class="program-list" id="school-programs"></div>
     </section>
   `;

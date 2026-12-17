@@ -35,7 +35,7 @@
     .join("");
 
   root.innerHTML = `
-    <header class="page-hero" style="padding-top:0">
+    <header class="page-hero">
       <div class="page-hero-grid">
         <div>
           <p class="eyebrow">${sec.escapeHtml(school ? school.title : "Formation")}</p>
@@ -53,7 +53,7 @@
       </div>
     </header>
 
-    <section class="section" style="padding-top:12px">
+    <section class="section formation-body">
       <div class="section-head">
         <p class="eyebrow">Parcours</p>
         <h2>Leçons → QCM → projet → badge.</h2>
