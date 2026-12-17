@@ -27,12 +27,15 @@
     link.href = enrollHref;
   });
 
-  const outline = (course.modulesOutline || [])
+  const modules = course.modulesOutline || [];
+  const outline = modules
     .map((item, index) => {
       const label = String(index + 1).padStart(2, "0");
       return `<article class="ambition"><p class="num">${label}</p><h3>${sec.escapeHtml(item)}</h3></article>`;
     })
     .join("");
+  const remainder = modules.length % 3;
+  const ctaSpan = remainder === 0 ? 3 : (3 - remainder);
 
   root.innerHTML = `
     <header class="page-hero">
@@ -54,9 +57,9 @@
     </header>
 
     <section class="section formation-body">
-      <div class="section-head">
+      <div class="section-head path-head">
         <p class="eyebrow">Parcours</p>
-        <h2>Leçons → QCM → projet → badge.</h2>
+        <h2 class="path-title">Leçons → QCM → projet → badge</h2>
         <p>Chaque module a trois leçons, un exercice guidé et un exercice seul. Le QCM demande 70&nbsp;%, la validation 80&nbsp;%. Le dernier module valide un <strong>vrai projet</strong> et délivre le badge <strong>${sec.escapeHtml(course.badge)}</strong>.</p>
         <p>${sec.escapeHtml(course.followUp || "L'école voit l'avancement. Le projet se dépose en fin de niveau.")}</p>
       </div>
@@ -72,10 +75,14 @@
           <p>QCM d'entraînement (70 %) puis validation de module (80 %). Chronométrage possible en session accompagnée.</p>
         </article>
       </div>
-      <div class="ambition-grid">${outline}</div>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="${enrollHref}">Commencer les 3 leçons gratuites</a>
-        <a class="btn btn-ghost" href="ecole.html?id=${encodeURIComponent(course.schoolId)}">Voir l'école</a>
+      <div class="ambition-grid ambition-grid-cta">
+        ${outline}
+        <div class="ambition-cta" style="grid-column: span ${ctaSpan}">
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="${enrollHref}">Commencer les 3 leçons gratuites</a>
+            <a class="btn btn-ghost" href="ecole.html?id=${encodeURIComponent(course.schoolId)}">Voir l'école</a>
+          </div>
+        </div>
       </div>
     </section>
     <div class="enroll-sticky" hidden>

@@ -354,8 +354,14 @@ h1, h2, h3 {
 .section { padding: 84px 0; }
 .section-white { background: #fff; }
 .section-head { max-width: 42rem; margin-bottom: 28px; }
+.section-head.path-head { max-width: min(52rem, 100%); }
 .section-head h2,
 .page-hero h1 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
+.section-head .path-title {
+  font-size: clamp(1.55rem, 3vw, 2.45rem);
+  white-space: nowrap;
+  letter-spacing: -0.035em;
+}
 .section-head p,
 .page-hero .lede { margin-top: 12px; color: var(--ink-soft); }
 .page-hero { padding: 20px 0 8px; }
@@ -411,6 +417,16 @@ h1, h2, h3 {
 .level-grid,
 .project-grid,
 .jobs { grid-template-columns: 1fr 1fr; }
+
+.ambition-cta {
+  display: flex;
+  align-items: center;
+  min-height: 100%;
+}
+.ambition-cta .hero-actions {
+  margin-top: 0;
+  width: 100%;
+}
 
 .ambition {
   background: #fff;
@@ -1282,6 +1298,13 @@ dialog.panel::backdrop { background: rgba(12, 12, 14, 0.5); }
   .stats,
   .course-grid {
     grid-template-columns: 1fr;
+  }
+  .ambition-grid-cta .ambition-cta {
+    grid-column: 1 / -1 !important;
+    align-items: stretch;
+  }
+  .section-head .path-title {
+    white-space: normal;
   }
   .advise-copy h1 { max-width: none; }
   .advise-photo { min-height: 280px; }
