@@ -427,39 +427,86 @@
     const lesson = options?.lesson || null;
     const course = options?.course || null;
     const domain = window.GocodESpeak?.domainFromCourse?.(course) || "code";
-    const poseList = poses();
+    // Mascot only for presentation (welcome / module intro), never on explanation lessons
+    const showMascot = kind === "welcome";
+    const VOL_KEY = "gocode-voice-vol";
+    const poseList = showMascot ? poses() : [];
 
     host.classList.add("lesson-board-host");
     host.innerHTML = `
-      <div class="lesson-board" role="region" aria-label="Explication GocodE">
+      <div class="lesson-board ${showMascot ? "has-mascot" : "is-audio-only"}" role="region" aria-label="Explication GocodE">
+        ${showMascot ? `
         <aside class="lesson-board-teacher">
-          <div class="lesson-board-mascot-wrap">
-            <img class="lesson-board-mascot" src="${teacherSide()}" alt="Mascotte GocodE" width="280" height="280">
-            <span class="lesson-board-speak-dot" aria-hidden="true"></span>
-          </div>
+          <img class="lesson-board-mascot" src="${teacherSide()}" alt="Mascotte GocodE" width="200" height="200" loading="lazy" decoding="async">
           <p class="lesson-board-teacher-label">Prof GocodE</p>
-        </aside>
+        </aside>` : ""}
         <div class="lesson-board-main">
           <div class="lesson-board-schema" aria-live="polite"></div>
           <div class="lesson-board-subs"><p class="lesson-board-subs-text"></p></div>
-          <div class="lesson-board-controls">
-            <button type="button" class="btn btn-primary btn-sm" data-listen>Écouter</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-stop hidden>Pause</button>
-            <span class="video-voice-label">Voix</span>
-            <button type="button" class="video-voice-btn" data-voice="fr" aria-pressed="false">FR</button>
-            <button type="button" class="video-voice-btn" data-voice="en" aria-pressed="false">EN</button>
+          <div class="audio-player" data-audio-player>
+            <div class="audio-progress-wrap">
+              <input type="range" class="audio-progress" data-progress min="0" max="1000" value="0" aria-label="Avancement">
+              <div class="audio-time">
+                <span data-time-cur>0:00</span>
+                <span data-step-label>1/1</span>
+                <span data-time-tot>0:00</span>
+              </div>
+            </div>
+            <div class="audio-controls">
+              <button type="button" class="audio-btn" data-prev title="Précédent" aria-label="Étape précédente">⏮</button>
+              <button type="button" class="audio-btn audio-btn-main" data-play title="Lecture" aria-label="Lecture">▶</button>
+              <button type="button" class="audio-btn" data-next title="Suivant" aria-label="Étape suivante">⏭</button>
+              <label class="audio-vol" title="Volume">
+                <span aria-hidden="true">🔊</span>
+                <input type="range" data-volume min="0" max="100" value="90" aria-label="Volume">
+              </label>
+              <span class="video-voice-label">Langue</span>
+              <button type="button" class="video-voice-btn" data-voice="fr" aria-pressed="false">FR</button>
+              <button type="button" class="video-voice-btn" data-voice="en" aria-pressed="false">EN</button>
+            </div>
           </div>
         </div>
       </div>
     `;
 
-    const board = host.querySelector(".lesson-board");
     const mascot = host.querySelector(".lesson-board-mascot");
     const schemaEl = host.querySelector(".lesson-board-schema");
     const subText = host.querySelector(".lesson-board-subs-text");
-    const listenBtn = host.querySelector("[data-listen]");
-    const stopBtn = host.querySelector("[data-stop]");
-    const state = { token: 0, playing: false };
+    const playBtn = host.querySelector("[data-play]");
+    const prevBtn = host.querySelector("[data-prev]");
+    const nextBtn = host.querySelector("[data-next]");
+    const progressEl = host.querySelector("[data-progress]");
+    const volEl = host.querySelector("[data-volume]");
+    const timeCur = host.querySelector("[data-time-cur]");
+    const timeTot = host.querySelector("[data-time-tot]");
+    const stepLabel = host.querySelector("[data-step-label]");
+
+    const state = {
+      token: 0,
+      playing: false,
+      paused: false,
+      index: 0,
+      localProgress: 0,
+      volume: Math.max(0, Math.min(1, Number(localStorage.getItem(VOL_KEY) || 0.9)))
+    };
+    if (volEl) volEl.value = String(Math.round(state.volume * 100));
+
+    function list() {
+      return beats(kind, lesson, course);
+    }
+
+    function fmt(ms) {
+      const s = Math.max(0, Math.round(ms / 1000));
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    function totalMs(items) {
+      const lang = window.GocodEVoice?.voiceLang?.() === "en" ? "en" : "fr";
+      return items.reduce((sum, b) => {
+        const t = b.speak || b.say || "";
+        return sum + (window.GocodESpeak?.estimateMs?.(t, lang, domain) || 2500);
+      }, 0);
+    }
 
     function syncVoiceBtns() {
       const current = window.GocodEVoice?.voiceLang?.() || "fr";
@@ -470,121 +517,100 @@
       });
     }
 
-    function setSpeaking(on) {
-      board?.classList.toggle("is-speaking", on);
-      mascot?.classList.toggle("is-talking", on);
+    function renderSub(beat) {
+      if (!subText || !beat) return;
+      const speakSrc = beat.speak || beat.say || "";
+      subText.innerHTML = String(speakSrc)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong class=\"say-em\">$1</strong>");
     }
 
-    function renderSub(beat, activeTerm) {
-      if (!subText) return;
-      const base = beat.say || "";
-      const speakSrc = beat.speak || base;
-      const strip = window.GocodESpeak?.stripEmphasisMarks || ((t) => t);
-      if (!activeTerm) {
-        // Show subtitle with visual emphasis marks as <strong>
-        subText.innerHTML = String(speakSrc)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/\*\*([^*]+)\*\*/g, "<strong class=\"say-em\">$1</strong>")
-          || strip(base);
-        return;
-      }
-      const safe = String(strip(speakSrc)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      const term = String(activeTerm).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      subText.innerHTML = safe.replace(
-        new RegExp("(" + term + ")", "i"),
-        "<strong class=\"say-em is-live\">$1</strong>"
-      );
-    }
-
-    function showBeat(beat, index) {
-      if (schemaEl) {
-        schemaEl.classList.remove("is-swap");
-        // force reflow for enter animation
-        void schemaEl.offsetWidth;
-        schemaEl.innerHTML = beat.schema || "";
-        schemaEl.classList.add("is-swap");
-      }
+    function showBeat(index) {
+      const items = list();
+      const beat = items[index];
+      if (!beat) return;
+      state.index = index;
+      state.localProgress = 0;
+      if (schemaEl) schemaEl.innerHTML = beat.schema || "";
       renderSub(beat);
-      if (mascot) {
-        mascot.classList.add("is-pose-fade");
-        window.setTimeout(() => {
-          mascot.src = poseList[index % poseList.length];
-          mascot.classList.remove("is-pose-fade");
-        }, 180);
+      if (stepLabel) stepLabel.textContent = (index + 1) + "/" + items.length;
+      if (showMascot && mascot && poseList.length) {
+        mascot.src = poseList[index % poseList.length];
+      }
+      updateProgressUi();
+    }
+
+    function updateProgressUi() {
+      const items = list();
+      const n = Math.max(1, items.length);
+      const overall = (state.index + state.localProgress) / n;
+      if (progressEl) progressEl.value = String(Math.round(overall * 1000));
+      const tot = totalMs(items);
+      const cur = tot * overall;
+      if (timeCur) timeCur.textContent = fmt(cur);
+      if (timeTot) timeTot.textContent = fmt(tot);
+    }
+
+    function setPlayUi() {
+      if (!playBtn) return;
+      if (state.playing && !state.paused) {
+        playBtn.textContent = "⏸";
+        playBtn.setAttribute("aria-label", "Pause");
+      } else {
+        playBtn.textContent = "▶";
+        playBtn.setAttribute("aria-label", "Lecture");
       }
     }
 
-    function setPlaying(on) {
-      state.playing = on;
-      if (!on) setSpeaking(false);
-      if (listenBtn) {
-        listenBtn.disabled = on;
-        listenBtn.textContent = on ? "En cours…" : "Écouter";
-      }
-      if (stopBtn) stopBtn.hidden = !on;
-    }
-
-    async function stop() {
-      state.token += 1;
+    function hardStopSpeech() {
       window.GocodEVoice?.stop?.();
-      setSpeaking(false);
-      setPlaying(false);
+      try { speechSynthesis.cancel(); } catch (_) {}
     }
 
-    async function play() {
-      await stop();
+    async function stopAll() {
+      state.token += 1;
+      state.playing = false;
+      state.paused = false;
+      hardStopSpeech();
+      setPlayUi();
+    }
+
+    async function playFrom(startIndex) {
+      const items = list();
+      if (!items.length) return;
+      await stopAll();
       const token = state.token;
-      setPlaying(true);
-      setSpeaking(true);
-      const list = beats(kind, lesson, course);
-      if (!list.length) {
-        setPlaying(false);
-        return;
-      }
+      state.playing = true;
+      state.paused = false;
+      setPlayUi();
       const lang = window.GocodEVoice?.voiceLang?.() === "en" ? "en" : "fr";
       const voice = window.GocodEVoice?.pickVoice?.(lang) || null;
 
-      for (let i = 0; i < list.length; i += 1) {
+      for (let i = Math.max(0, startIndex); i < items.length; i += 1) {
         if (token !== state.token) return;
-        const beat = list[i];
-        showBeat(beat, i);
-        setSpeaking(true);
-        const spoken = beat.speak || beat.say || "";
-        if (window.GocodESpeak?.speakChunks) {
-          await window.GocodESpeak.speakChunks(spoken, {
-            lang,
-            domain,
-            voice,
-            shouldStop: () => token !== state.token,
-            onChunk(chunk) {
-              if (token !== state.token) return;
-              if (chunk.emphasize) renderSub(beat, chunk.text);
-              else renderSub(beat);
-            }
-          });
-        } else {
-          await new Promise((resolve) => {
-            if (!window.speechSynthesis) {
-              window.setTimeout(resolve, 1600);
-              return;
-            }
-            const utter = new SpeechSynthesisUtterance(
-              window.GocodESpeak?.normalizeSpeakable?.(spoken, { lang, domain }) || spoken
-            );
-            utter.lang = lang === "en" ? "en-US" : "fr-FR";
-            if (voice) utter.voice = voice;
-            utter.onend = resolve;
-            utter.onerror = resolve;
-            speechSynthesis.speak(utter);
-          });
-        }
+        showBeat(i);
+        const spoken = items[i].speak || items[i].say || "";
+        await window.GocodESpeak.speakFluent(spoken, {
+          lang,
+          domain,
+          voice,
+          volume: state.volume,
+          onProgress(t) {
+            if (token !== state.token) return;
+            state.localProgress = t;
+            updateProgressUi();
+          }
+        });
         if (token !== state.token) return;
-        await new Promise((r) => window.setTimeout(r, 320));
+        state.localProgress = 1;
+        updateProgressUi();
       }
       if (token !== state.token) return;
-      setPlaying(false);
+      state.playing = false;
+      state.paused = false;
+      setPlayUi();
       if (subText) {
         subText.textContent = lang === "en"
           ? "Done. Continue with the lesson below."
@@ -592,25 +618,64 @@
       }
     }
 
-    showBeat(beats(kind, lesson, course)[0], 0);
-    syncVoiceBtns();
+    function togglePlay() {
+      if (state.playing && !state.paused) {
+        // native pause when supported
+        try {
+          speechSynthesis.pause();
+          state.paused = true;
+          setPlayUi();
+          return;
+        } catch (_) {}
+        stopAll();
+        return;
+      }
+      if (state.playing && state.paused) {
+        try {
+          speechSynthesis.resume();
+          state.paused = false;
+          setPlayUi();
+          return;
+        } catch (_) {}
+      }
+      playFrom(state.index);
+    }
 
-    listenBtn?.addEventListener("click", () => play());
-    stopBtn?.addEventListener("click", async () => {
-      await stop();
-      if (subText) subText.textContent = "En pause.";
+    showBeat(0);
+    syncVoiceBtns();
+    updateProgressUi();
+
+    playBtn?.addEventListener("click", () => togglePlay());
+    prevBtn?.addEventListener("click", () => {
+      const next = Math.max(0, state.index - 1);
+      playFrom(next);
+    });
+    nextBtn?.addEventListener("click", () => {
+      const items = list();
+      const next = Math.min(items.length - 1, state.index + 1);
+      playFrom(next);
+    });
+    progressEl?.addEventListener("input", () => {
+      const items = list();
+      if (!items.length) return;
+      const ratio = Number(progressEl.value) / 1000;
+      const idx = Math.min(items.length - 1, Math.floor(ratio * items.length));
+      playFrom(idx);
+    });
+    volEl?.addEventListener("input", () => {
+      state.volume = Number(volEl.value) / 100;
+      localStorage.setItem(VOL_KEY, String(state.volume));
     });
     host.querySelectorAll("[data-voice]").forEach((btn) => {
       btn.addEventListener("click", () => {
         window.GocodEVoice?.setVoiceLang?.(btn.getAttribute("data-voice"));
         syncVoiceBtns();
-        const list = beats(kind, lesson, course);
-        showBeat(list[0], 0);
-        if (state.playing) play();
+        showBeat(state.index);
+        if (state.playing) playFrom(state.index);
       });
     });
 
-    return { play, stop, host };
+    return { play: () => playFrom(0), stop: stopAll, host };
   }
 
   window.GocodEBoard = { mount, scriptKeyForLesson, beats, teacherSide, poses };

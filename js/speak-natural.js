@@ -148,8 +148,9 @@
     return String(text || "").replace(/\*\*([^*]+)\*\*/g, "$1");
   }
 
-  function speakChunks(text, opts) {
-    return new Promise(async (resolve) => {
+  /** One continuous utterance — no micro-pauses between word chunks. */
+  function speakFluent(text, opts) {
+    return new Promise((resolve) => {
       if (!window.speechSynthesis || !text) {
         resolve();
         return;
@@ -158,40 +159,60 @@
       const domain = opts?.domain || "code";
       const base = voiceTuning(lang, domain);
       const voice = opts?.voice || null;
-      const onChunk = typeof opts?.onChunk === "function" ? opts.onChunk : null;
-      const chunks = splitEmphasis(text);
-
-      const shouldStop = typeof opts?.shouldStop === "function" ? opts.shouldStop : () => false;
-      for (let i = 0; i < chunks.length; i += 1) {
-        if (shouldStop()) break;
-        const chunk = chunks[i];
-        let spoken = normalizeSpeakable(chunk.text, { lang, domain });
-        if (!spoken.trim()) continue;
-        if (onChunk) onChunk(chunk, i, chunks.length);
-        await new Promise((done) => {
-          if (shouldStop()) {
-            done();
-            return;
-          }
-          const utter = new SpeechSynthesisUtterance(spoken);
-          utter.lang = lang === "en" ? "en-US" : "fr-FR";
-          if (voice) utter.voice = voice;
-          if (chunk.emphasize) {
-            utter.rate = Math.max(0.72, base.rate - 0.16);
-            utter.pitch = Math.min(1.25, base.pitch + 0.12);
-            utter.volume = 1;
-          } else {
-            utter.rate = base.rate;
-            utter.pitch = base.pitch;
-            utter.volume = 1;
-          }
-          utter.onend = () => window.setTimeout(done, chunk.emphasize ? 160 : 40);
-          utter.onerror = () => done();
-          speechSynthesis.speak(utter);
-        });
+      const volume = typeof opts?.volume === "number" ? opts.volume : 1;
+      const plain = stripEmphasisMarks(text);
+      const spoken = normalizeSpeakable(plain, { lang, domain });
+      if (!spoken.trim()) {
+        resolve();
+        return;
       }
-      resolve();
+
+      // Estimate duration for progress (~14 chars/sec FR pedagogical)
+      const estMs = Math.max(1800, Math.round((spoken.length / 13.5) * 1000 / base.rate));
+      const started = performance.now();
+      let raf = 0;
+      const onProgress = typeof opts?.onProgress === "function" ? opts.onProgress : null;
+
+      function tick() {
+        if (onProgress) {
+          const t = Math.min(1, (performance.now() - started) / estMs);
+          onProgress(t);
+        }
+        raf = requestAnimationFrame(tick);
+      }
+      if (onProgress) raf = requestAnimationFrame(tick);
+
+      const utter = new SpeechSynthesisUtterance(spoken);
+      utter.lang = lang === "en" ? "en-US" : "fr-FR";
+      if (voice) utter.voice = voice;
+      utter.rate = base.rate;
+      utter.pitch = base.pitch;
+      utter.volume = Math.max(0, Math.min(1, volume));
+      utter.onboundary = () => {
+        if (onProgress) {
+          const t = Math.min(0.98, (performance.now() - started) / estMs);
+          onProgress(t);
+        }
+      };
+      utter.onend = () => {
+        if (raf) cancelAnimationFrame(raf);
+        if (onProgress) onProgress(1);
+        resolve();
+      };
+      utter.onerror = () => {
+        if (raf) cancelAnimationFrame(raf);
+        resolve();
+      };
+      // Avoid cancel→speak race that causes stutter
+      window.setTimeout(() => speechSynthesis.speak(utter), 20);
     });
+  }
+
+  function estimateMs(text, lang, domain) {
+    const plain = stripEmphasisMarks(text || "");
+    const spoken = normalizeSpeakable(plain, { lang: lang || "fr", domain: domain || "code" });
+    const rate = voiceTuning(lang || "fr", domain || "code").rate;
+    return Math.max(1800, Math.round((spoken.length / 13.5) * 1000 / rate));
   }
 
   window.GocodESpeak = {
@@ -201,6 +222,7 @@
     speakIdentifier,
     splitEmphasis,
     stripEmphasisMarks,
-    speakChunks
+    speakFluent,
+    estimateMs
   };
 })();
