@@ -1,5 +1,5 @@
-function L(title, goal, teach, example, guided, solo) {
-  return { title, minutes: 16, goal, teach, example, guided, solo };
+function L(title, goal, teach, example, guided, solo, extra = {}) {
+  return { title, minutes: extra.minutes || 22, goal, teach, example, guided, solo, ...extra };
 }
 function Q(q, choices, answer) {
   return { q, choices, answer };
@@ -33,12 +33,103 @@ export const FINAL = {
   ],
   "py-1": [
     pack(
-      [L("Premier script", "Afficher un message et un calcul.", ["print", "Variable", "Exécution"], "print du total d'une course de taxi.", "Écrivez le script.", "Changez le montant et relancez."), L("Types", "Distinguer texte, entier et décimal.", ["str", "int", "float"], "Le prix est un entier, le nom du client est un texte.", "Créez trois variables.", "Affichez leur type."), L("Demander une valeur", "Lire une saisie et l'utiliser.", ["input", "Conversion", "Affichage"], "Demander la quantité et afficher le total.", "Écrivez la saisie.", "Testez une quantité de 4.")],
+      [
+        L(
+          "Premier script",
+          "Afficher un message et un calcul.",
+          ["print", "Variable", "Exécution"],
+          "On calcule le total d’une course de taxi à Libreville (FCFA) et on l’affiche.",
+          "Écrivez le script avec une variable prix_course et un print du total.",
+          "Changez le montant (ex. 3500 → 5200) et relancez : le nouvel affichage doit suivre.",
+          {
+            explain: "Avant les sites web, on apprend à faire exécuter des instructions précises. print et les variables sont la base de tout script Python utile au quotidien (caisse, devis, suivi).",
+            code: "prix_course = 3500\nprint(\"Total course :\", prix_course, \"FCFA\")\n\n# Variante avec calcul\nprise_en_charge = 500\ndistance_km = 6\nprix_km = 400\ntotal = prise_en_charge + distance_km * prix_km\nprint(\"Total estimé :\", total, \"FCFA\")",
+            steps: [
+              "Ouvrez l’atelier / votre console Python.",
+              "Créez une variable prix_course = 3500.",
+              "Affichez-la avec print et le libellé Total course.",
+              "Ajoutez le calcul prise en charge + km × prix/km, puis réaffichez."
+            ],
+            mistakes: [
+              "Oublier les guillemets autour du texte dans print.",
+              "Écrire Print avec une majuscule (Python est sensible à la casse).",
+              "Changer le montant sans relancer le script."
+            ],
+            success: "Le script affiche un total en FCFA cohérent et change correctement quand vous modifiez les valeurs."
+          }
+        ),
+        L(
+          "Types",
+          "Distinguer texte, entier et décimal.",
+          ["str", "int", "float"],
+          "Le prix est un entier (FCFA), le nom du client est un texte, le taux éventuel est un décimal.",
+          "Créez trois variables : client (str), prix (int), taux (float).",
+          "Affichez leur type avec type(...) pour chacune.",
+          {
+            explain: "Mélanger un prix « 3500 » (texte) avec un calcul provoque des erreurs. Savoir le type évite les bugs dès le premier module.",
+            code: "client = \"Amina\"\nprix = 3500\ntaux = 0.18\n\nprint(client, type(client))\nprint(prix, type(prix))\nprint(taux, type(taux))\n\n# Attention : ceci concatène du texte, ça ne calcule pas\nprint(\"3500\" + \"500\")",
+            steps: [
+              "Déclarez client, prix et taux comme dans l’exemple.",
+              "Affichez type(client), type(prix), type(taux).",
+              "Essayez \"3500\" + \"500\" puis 3500 + 500 : comparez les résultats.",
+              "Corrigez mentalement : pour calculer, il faut des nombres (int/float)."
+            ],
+            mistakes: [
+              "Mettre le prix entre guillemets puis tenter une multiplication.",
+              "Confondre virgule française et point décimal (en Python : 0.18).",
+              "Croire que type() modifie la variable — il informe seulement."
+            ],
+            success: "Vous nommez correctement str / int / float et vous savez pourquoi \"3500\"+\"500\" ≠ 4000."
+          }
+        ),
+        L(
+          "Demander une valeur",
+          "Lire une saisie et l'utiliser.",
+          ["input", "Conversion", "Affichage"],
+          "Demander la quantité d’articles et afficher le total = prix unitaire × quantité.",
+          "Écrivez la saisie avec input, convertissez en int, calculez, affichez.",
+          "Testez une quantité de 4, puis 1, puis une saisie invalide (lettre) pour voir l’erreur.",
+          {
+            explain: "Un vrai outil console interroge l’utilisateur. input renvoie du texte : la conversion int(...) est obligatoire avant tout calcul.",
+            code: "prix_unitaire = 1500\nquantite_texte = input(\"Quantité : \")\nquantite = int(quantite_texte)\ntotal = prix_unitaire * quantite\nprint(\"Total :\", total, \"FCFA\")",
+            steps: [
+              "Fixez un prix_unitaire en FCFA.",
+              "Demandez la quantité avec input.",
+              "Convertissez avec int(...) avant de multiplier.",
+              "Affichez le total, puis retestez avec 4."
+            ],
+            mistakes: [
+              "Multiplier directement le résultat de input sans int().",
+              "Oublier que int(\"abc\") provoque une erreur — c’est normal à ce stade.",
+              "Ne tester qu’une seule valeur."
+            ],
+            success: "Pour une quantité 4 et un prix 1500, le script affiche 6000 FCFA."
+          }
+        )
+      ],
       [Q("print sert à :", ["Afficher", "Créer une page web", "Styler", "Publier"], 0), Q("Un prix entier se stocke en :", ["int", "str seulement", "bool", "list"], 0), Q("input renvoie d'abord :", ["Du texte", "Toujours un entier", "Une liste", "Un booléen"], 0), Q("Après changement du montant, il faut :", ["Relancer le script", "Deviner le résultat", "Effacer la variable", "Fermer Python"], 0)],
       [Q("Une variable sert à :", ["Garder une valeur nommée", "Dessiner", "Créer Git", "Chiffrer"], 0), Q("Le nom du client est :", ["Une chaîne", "Un entier", "Un booléen", "Une boucle"], 0), Q("Pour calculer avec une saisie, on :", ["Convertit le texte en nombre", "Additionne le texte tel quel", "Ignore la saisie", "Efface print"], 0), Q("Le script se vérifie en :", ["L'exécutant", "Le lisant sans jamais lancer", "Le renommant", "Le publiant seulement"], 0), Q("Le livrable est :", ["Un script qui calcule et affiche", "Un fichier vide", "Une saisie non convertie", "Un oral"], 0)]
     ),
     pack(
-      [L("if", "Choisir un message selon une condition.", ["if", "else", "Comparaison"], "Si le montant dépasse 10000, afficher Livraison offerte.", "Écrivez la condition.", "Testez 8000 et 12000."), L("Boucle for", "Répéter une action sur une liste.", ["for", "Liste", "Affichage de chaque élément"], "Afficher trois produits.", "Écrivez la boucle.", "Ajoutez un produit."), L("Boucle while", "Répéter tant qu'une condition reste vraie.", ["Compteur", "Condition d'arrêt", "Pas de boucle infinie"], "Compter de 1 à 5.", "Écrivez la boucle.", "Vérifiez qu'elle s'arrête.")],
+      [
+        L("if", "Choisir un message selon une condition.", ["if", "else", "Comparaison"], "Si le montant dépasse 10000 FCFA, afficher Livraison offerte.", "Écrivez la condition avec if/else.", "Testez 8000 et 12000.", {
+          explain: "Les décisions (livraison offerte, stock, note) se codent avec if/else. Testez toujours un cas vrai et un cas faux.",
+          code: "montant = 12000\nif montant >= 10000:\n    print(\"Livraison offerte\")\nelse:\n    print(\"Livraison : 1500 FCFA\")",
+          steps: ["Fixez montant = 8000 puis exécutez.", "Passez à 12000 et comparez le message.", "Changez le seuil si besoin, retestez les deux cas."],
+          success: "8000 et 12000 affichent deux messages différents, cohérents avec le seuil."
+        }),
+        L("Boucle for", "Répéter une action sur une liste.", ["for", "Liste", "Affichage de chaque élément"], "Afficher trois produits d’un petit stock.", "Écrivez la boucle for.", "Ajoutez un quatrième produit et relancez.", {
+          explain: "Dès que vous avez plusieurs articles, for évite le copier-coller et prépare les listes de caisse ou d’inventaire.",
+          code: "produits = [\"Riz\", \"Huile\", \"Savon\"]\nfor nom in produits:\n    print(\"-\" , nom)",
+          success: "La boucle affiche chaque produit ; un produit ajouté apparaît après relance."
+        }),
+        L("Boucle while", "Répéter tant qu'une condition reste vraie.", ["Compteur", "Condition d'arrêt", "Pas de boucle infinie"], "Compter de 1 à 5 avec while.", "Écrivez la boucle avec un compteur.", "Vérifiez qu'elle s'arrête bien à 5.", {
+          explain: "while sert quand on ne connaît pas à l’avance le nombre exact de tours — mais le compteur doit avancer, sinon boucle infinie.",
+          code: "n = 1\nwhile n <= 5:\n    print(n)\n    n = n + 1",
+          mistakes: ["Oublier n = n + 1 (boucle infinie).", "Écrire while n = 5 au lieu de while n <= 5.", "Commencer à 0 sans adapter la condition."],
+          success: "Les nombres 1 à 5 s’affichent, puis le programme s’arrête."
+        })
+      ],
       [Q("else s'exécute si :", ["La condition est fausse", "La condition est vraie", "Toujours", "Jamais"], 0), Q("for sert à :", ["Parcourir une liste", "Créer un fichier HTML", "Styler", "Publier"], 0), Q("while continue tant que :", ["La condition est vraie", "La liste est vide", "Le script est fermé", "print est absent"], 0), Q("Une boucle infinie est :", ["Une erreur à éviter", "Souhaitée", "Obligatoire", "Un type"], 0)],
       [Q("12000 avec un seuil à 10000 doit afficher :", ["Livraison offerte", "Rien", "Une erreur", "Le seuil"], 0), Q("Ajouter un produit à la liste doit :", ["L'afficher dans la boucle", "Casser la boucle", "Être impossible", "Changer le type"], 0), Q("Le compteur de while doit :", ["Avancer vers l'arrêt", "Rester fixe", "Disparaître", "Devenir du texte"], 0), Q("On teste une condition avec :", ["Une valeur vraie et une valeur fausse", "Une seule valeur", "Aucune exécution", "Un commentaire"], 0), Q("Le livrable est :", ["Condition et boucles testées", "Une boucle sans arrêt", "Un if non testé", "Un oral"], 0)]
     ),

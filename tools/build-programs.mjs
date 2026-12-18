@@ -82,20 +82,106 @@ function escapeHtml(value) {
     .replace(/>/g, "&gt;");
 }
 
-function lessonHtml(course, moduleTitle, lesson, moduleIndex, lessonIndex) {
-  const points = lesson.teach.map((item) => "<li>" + escapeHtml(item) + "</li>").join("");
-  const projectNote = moduleIndex === course.modulesOutline.length - 1 && lessonIndex === 2
-    ? "<p><strong>Projet du niveau :</strong> " + escapeHtml(course.project) + "</p>"
-    : "";
+function teachDetail(item) {
+  const tip = {
+    print: "affiche un résultat dans la console — c’est votre premier feedback.",
+    Variable: "donne un nom clair à une valeur pour la réutiliser.",
+    Exécution: "lance le script pour vérifier le résultat réel, pas seulement le texte.",
+    str: "texte entre guillemets : noms, messages, codes.",
+    int: "nombre entier : prix en FCFA sans centimes, quantités.",
+    float: "nombre décimal : taux, moyennes, mesures.",
+    input: "lit ce que l’utilisateur tape — toujours d’abord du texte.",
+    Conversion: "transforme une saisie texte en nombre avant de calculer.",
+    Affichage: "montre le résultat pour que l’utilisateur comprenne.",
+    if: "exécute un bloc seulement si la condition est vraie.",
+    else: "gère le cas contraire — obligatoire dès qu’il y a deux issues.",
+    Comparaison: "utilise ==, !=, <, >, <=, >= avec des valeurs du même type.",
+    for: "parcourt une liste ou une plage connue à l’avance.",
+    while: "répète tant qu’une condition reste vraie — pensez à l’arrêt.",
+    def: "déclare une fonction réutilisable.",
+    Paramètre: "valeur reçue par la fonction à l’appel.",
+    return: "renvoie un résultat utilisable ailleurs dans le programme.",
+    append: "ajoute un élément à la fin d’une liste.",
+    Liste: "collection ordonnée d’éléments indexés à partir de 0."
+  };
+  const extra = tip[item] || "retenez ce point, puis retrouvez-le dans l’exemple et l’exercice.";
+  return "<li><strong>" + escapeHtml(item) + "</strong> — " + escapeHtml(extra) + "</li>";
+}
+
+function defaultMistakes(lesson) {
+  if (Array.isArray(lesson.mistakes) && lesson.mistakes.length) return lesson.mistakes;
   return [
-    "<p><strong>Objectif :</strong> " + escapeHtml(lesson.goal) + "</p>",
-    "<p>Cette leçon fait partie du module « " + escapeHtml(moduleTitle) + " ». Lisez d'abord l'idée, puis faites l'exemple avant l'exercice.</p>",
-    "<ul>" + points + "</ul>",
-    "<p><strong>Exemple :</strong> " + escapeHtml(lesson.example) + "</p>",
-    "<p><strong>Exercice guidé :</strong> " + escapeHtml(lesson.guided) + "</p>",
-    "<p><strong>À vous :</strong> " + escapeHtml(lesson.solo) + "</p>",
-    "<p><strong>Suivi :</strong> notez ce que vous avez réussi, puis la question encore floue. L'école voit la leçon terminée.</p>",
-    projectNote
+    "Coder sans relire l’objectif ni l’exemple.",
+    "Modifier une valeur sans relancer le script.",
+    "Mélanger texte et nombre sans conversion (surtout avec input)."
+  ];
+}
+
+function lessonHtml(course, moduleTitle, lesson, moduleIndex, lessonIndex) {
+  const points = lesson.teach.map(teachDetail).join("");
+  const why = lesson.explain
+    || ("Cette leçon du module « " + moduleTitle + " » vous prépare au projet « " + course.project + " ». Travaillez avec des cas concrets (prix en FCFA, quantités, messages clairs) comme en situation réelle.");
+  const codeBlock = lesson.code
+    ? "<pre><code>" + escapeHtml(lesson.code).replace(/\n/g, "\n") + "</code></pre>"
+    : "";
+  const exampleBlock = codeBlock
+    || ("<p>" + escapeHtml(lesson.example) + "</p>");
+  const stepItems = (lesson.steps && lesson.steps.length
+    ? lesson.steps
+    : [
+      "Lisez l’objectif et les notions clés ci-dessus.",
+      "Reproduisez l’exemple, puis exécutez pour voir le résultat.",
+      lesson.guided,
+      "Ensuite : " + lesson.solo
+    ]).map((item, i) => "<li><strong>Étape " + (i + 1) + ".</strong> " + escapeHtml(item) + "</li>").join("");
+  const mistakes = defaultMistakes(lesson).map((item) => "<li>" + escapeHtml(item) + "</li>").join("");
+  const projectNote = moduleIndex === course.modulesOutline.length - 1 && lessonIndex === 2
+    ? "<p class=\"lesson-callout\"><strong>Projet du niveau :</strong> " + escapeHtml(course.project) + "</p>"
+    : "";
+  const success = lesson.success
+    || "Vous savez expliquer l’objectif, exécuter l’exemple, et produire le résultat demandé sans recopier à l’aveugle.";
+
+  return [
+    "<section class=\"lesson-block\">",
+    "<h2>Objectif</h2>",
+    "<p>" + escapeHtml(lesson.goal) + "</p>",
+    "<p class=\"lesson-meta\">Module « " + escapeHtml(moduleTitle) + " » · " + escapeHtml(String(lesson.minutes || 20)) + " min de travail actif</p>",
+    "</section>",
+    "<section class=\"lesson-block\">",
+    "<h2>Pourquoi c’est important</h2>",
+    "<p>" + escapeHtml(why) + "</p>",
+    "</section>",
+    "<section class=\"lesson-block\">",
+    "<h2>Notions à maîtriser</h2>",
+    "<ul class=\"lesson-teach\">" + points + "</ul>",
+    "</section>",
+    "<section class=\"lesson-block\">",
+    "<h2>Exemple commenté</h2>",
+    exampleBlock,
+    lesson.code ? "<p><strong>Ce que fait cet exemple :</strong> " + escapeHtml(lesson.example) + "</p>" : "",
+    "</section>",
+    "<section class=\"lesson-block\">",
+    "<h2>Exercice guidé (pas à pas)</h2>",
+    "<ol class=\"lesson-steps\">" + stepItems + "</ol>",
+    "</section>",
+    "<section class=\"lesson-block\">",
+    "<h2>À vous</h2>",
+    "<p>" + escapeHtml(lesson.solo) + "</p>",
+    "<p><strong>Critère de réussite :</strong> " + escapeHtml(success) + "</p>",
+    "</section>",
+    "<section class=\"lesson-block\">",
+    "<h2>Erreurs fréquentes</h2>",
+    "<ul>" + mistakes + "</ul>",
+    "</section>",
+    "<section class=\"lesson-block\">",
+    "<h2>Avant de marquer terminé</h2>",
+    "<ul>",
+    "<li>J’ai exécuté l’exemple et compris le résultat.</li>",
+    "<li>J’ai fait l’exercice guidé sans sauter d’étape.</li>",
+    "<li>J’ai noté ce qui est clair et ce qui reste flou pour l’école.</li>",
+    "</ul>",
+    projectNote,
+    "</section>"
   ].join("");
 }
 
