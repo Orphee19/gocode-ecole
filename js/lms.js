@@ -551,7 +551,7 @@
               <p>${caps.body || caps.lessonBody || ""}</p>
             </div>
           </div>
-          <video id="lesson-intro-player" controls playsinline preload="metadata" muted poster="${window.GOCODE_VIDEOS.mascot()}">
+          <video id="lesson-intro-player" playsinline preload="metadata" muted loop poster="${window.GOCODE_VIDEOS.mascot()}">
             <source src="${videoSrc}" type="video/mp4">
           </video>
         </figure>`
