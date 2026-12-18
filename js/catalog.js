@@ -45,7 +45,7 @@
           <p class="course-summary"></p>
           <div class="course-actions">
             <a class="course-link" href="${programHref}">Voir le programme <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-primary btn-sm" href="${startHref}">3 leçons gratuites</a>
+            <a class="btn btn-primary btn-sm" href="${startHref}">Commencer les 3 leçons gratuites</a>
           </div>
         </div>
       `;
