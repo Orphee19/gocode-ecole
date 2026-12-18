@@ -49,10 +49,10 @@ wrangler d1 migrations apply gocode-db --remote
 2. Ajoute :
    - `CLOUDFLARE_API_TOKEN` = token étape 4
    - `CLOUDFLARE_ACCOUNT_ID` = ID compte (Workers & Pages → overview, sidebar droite)
-   - `JWT_SECRET` = longue chaîne aléatoire (ex. 32+ caractères)
+   - `JWT_SECRET` = longue chaîne aléatoire (ex. 32+ caractères) — **obligatoire**
    - `BREVO_API_KEY` = clé API Brevo (optionnelle au départ ; sans elle l’inscription est enregistrée mais l’e-mail ne part pas)
-   - `MONTHLY_UNLOCK_CODE` = code mensuel, jamais affiché sur le site
    - `BACKUP_KEY` = clé de chiffrement des sauvegardes D1
+   - Plus de `MONTHLY_UNLOCK_CODE` partagé : chaque élève a un code `MU-…` en base (visible admin / WhatsApp)
 3. Sur le Worker `gocode-api` : **Settings** → **Variables and Secrets** → ajoute `BREVO_API_KEY` en **Secret** (jamais dans le JavaScript du site).
 4. Dans Brevo, vérifie l’expéditeur `gocode21@gmail.com` (ou le domaine mail de l’école).
 5. Pousse sur `main` : le workflow `.github/workflows/deploy.yml` doit tourner. Si le secret GitHub `BREVO_API_KEY` est présent, le déploiement le recopie aussi sur le Worker.
@@ -60,7 +60,8 @@ wrangler d1 migrations apply gocode-db --remote
 ### Vérification rapide
 
 - Site Pages : `https://<projet>.pages.dev`
-- API : après deploy Worker, `https://gocode-api.<compte>.workers.dev/api/health` → `{"ok":true}`
+- API : `https://gocode-api.<compte>.workers.dev/api/health` → `ok`, `auth.jwtReady`, `mail.sendReady`
+- Smoke : `node tools/smoke-prod.mjs`
 
 ### Couper GitHub Pages (seulement à la fin)
 

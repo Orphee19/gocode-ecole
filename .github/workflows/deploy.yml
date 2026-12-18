@@ -20,7 +20,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
       BREVO_INBOUND_SECRET: ${{ secrets.BREVO_INBOUND_SECRET }}
-      MONTHLY_UNLOCK_CODE: ${{ secrets.MONTHLY_UNLOCK_CODE }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
     steps:
       - name: Checkout
@@ -63,6 +63,7 @@ jobs:
           test -f migrations/0004_mail.sql
           test -f migrations/0005_security.sql
           test -f migrations/0006_followup.sql
+          test -f migrations/0007_paid_tracks.sql
           node --check js/messages.js
           node tools/check-public-secrets.mjs
           # Contrôles frontend critiques
@@ -106,18 +107,18 @@ jobs:
             echo "⚠️  Worker non déployé : configure d'abord D1 (database_id) dans wrangler.toml"
             exit 0
           fi
-          if [ -z "$MONTHLY_UNLOCK_CODE" ]; then
-            echo "::error::Secret GitHub MONTHLY_UNLOCK_CODE absent. Le code mensuel ne doit plus être public."
+          if [ -z "$JWT_SECRET" ]; then
+            echo "::error::Secret GitHub JWT_SECRET absent. Sans lui, login et inscriptions cassent."
             exit 1
           fi
           wrangler deploy
+          printf '%s' "$JWT_SECRET" | wrangler secret put JWT_SECRET
           if [ -n "$BREVO_API_KEY" ]; then
             printf '%s' "$BREVO_API_KEY" | wrangler secret put BREVO_API_KEY
           fi
           if [ -n "$BREVO_INBOUND_SECRET" ]; then
             printf '%s' "$BREVO_INBOUND_SECRET" | wrangler secret put BREVO_INBOUND_SECRET
           fi
-          printf '%s' "$MONTHLY_UNLOCK_CODE" | wrangler secret put MONTHLY_UNLOCK_CODE
 
       - name: Déployer Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

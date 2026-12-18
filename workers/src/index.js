@@ -30,16 +30,19 @@ import {
   canAccessLesson,
   canAccessPremium,
   awardBadges,
-    hasCourseBadge,
-    certificateCode,
-    scoreAnswers,
-    randomAccessCode,
-    ensureLearner,
-    followUp,
-    mapInscription,
-    moduleProgress,
-    safeNiveau
-  } from "./lib/lms.js";
+  hasCourseBadge,
+  certificateCode,
+  scoreAnswers,
+  randomAccessCode,
+  randomUnlockCode,
+  ensureLearner,
+  ensureUnlockCode,
+  grantPaidTrack,
+  followUp,
+  mapInscription,
+  moduleProgress,
+  safeNiveau
+} from "./lib/lms.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -54,7 +57,14 @@ export default {
     try {
       // --- Santé ---
       if (url.pathname === "/api/health" && request.method === "GET") {
-        return json({ ok: true, service: "gocode-api", ts: new Date().toISOString() }, env);
+        return json({
+          ok: true,
+          service: "gocode-api",
+          env: env.APP_ENV || "production",
+          auth: { jwtReady: !!String(env.JWT_SECRET || "").trim() },
+          mail: { sendReady: !!String(env.BREVO_API_KEY || "").trim() },
+          ts: new Date().toISOString()
+        }, env);
       }
 
       // --- Auth : connexion ---
@@ -601,15 +611,17 @@ async function saveLmsProgress(user, request, env) {
     const moduleId = clean(body.moduleId, 40);
     const lessonId = clean(body.lessonId, 40);
     if (!canAccessLesson(row, moduleId, lessonId)) {
-      return error("Cette leçon est réservée après le paiement du mois", 403, env);
+      return error("Cette leçon est réservée après le paiement de cette formation", 403, env);
     }
     const current = moduleProgress(progress, moduleId);
     if (!current.lessonsDone.includes(lessonId)) current.lessonsDone.push(lessonId);
     progress[moduleId] = current;
   }
 
-  if (body.action === "lab" || body.action === "practice") {
-    if (body.action === "lab" && !canAccessPremium(row)) return error("Labs réservés après le paiement du mois", 403, env);
+    if (body.action === "lab" || body.action === "practice") {
+    if (body.action === "lab" && !canAccessPremium(row, row.niveau)) {
+      return error("Labs réservés après le paiement de cette formation", 403, env);
+    }
     const moduleId = clean(body.moduleId, 40);
     const labId = clean(body.labId, 40);
     const score = Math.max(0, Math.min(100, Number(body.score) || 0));
@@ -676,7 +688,9 @@ async function postLearnerMessage(user, request, env) {
 async function submitLmsQuiz(user, request, env) {
   const row = await getLearner(env, user.id);
   if (!row) return error("Apprenant introuvable", 404, env);
-  if (!canAccessPremium(row)) return error("QCM réservé après le paiement du mois", 403, env);
+  if (!canAccessPremium(row, row.niveau)) {
+    return error("QCM réservé après le paiement de cette formation", 403, env);
+  }
 
   const body = await readJson(request);
   const moduleId = clean(body.moduleId, 40);
@@ -742,21 +756,24 @@ async function downloadCertificate(user, env) {
 async function unlockMonth(user, request, env) {
   const row = await getLearner(env, user.id);
   if (!row) return error("Apprenant introuvable", 404, env);
+  await ensureUnlockCode(env, row);
+  const refreshedCode = await getLearner(env, row.code);
   const body = await readJson(request);
   const limitKey = "unlock:" + clientIp(request);
   await assertNotLocked(env, limitKey);
   const code = normalizeCode(body.code);
-  const monthly = normalizeCode(env.MONTHLY_UNLOCK_CODE || "");
-  if (!monthly) return error("Code mensuel non configuré", 503, env);
-  if (code !== monthly) {
+  const personal = normalizeCode(refreshedCode.monthly_unlock_code || "");
+  if (!personal || code !== personal) {
     await recordFailure(env, limitKey, 8);
-    return error("Code invalide", 401, env);
+    return error("Code invalide. Utilisez le code personnel reçu après paiement.", 401, env);
   }
   await clearFailures(env, limitKey);
-  row.paid_month = 1;
-  row.access = "paid";
-  await saveLearner(env, row);
-  const refreshed = await getLearner(env, row.code);
+  const courseId = safeNiveau(clean(body.courseId, 40) || refreshedCode.niveau);
+  grantPaidTrack(refreshedCode, courseId);
+  // Rotation : le code ne peut plus être réutilisé pour une autre formation.
+  refreshedCode.monthly_unlock_code = randomUnlockCode();
+  await saveLearner(env, refreshedCode);
+  const refreshed = await getLearner(env, refreshedCode.code);
   return json({ learner: publicLearner(refreshed) }, env);
 }
 
@@ -766,12 +783,25 @@ async function listInscriptions(env) {
             learners.progress_json AS learner_progress,
             learners.paid_month AS learner_paid,
             learners.access AS learner_access,
-            learners.niveau AS learner_niveau
+            learners.niveau AS learner_niveau,
+            learners.paid_tracks_json AS learner_paid_tracks,
+            learners.monthly_unlock_code AS learner_unlock_code
      FROM inscriptions
      LEFT JOIN learners ON learners.code = inscriptions.access_code
      ORDER BY inscriptions.created_at DESC`
   ).all();
-  return json({ students: (results || []).map(mapInscription) }, env);
+  const students = [];
+  for (const row of results || []) {
+    if (row.access_code && !row.learner_unlock_code) {
+      const learner = await getLearner(env, row.access_code);
+      if (learner) {
+        await ensureUnlockCode(env, learner);
+        row.learner_unlock_code = (await getLearner(env, row.access_code))?.monthly_unlock_code || null;
+      }
+    }
+    students.push(mapInscription(row));
+  }
+  return json({ students }, env);
 }
 
 async function upsertInscription(id, request, env) {
@@ -820,14 +850,25 @@ async function upsertInscription(id, request, env) {
       niveau: fields.niveau,
       inscriptionId: id
     });
-    if (fields.statut === "actif" || fields.statut === "paiement") {
-      learner.paid_month = fields.statut === "actif" ? 1 : learner.paid_month;
-      learner.niveau = fields.niveau;
-      learner.name = (fields.prenom + " " + fields.nom).trim();
-      await saveLearner(env, learner);
+    learner.niveau = fields.niveau;
+    learner.name = (fields.prenom + " " + fields.nom).trim();
+    if (fields.statut === "actif") {
+      grantPaidTrack(learner, fields.niveau);
     }
+    await saveLearner(env, learner);
   }
 
-  const row = await env.DB.prepare("SELECT * FROM inscriptions WHERE id = ?").bind(id).first();
+  const row = await env.DB.prepare(
+    `SELECT inscriptions.*,
+            learners.progress_json AS learner_progress,
+            learners.paid_month AS learner_paid,
+            learners.access AS learner_access,
+            learners.niveau AS learner_niveau,
+            learners.paid_tracks_json AS learner_paid_tracks,
+            learners.monthly_unlock_code AS learner_unlock_code
+     FROM inscriptions
+     LEFT JOIN learners ON learners.code = inscriptions.access_code
+     WHERE inscriptions.id = ?`
+  ).bind(id).first();
   return json({ student: mapInscription(row) }, env, request.method === "POST" ? 201 : 200);
 }
