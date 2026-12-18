@@ -13,9 +13,13 @@
         ? "https://gocode-api-preview.orpheengouessi0810.workers.dev"
         : "https://gocode-api.orpheengouessi0810.workers.dev",
     email: "gocode21@gmail.com",
-    // Numéro école non affiché sur le site (envoyé par e-mail après inscription).
+    // WhatsApp école : affiché en Contact (texte / tel:), jamais en lien wa.me.
+    // Remplir les deux dès que le numéro dédié est prêt.
+    whatsappDisplay: "",
+    whatsappTel: "",
     phoneDisplay: "",
     phoneTel: "",
+    softLaunchSeats: 10,
     freeLessonsPerCourse: 3,
     prices: {
       inscription: 10000,

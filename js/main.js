@@ -14,18 +14,43 @@
   });
 
   if (window.GOCODE) {
+    const waDisplay = String(GOCODE.whatsappDisplay || GOCODE.phoneDisplay || "").trim();
+    const waTel = String(GOCODE.whatsappTel || GOCODE.phoneTel || "").trim();
+    const hasWhatsapp = !!(waDisplay && waTel);
+
     document.querySelectorAll("[data-bind='email']").forEach((node) => {
       node.textContent = GOCODE.email;
       if (node.tagName === "A") node.href = "mailto:" + GOCODE.email;
     });
-    document.querySelectorAll("[data-bind='phone']").forEach((node) => {
-      // Pas de numéro public : retirer tout lien téléphone restant.
-      if (!GOCODE.phoneDisplay || !GOCODE.phoneTel) {
+
+    document.querySelectorAll("[data-bind='whatsapp']").forEach((node) => {
+      if (!hasWhatsapp) {
         node.remove();
         return;
       }
-      node.textContent = GOCODE.phoneDisplay;
-      if (node.tagName === "A") node.href = "tel:" + GOCODE.phoneTel;
+      node.textContent = waDisplay;
+      if (node.tagName === "A") node.href = "tel:" + waTel;
+    });
+
+    document.querySelectorAll("[data-bind-wa]").forEach((node) => {
+      node.hidden = !hasWhatsapp;
+    });
+    document.querySelectorAll("[data-bind-wa-fallback]").forEach((node) => {
+      node.hidden = hasWhatsapp;
+    });
+
+    document.querySelectorAll("[data-bind='phone']").forEach((node) => {
+      if (!hasWhatsapp) {
+        node.remove();
+        return;
+      }
+      node.textContent = waDisplay;
+      if (node.tagName === "A") node.href = "tel:" + waTel;
+    });
+
+    document.querySelectorAll("[data-bind='seats']").forEach((node) => {
+      const seats = Number(GOCODE.softLaunchSeats) || 10;
+      node.textContent = String(seats);
     });
   }
 

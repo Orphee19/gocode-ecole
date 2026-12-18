@@ -65,8 +65,8 @@
         ${monthly ? `<p><strong>Mensualité : ${monthly}</strong>${meta?.title ? " · " + meta.title : ""}</p>` : ""}
         <p>Le paiement ouvre uniquement « ${meta?.title || "cette formation"} », pas les autres parcours du catalogue.</p>
         <p>En terminant tous les modules et le projet, vous obtenez « ${badgeName} » et une attestation PDF téléchargeable.</p>
-        <p>1. Payez par WhatsApp (numéro envoyé par l’école).</p>
-        <p>2. Entrez le <strong>code personnel</strong> reçu après paiement (unique à votre compte).</p>
+        <p>1. Réglez le mois via le <a href="../index.html#contact">WhatsApp école</a> (paiements &amp; suivi — numéro en Contact).</p>
+        <p>2. Entrez le <strong>code personnel</strong> reçu après confirmation (unique à votre compte, pour cette formation).</p>
         <form id="unlock-month-form" class="advise-form" style="max-width:420px;margin-top:16px">
           <label class="field">
             <span>Code de déblocage personnel</span>
@@ -77,7 +77,7 @@
         </form>
         <div class="hero-actions" style="margin-top:14px">
           <a class="btn btn-ghost" href="messages.html">Écrire à l’école</a>
-          <a class="btn btn-ghost" href="index.html">Retour à mes cours</a>
+          <a class="btn btn-ghost" href="../index.html#contact">Voir le contact</a>
         </div>
       </div>
     `;

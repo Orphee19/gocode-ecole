@@ -45,7 +45,12 @@
     <div class="container footer-grid">
       <div><h2>GocodE</h2><p>École en ligne multi-parcours. Pratique, projets et badges.</p></div>
       <div><h2>Formation</h2><ul><li><a href="index.html#formations">Formations</a></li><li><a href="tarifs.html">Tarifs</a></li><li><a href="cours/index.html">Mes cours</a></li><li><a href="inscription.html">Inscription</a></li></ul></div>
-      <div><h2>Contact</h2><p><a data-bind="email" href="mailto:gocode21@gmail.com">gocode21@gmail.com</a></p><p>Paiement : WhatsApp communiqué par e-mail.</p></div>
+      <div>
+        <h2>Contact</h2>
+        <p><a data-bind="email" href="mailto:gocode21@gmail.com">gocode21@gmail.com</a></p>
+        <p data-bind-wa>WhatsApp école : <a data-bind="whatsapp" href="tel:"></a><br><small>Paiements &amp; suivi des cours</small></p>
+        <p data-bind-wa-fallback>WhatsApp : confirmé à l’inscription · <a href="index.html#contact">Voir Contact</a></p>
+      </div>
     </div>
     <div class="container legal"><span>© <span data-year>2026</span> GocodE.</span><a href="admin.html">Espace école</a></div>
   </footer>

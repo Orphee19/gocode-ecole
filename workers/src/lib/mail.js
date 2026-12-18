@@ -346,7 +346,7 @@ export async function sendInscriptionMail(env, inscription, accessCode) {
     Téléphone : ${htmlEscape(inscription.telephone || "-")}<br>
     Code d'accès : <strong>${htmlEscape(accessCode)}</strong></p>
     <p>${htmlEscape(feeLine)}<br>${htmlEscape(courseLine)}${monthLine ? "<br>" + htmlEscape(monthLine) : ""}</p>
-    <p>Le ticket PDF est joint, avec le logo GocodE. Le numéro WhatsApp de paiement vous sera envoyé ensuite.</p>
+    <p>Le ticket PDF est joint, avec le logo GocodE. Les 3 premières leçons sont ouvertes. Pour le règlement du mois et le suivi des cours, utilisez le WhatsApp école indiqué sur la page Contact du site (paiements FCFA &amp; suivi — pas de paiement automatisé en ligne).</p>
   `;
 
   const school = schoolEmail(env);
