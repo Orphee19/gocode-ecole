@@ -1069,6 +1069,12 @@ h1, h2, h3 {
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
+.contact-value-secondary {
+  margin-top: -6px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
 .contact-value a { color: var(--ink); text-decoration: none; }
 .contact-value a:hover { color: var(--red); }
 .contact-card p { margin: 0; color: var(--ink-soft); }

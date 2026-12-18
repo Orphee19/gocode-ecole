@@ -14,11 +14,10 @@
         : "https://gocode-api.orpheengouessi0810.workers.dev",
     email: "gocode21@gmail.com",
     // WhatsApp école : affiché en Contact (texte / tel:), jamais en lien wa.me.
-    // Remplir les deux dès que le numéro dédié est prêt.
-    whatsappDisplay: "",
-    whatsappTel: "",
-    phoneDisplay: "",
-    phoneTel: "",
+    whatsappDisplay: "+241 06 60 80 178",
+    whatsappTel: "+241066080178",
+    phoneDisplay: "+241 07 74 26 365",
+    phoneTel: "+241077426365",
     softLaunchSeats: 10,
     freeLessonsPerCourse: 3,
     prices: {
