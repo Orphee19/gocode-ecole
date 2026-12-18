@@ -348,44 +348,25 @@
     }
     function fillWelcomeVideo() {
       const welcome = document.getElementById("welcome-video");
-      const welcomePlayer = document.getElementById("welcome-player");
+      const boardHost = document.getElementById("welcome-board");
       const welcomeMascot = document.getElementById("welcome-mascot");
-      if (!welcome || !welcomePlayer || !window.GOCODE_VIDEOS) return;
-      const src = GOCODE_VIDEOS.welcome();
-      const poster = GOCODE_VIDEOS.mascot();
+      if (!welcome || !boardHost) return;
       const caps = window.GocodEVoice?.captionsFor?.("welcome")
-        || GOCODE_VIDEOS.captions?.()
+        || window.GOCODE_VIDEOS?.captions?.()
         || {};
       const title = welcome.querySelector(".eyebrow");
       const body = welcome.querySelector(".lesson-video-head p:not(.eyebrow)");
       if (title) title.textContent = caps.title || caps.welcomeTitle || title.textContent;
-      if (body) body.textContent = caps.body || caps.welcomeBody || body.textContent;
-      if (welcomeMascot) welcomeMascot.src = poster;
-      welcomePlayer.poster = poster;
-      welcomePlayer.muted = true;
-      welcomePlayer.defaultMuted = true;
-      welcomePlayer.replaceChildren();
-      const source = document.createElement("source");
-      source.src = src;
-      source.type = "video/mp4";
-      welcomePlayer.append(source);
-      welcomePlayer.load();
-      if (window.GocodEVoice?.bindPlayer) {
-        GocodEVoice.bindPlayer(welcomePlayer, { kind: "welcome" });
+      if (body) body.textContent = caps.body || caps.welcomeBody || "Écoute l’explication : la mascotte guide, les schémas avancent avec la voix.";
+      if (welcomeMascot && window.GOCODE_VIDEOS?.mascot) welcomeMascot.src = GOCODE_VIDEOS.mascot();
+      if (window.GocodEBoard?.mount) {
+        GocodEBoard.mount(boardHost, { kind: "welcome" });
       }
       welcome.hidden = false;
     }
     fillWelcomeVideo();
     document.addEventListener("gocode:lang", fillWelcomeVideo);
-    document.addEventListener("gocode:voice", () => {
-      const welcome = document.getElementById("welcome-video");
-      if (!welcome || welcome.hidden) return;
-      const caps = window.GocodEVoice?.captionsFor?.("welcome") || {};
-      const title = welcome.querySelector(".eyebrow");
-      const body = welcome.querySelector(".lesson-video-head p:not(.eyebrow)");
-      if (title && caps.title) title.textContent = caps.title;
-      if (body && caps.body) body.textContent = caps.body;
-    });
+    document.addEventListener("gocode:voice", fillWelcomeVideo);
     if (!list) return;
     list.replaceChildren();
     course.modules.forEach((module, index) => {
@@ -538,24 +519,19 @@
       bindUnlockForm(root);
       return;
     }
-    const videoSrc = window.GOCODE_VIDEOS?.forLesson?.(course, module.id, lesson.id) || "";
     const caps = window.GocodEVoice?.captionsFor?.("lesson")
       || window.GOCODE_VIDEOS?.captions?.()
       || {};
-    const videoBlock = videoSrc
-      ? `<figure class="lesson-video panel">
+    const videoBlock = `<figure class="lesson-video panel">
           <div class="lesson-video-head">
-            <img src="${window.GOCODE_VIDEOS.mascot()}" alt="" width="56" height="56" loading="lazy">
+            <img src="${window.GOCODE_VIDEOS?.mascot?.() || ""}" alt="" width="56" height="56" loading="lazy">
             <div>
-              <p class="eyebrow">${caps.title || caps.lessonTitle || "GocodE"}</p>
-              <p>${caps.body || caps.lessonBody || ""}</p>
+              <p class="eyebrow">${caps.title || caps.lessonTitle || "Prof GocodE"}</p>
+              <p>${caps.body || "La mascotte explique à gauche ; les schémas changent avec chaque phrase."}</p>
             </div>
           </div>
-          <video id="lesson-intro-player" playsinline preload="metadata" muted loop poster="${window.GOCODE_VIDEOS.mascot()}">
-            <source src="${videoSrc}" type="video/mp4">
-          </video>
-        </figure>`
-      : "";
+          <div id="lesson-board" class="lesson-board-mount"></div>
+        </figure>`;
     root.innerHTML = `
       <p class="eyebrow">${module.title}</p>
       <h1>${lesson.title}</h1>
@@ -568,9 +544,13 @@
       </div>
       <p id="lesson-status" class="note" hidden></p>
     `;
-    const lessonPlayer = document.getElementById("lesson-intro-player");
-    if (lessonPlayer && window.GocodEVoice?.bindPlayer) {
-      GocodEVoice.bindPlayer(lessonPlayer, { kind: "lesson" });
+    const boardHost = document.getElementById("lesson-board");
+    if (boardHost && window.GocodEBoard?.mount) {
+      GocodEBoard.mount(boardHost, { kind: "lesson", lesson });
+    }
+    const bodyEl = root.querySelector(".lesson-body");
+    if (bodyEl && window.GocodEGlossary?.enhance) {
+      GocodEGlossary.enhance(bodyEl);
     }
     document.getElementById("mark-done").addEventListener("click", async () => {
       const status = document.getElementById("lesson-status");
