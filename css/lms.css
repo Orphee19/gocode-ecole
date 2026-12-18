@@ -590,6 +590,52 @@
   border-radius: 12px;
 }
 
+.lesson-ask {
+  margin: 18px 0 8px;
+  display: grid;
+  gap: 10px;
+}
+.lesson-ask h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+.lesson-ask-lede {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.lesson-ask-thread {
+  display: grid;
+  gap: 8px;
+  max-height: 280px;
+  overflow: auto;
+  padding: 4px 0;
+}
+.lesson-ask-item {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.lesson-ask-item.is-school {
+  background: #f4f7fb;
+  border-color: #d7e2ef;
+}
+.lesson-ask-item strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+}
+.lesson-ask-item p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.lesson-ask-form {
+  display: grid;
+  gap: 10px;
+}
+
 .lesson-body {
   margin: 18px 0;
   line-height: 1.65;

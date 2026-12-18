@@ -668,7 +668,7 @@ async function listLearnerInbox(user, env) {
   const inscription = await inscriptionForLearner(env, learner);
   return json({
     messages: await listLearnerMessages(env, learner, inscription),
-    canWrite: !!inscription?.email
+    canWrite: true
   }, env);
 }
 
@@ -679,9 +679,13 @@ async function postLearnerMessage(user, request, env) {
   await assertNotLocked(env, limitKey);
   await recordFailure(env, limitKey, 12);
   const inscription = await inscriptionForLearner(env, learner);
-  if (!inscription) return error("Aucune fiche n'est liée à ce compte.", 400, env);
   const body = await readJson(request);
-  const result = await sendLearnerMessage(env, learner, inscription, body.body);
+  const result = await sendLearnerMessage(env, learner, inscription, body.body, {
+    lessonTitle: body.lessonTitle,
+    moduleTitle: body.moduleTitle,
+    courseTitle: body.courseTitle,
+    instantReply: body.instantReply
+  });
   return json(result, env, 201);
 }
 

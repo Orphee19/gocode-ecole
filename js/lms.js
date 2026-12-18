@@ -538,6 +538,20 @@
       <p class="lede">${lesson.minutes} minutes de lecture active.</p>
       ${videoBlock}
       <article class="lesson-body panel">${lesson.content}</article>
+      <section class="lesson-ask panel" aria-label="Questions sur cette leçon">
+        <p class="eyebrow">Aide sur cette leçon</p>
+        <h2>Une question ? Posez-la ici</h2>
+        <p class="lesson-ask-lede">Ce qui reste flou se note ici — pas dans un carnet à côté. Vous avez une réponse immédiate, et l’école reçoit le fil dans Messages.</p>
+        <div id="lesson-ask-thread" class="lesson-ask-thread" aria-live="polite"></div>
+        <form id="lesson-ask-form" class="lesson-ask-form">
+          <label class="field">
+            <span>Votre question sur « ${lesson.title} »</span>
+            <textarea name="question" rows="3" required maxlength="2000" placeholder="Ex. Je ne comprends pas pourquoi print affiche None, ou l’étape 2 de l’exercice guidé…"></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Envoyer ma question</button>
+          <p id="lesson-ask-status" class="form-status" hidden></p>
+        </form>
+      </section>
       <div class="hero-actions">
         <button class="btn btn-primary" id="mark-done" type="button">Marquer comme terminée</button>
         <a class="btn btn-ghost" href="module.html?id=${module.id}">Retour au module</a>
@@ -552,6 +566,15 @@
     if (bodyEl && window.GocodEGlossary?.enhance) {
       GocodEGlossary.enhance(bodyEl);
     }
+    patchLessonChecklist(bodyEl);
+    bindLessonAsk({
+      root,
+      lesson,
+      module,
+      course,
+      bodyEl,
+      learner
+    });
     document.getElementById("mark-done").addEventListener("click", async () => {
       const status = document.getElementById("lesson-status");
       try {
@@ -561,6 +584,122 @@
       } catch (err) {
         status.hidden = false;
         status.textContent = err.message || "Impossible d'enregistrer la leçon.";
+      }
+    });
+  }
+
+  function patchLessonChecklist(bodyEl) {
+    if (!bodyEl) return;
+    bodyEl.querySelectorAll("li").forEach((li) => {
+      if (/reste flou|noté ce qui est clair/i.test(li.textContent || "")) {
+        li.textContent = "Si quelque chose reste flou, j’ai posé ma question dans le cadre ci-dessous.";
+      }
+    });
+  }
+
+  function extractLessonTips(bodyEl) {
+    if (!bodyEl) return [];
+    const headings = Array.from(bodyEl.querySelectorAll("h2"));
+    const mistakes = headings.find((h) => /erreurs fréquentes/i.test(h.textContent || ""));
+    if (mistakes) {
+      let node = mistakes.nextElementSibling;
+      while (node && node.tagName !== "UL" && node.tagName !== "OL") node = node.nextElementSibling;
+      if (node) {
+        return Array.from(node.querySelectorAll("li"))
+          .map((li) => (li.textContent || "").trim())
+          .filter(Boolean)
+          .slice(0, 5);
+      }
+    }
+    const notions = headings.find((h) => /notions/i.test(h.textContent || ""));
+    if (notions) {
+      let node = notions.nextElementSibling;
+      while (node && node.tagName !== "UL" && node.tagName !== "OL") node = node.nextElementSibling;
+      if (node) {
+        return Array.from(node.querySelectorAll("li"))
+          .map((li) => (li.textContent || "").trim())
+          .filter(Boolean)
+          .slice(0, 3);
+      }
+    }
+    return [];
+  }
+
+  function buildInstantReply(lesson, question, tips) {
+    const q = String(question || "").toLowerCase();
+    const matched = tips.filter((tip) => {
+      const words = tip.toLowerCase().split(/[^a-z0-9àâäéèêëïîôùûüç]+/i).filter((w) => w.length > 4);
+      return words.some((w) => q.includes(w));
+    });
+    const picks = (matched.length ? matched : tips).slice(0, 2);
+    const lines = [
+      "Réponse immédiate — « " + lesson.title + " »",
+      "",
+      picks.length
+        ? picks.map((tip) => "• " + tip).join("\n")
+        : "• Reprenez l’exemple du cours, puis l’exercice guidé sans sauter d’étape. Identifiez la première ligne où le résultat ne correspond plus.",
+      "",
+      "L’école a reçu votre question dans Messages et pourra préciser si besoin."
+    ];
+    return lines.join("\n");
+  }
+
+  function appendAskBubble(thread, who, text, school) {
+    const item = document.createElement("article");
+    item.className = "lesson-ask-item" + (school ? " is-school" : "");
+    const label = document.createElement("strong");
+    label.textContent = who;
+    const body = document.createElement("p");
+    body.textContent = text;
+    item.append(label, body);
+    thread.append(item);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function bindLessonAsk({ root, lesson, module, course, bodyEl, learner }) {
+    const form = root.querySelector("#lesson-ask-form");
+    const thread = root.querySelector("#lesson-ask-thread");
+    const status = root.querySelector("#lesson-ask-status");
+    if (!form || !thread) return;
+    const tips = extractLessonTips(bodyEl);
+    const storageKey = "gocode-ask:" + (learner?.code || "anon") + ":" + (course?.id || "") + ":" + module.id + ":" + lesson.id;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
+      saved.forEach((entry) => appendAskBubble(thread, entry.who, entry.text, entry.school));
+    } catch (_) {}
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const question = String(form.elements.question.value || "").trim();
+      if (!question) return;
+      status.hidden = false;
+      status.textContent = "Envoi…";
+      const reply = buildInstantReply(lesson, question, tips);
+      appendAskBubble(thread, "Vous", question, false);
+      appendAskBubble(thread, "GocodE", reply, true);
+      try {
+        const history = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
+        history.push({ who: "Vous", text: question, school: false }, { who: "GocodE", text: reply, school: true });
+        sessionStorage.setItem(storageKey, JSON.stringify(history.slice(-12)));
+      } catch (_) {}
+      form.elements.question.value = "";
+      try {
+        await api.request("/api/lms/messages", {
+          method: "POST",
+          body: {
+            body: question,
+            lessonTitle: lesson.title,
+            moduleTitle: module.title,
+            courseTitle: course?.title || course?.id || "",
+            instantReply: reply
+          }
+        });
+        status.textContent = "Réponse affichée ici. Fil aussi visible dans Messages.";
+      } catch (err) {
+        status.textContent =
+          "Réponse affichée ici. (" +
+          (err.message || "Enregistrement école indisponible pour ce compte") +
+          ")";
       }
     });
   }
