@@ -60,6 +60,16 @@
       </div>
       <div id="learner-stats" class="stats"></div>
       <div id="learner-badges" class="chips-row" style="margin: 0 0 18px" aria-label="Badges obtenus"></div>
+      <section id="welcome-video" class="lesson-video panel" hidden aria-label="Vidéo d'accueil GocodE">
+        <div class="lesson-video-head">
+          <img id="welcome-mascot" src="" alt="" width="56" height="56" loading="lazy">
+          <div>
+            <p class="eyebrow">Bienvenue</p>
+            <p>Votre mascotte GocodE vous présente l’espace cours en quelques secondes.</p>
+          </div>
+        </div>
+        <video id="welcome-player" controls playsinline preload="metadata"></video>
+      </section>
       <div id="module-list" class="module-grid"></div>
     </div>
   </main>
@@ -71,6 +81,7 @@
   <script src="../js/main.js"></script>
   <script src="../js/lms-data.js"></script>
   <script src="../js/lms-tracks.js"></script>
+  <script src="../js/lesson-videos.js"></script>
   <script src="../js/lab-data.js"></script>
   <script src="../js/lms.js"></script>
 </body>

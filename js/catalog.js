@@ -43,11 +43,9 @@
           <h3></h3>
           <p class="course-duration"></p>
           <p class="course-summary"></p>
-          <p class="course-goal"></p>
-          <p class="note" style="display:inline-block;margin:8px 0 0"></p>
           <div class="course-actions">
             <a class="course-link" href="${programHref}">Voir le programme <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-primary btn-sm" href="${startHref}">Commencer les 3 leçons gratuites</a>
+            <a class="btn btn-primary btn-sm" href="${startHref}">3 leçons gratuites</a>
           </div>
         </div>
       `;
@@ -57,8 +55,6 @@
       card.querySelector("h3").textContent = course.title;
       card.querySelector(".course-duration").textContent = "dès " + money(course.price.comptant);
       card.querySelector(".course-summary").textContent = course.summary;
-      card.querySelector(".course-goal").textContent = course.goal + " · " + course.badge;
-      card.querySelector(".note").textContent = "Projet : badge après validation";
       card.querySelector("img").alt = course.title;
       card.querySelector(".card-hit .sr-only").textContent = "Voir le programme " + course.title;
       grid.append(card);
