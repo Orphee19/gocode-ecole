@@ -116,26 +116,38 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 
 .brand-cluster {
+  --brand-chip: 36px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex: none;
   min-width: 0;
+  height: var(--brand-chip);
 }
-.brand { display: flex; align-items: center; flex: none; }
-.brand img { height: 48px; width: auto; }
+.brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--brand-chip);
+}
+.brand img {
+  height: var(--brand-chip);
+  width: auto;
+  display: block;
+}
 
 .brand-online {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 28px;
-  padding: 0 12px;
+  box-sizing: border-box;
+  height: var(--brand-chip);
+  padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid #f0c4c7;
-  background: #fff6f6;
+  border: 1px solid #efb3b7;
+  background: #fff5f5;
   color: var(--red);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1;
@@ -144,14 +156,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .brand-locale {
   display: inline-flex;
-  width: 28px;
-  height: 20px;
-  border-radius: 3px;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: var(--brand-chip);
+  width: calc(var(--brand-chip) * 1.5);
+  border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--line);
   background: #fff;
   flex: none;
-  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.06);
 }
 .brand-locale svg {
   width: 100%;
@@ -1408,16 +1421,13 @@ dialog.panel::backdrop { background: rgba(12, 12, 14, 0.5); }
   .container { width: min(var(--max), calc(100% - 28px)); }
   .section { padding: 64px 0; }
   .form-row, .timeline li { grid-template-columns: 1fr; }
-  .brand img { height: 40px; }
-  .brand-cluster { gap: 8px; }
-  .brand-online {
-    height: 24px;
-    padding: 0 10px;
-    font-size: 0.72rem;
+  .brand-cluster {
+    --brand-chip: 32px;
+    gap: 8px;
   }
-  .brand-locale {
-    width: 24px;
-    height: 17px;
+  .brand-online {
+    padding: 0 11px;
+    font-size: 0.75rem;
   }
   .fee { align-items: flex-start; flex-direction: column; gap: 4px; }
   .pay td:nth-child(2), .pay td:nth-child(3), .pay td:nth-child(5) { white-space: normal; }
