@@ -24,13 +24,24 @@
       .replace(/[\u0300-\u036f]/g, "");
   }
 
+  /** One short line for the card — detail stays on formation.html */
+  function cardLine(course) {
+    const raw = String(course.summary || course.project || "").trim();
+    if (!raw) return course.goal || "";
+    const cut = raw.split(/[.!?]/)[0].trim();
+    return cut.length > 90 ? cut.slice(0, 87).trim() + "…" : cut;
+  }
+
   function buildCards() {
     grid.replaceChildren();
     catalog.courses.forEach((course) => {
       const card = document.createElement("article");
-      card.className = "course-card";
+      card.className = "course-card course-card-compact";
       card.dataset.tags = course.tags.join(" ");
-      card.dataset.title = course.title + " " + course.summary;
+      // Search also matches project/badge text even if not shown on the card
+      card.dataset.title = [course.title, course.summary, course.project, course.badge, course.level]
+        .filter(Boolean)
+        .join(" ");
       const programHref = hrefFor(course);
       const startHref = "inscription.html?niveau=" + encodeURIComponent(course.id);
       card.innerHTML = `
@@ -41,11 +52,11 @@
         <div class="course-body ${course.tone || "tone-lavender"}">
           <div class="course-meta"><span></span><span></span></div>
           <h3></h3>
-          <p class="course-duration"></p>
+          <p class="course-price"></p>
           <p class="course-summary"></p>
           <div class="course-actions">
             <a class="course-link" href="${programHref}">Voir le programme <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-primary btn-sm" href="${startHref}">Commencer les 3 leçons gratuites</a>
+            <a class="btn btn-primary btn-sm" href="${startHref}">3 leçons gratuites</a>
           </div>
         </div>
       `;
@@ -53,8 +64,8 @@
       meta[0].textContent = course.level;
       meta[1].textContent = course.duration;
       card.querySelector("h3").textContent = course.title;
-      card.querySelector(".course-duration").textContent = "dès " + money(course.price.comptant);
-      card.querySelector(".course-summary").textContent = course.summary;
+      card.querySelector(".course-price").textContent = "dès " + money(course.price.comptant);
+      card.querySelector(".course-summary").textContent = cardLine(course);
       card.querySelector("img").alt = course.title;
       card.querySelector(".card-hit .sr-only").textContent = "Voir le programme " + course.title;
       grid.append(card);
