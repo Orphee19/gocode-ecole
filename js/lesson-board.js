@@ -78,6 +78,7 @@
       fr: [
         {
           say: "Objectif : afficher un message et un calcul, comme le total d’une course de taxi en FCFA.",
+          speak: "Notre objectif : afficher un message et un calcul. Par exemple, le total d’une course de taxi, en francs C F A.",
           schema: `
             <div class="schema-card">
               <p class="schema-kicker">Premier script</p>
@@ -92,18 +93,20 @@
             </div>`
         },
         {
-          say: "Une variable est une boîte nommée. Ici, prix_course garde 3500.",
+          say: "Une variable est une boîte nommée. En code : prix_course = 3500.",
+          speak: "Une variable, c’est une boîte avec un nom. Ici on l’appelle prix course. En informatique, on sépare les mots avec un underscore. Dans le code, ça s’écrit prix, underscore, course, et on y range trois mille cinq cents.",
           schema: `
             <div class="schema-var">
               <div class="schema-box">
                 <span class="schema-label">prix_course</span>
                 <strong>3500</strong>
               </div>
-              <p class="schema-note">Nom clair à gauche, valeur à l’intérieur.</p>
+              <p class="schema-note">En info : underscore = _ entre les mots (pas « tiret du bas »).</p>
             </div>`
         },
         {
-          say: "print affiche le résultat dans la console : c’est ton feedback immédiat.",
+          say: "print affiche le résultat dans la console.",
+          speak: "La commande print, en anglais dans Python, affiche le résultat dans la console. C’est ton retour immédiat : tu vois si le calcul est bon.",
           schema: `
             <div class="schema-console">
               <div class="schema-console-bar">Console</div>
@@ -112,7 +115,8 @@
             <p class="schema-note"><code>print("Total course :", prix_course, "FCFA")</code></p>`
         },
         {
-          say: "Tu peux aussi calculer : prise en charge plus kilomètres fois prix au kilomètre.",
+          say: "Calcul : prise en charge + km × prix/km.",
+          speak: "Tu peux aussi calculer. Prise en charge, plus le nombre de kilomètres, fois le prix au kilomètre. Change une valeur, relance le script, et le total suit.",
           schema: `
             <div class="schema-calc">
               <div class="schema-term">500</div>
@@ -130,7 +134,8 @@
           schema: `<div class="schema-card"><h3>From idea to result</h3><div class="schema-flow"><div class="schema-node">Values</div><span class="schema-arrow">→</span><div class="schema-node is-on">Math</div><span class="schema-arrow">→</span><div class="schema-node is-on">print</div></div></div>`
         },
         {
-          say: "A variable is a named box. Here prix_course stores 3500.",
+          say: "A variable is a named box. In code: prix_course = 3500.",
+          speak: "A variable is a named box. We call it price course. In programming we join words with an underscore. In code that is prix, underscore, course, storing three thousand five hundred.",
           schema: `<div class="schema-var"><div class="schema-box"><span class="schema-label">prix_course</span><strong>3500</strong></div></div>`
         },
         {
@@ -146,7 +151,8 @@
     types: {
       fr: [
         {
-          say: "En Python, chaque valeur a un type : texte, entier ou décimal.",
+          say: "Chaque valeur a un type : str, int ou float.",
+          speak: "En Python, chaque valeur a un type. str, ça veut dire string, donc du texte. int, c’est un entier. float, c’est un nombre décimal.",
           schema: `
             <div class="schema-types">
               <div class="schema-type"><b>str</b><span>texte</span><code>"Amina"</code></div>
@@ -155,7 +161,8 @@
             </div>`
         },
         {
-          say: "Le prix en FCFA est un entier. Le nom du client est une chaîne de caractères.",
+          say: "Prix en FCFA = int. Nom du client = str.",
+          speak: "Un prix en francs C F A, c’est un entier, donc int. Le nom du client, c’est du texte, donc une string.",
           schema: `
             <div class="schema-compare">
               <div><span class="schema-label">client</span><code>"Amina"</code><em>str</em></div>
@@ -163,7 +170,8 @@
             </div>`
         },
         {
-          say: "Attention : \"3500\" plus \"500\" concatène du texte. 3500 plus 500 calcule vraiment.",
+          say: "\"3500\"+\"500\" colle du texte. 3500+500 calcule.",
+          speak: "Attention. Si tu mets des guillemets, trois mille cinq cents plus cinq cents, Python colle du texte. Sans guillemets, il additionne vraiment, et tu obtiens quatre mille.",
           schema: `
             <div class="schema-compare">
               <div><code>"3500"+"500"</code><strong>→ "3500500"</strong><em>texte collé</em></div>
@@ -189,7 +197,8 @@
     saisie: {
       fr: [
         {
-          say: "input lit ce que l’utilisateur tape. Le résultat est d’abord du texte.",
+          say: "input lit la frappe. Résultat = texte d’abord.",
+          speak: "La commande input lit ce que l’utilisateur tape. Important : le résultat est d’abord du texte, même si on tape un chiffre.",
           schema: `
             <div class="schema-flow">
               <div class="schema-node">Clavier</div>
@@ -200,7 +209,8 @@
             </div>`
         },
         {
-          say: "Avant de calculer, convertis avec int. Ensuite multiplie prix et quantité.",
+          say: "Convertir avec int, puis multiplier.",
+          speak: "Avant de calculer, on convertit avec la fonction int. Ensuite on multiplie le prix par la quantité.",
           schema: `
             <div class="schema-flow">
               <div class="schema-node">"4"</div>
@@ -213,7 +223,8 @@
             </div>`
         },
         {
-          say: "Teste plusieurs valeurs. Une lettre à la place d’un nombre provoque une erreur : c’est normal à ce stade.",
+          say: "Tester plusieurs valeurs, y compris une erreur.",
+          speak: "Teste plusieurs valeurs. Avec quatre, tu dois voir six mille francs C F A. Une lettre à la place d’un nombre provoque une erreur : c’est normal à ce stade.",
           schema: `
             <div class="schema-card">
               <h3>Cas de test</h3>
@@ -237,6 +248,79 @@
         {
           say: "Test several values. A letter instead of a number errors out — normal for now.",
           schema: `<div class="schema-card"><ul class="schema-list"><li class="is-on">qty 4 → 6000</li><li>qty 1 → 1500</li><li>letter → int() error</li></ul></div>`
+        }
+      ]
+    },
+
+    office: {
+      fr: [
+        {
+          say: "En bureautique, on vise un livrable propre : document, tableau ou diapos.",
+          speak: "En bureautique, on vise un livrable propre. Un document Word, un tableau Excel, ou une présentation claire, prêt à envoyer.",
+          schema: `<div class="schema-card"><p class="schema-kicker">Bureautique</p><h3>Livrable utile</h3><p>Fichier soigné, noms clairs, prêt pour le travail.</p></div>`
+        },
+        {
+          say: "Reproduire le modèle, puis adapter à ton cas.",
+          speak: "D’abord tu reproduis le modèle montré. Ensuite tu l’adaptes à ton cas : ton CV, ton suivi, ta présentation.",
+          schema: `<div class="schema-flow"><div class="schema-node is-on">Modèle</div><span class="schema-arrow">→</span><div class="schema-node">Reproduire</div><span class="schema-arrow">→</span><div class="schema-node">Adapter</div></div>`
+        },
+        {
+          say: "Vérifier mise en page, orthographe, et fichier enregistré.",
+          speak: "Avant de terminer : vérifie la mise en page, l’orthographe, et que le fichier est bien enregistré au bon nom.",
+          schema: `<ol class="schema-path"><li class="is-on"><strong>Mise en page</strong></li><li class="is-on"><strong>Relire</strong></li><li class="is-on"><strong>Enregistrer</strong></li></ol>`
+        }
+      ],
+      en: [
+        {
+          say: "In office skills, aim for a clean deliverable.",
+          speak: "In office training, aim for a clean deliverable: a Word doc, an Excel sheet, or a clear presentation ready to send.",
+          schema: `<div class="schema-card"><h3>Useful deliverable</h3></div>`
+        },
+        {
+          say: "Copy the model, then adapt it.",
+          speak: "First reproduce the model. Then adapt it to your case.",
+          schema: `<div class="schema-flow"><div class="schema-node is-on">Model</div><span class="schema-arrow">→</span><div class="schema-node">Adapt</div></div>`
+        },
+        {
+          say: "Check layout, spelling, and saved file.",
+          speak: "Before you finish: check layout, spelling, and that the file is saved with a clear name.",
+          schema: `<ol class="schema-path"><li class="is-on"><strong>Layout</strong></li><li class="is-on"><strong>Proofread</strong></li><li class="is-on"><strong>Save</strong></li></ol>`
+        }
+      ]
+    },
+    data: {
+      fr: [
+        {
+          say: "En données : d’abord un tableau propre, puis une conclusion.",
+          speak: "En gestion de données, on commence par un tableau propre. Ensuite seulement, on calcule et on tire une conclusion claire.",
+          schema: `<div class="schema-flow"><div class="schema-node">Fichier</div><span class="schema-arrow">→</span><div class="schema-node is-on">Nettoyer</div><span class="schema-arrow">→</span><div class="schema-node is-on">Conclure</div></div>`
+        },
+        {
+          say: "Chaque colonne a un sens : date, montant, catégorie.",
+          speak: "Chaque colonne a un sens. Une date, un montant en francs C F A, une catégorie. Si le type est faux, le total sera faux.",
+          schema: `<div class="schema-types"><div class="schema-type"><b>Date</b></div><div class="schema-type is-on"><b>Montant</b></div><div class="schema-type"><b>Catégorie</b></div></div>`
+        },
+        {
+          say: "Vérifier totaux et anomalies avant de publier.",
+          speak: "Avant de publier un graphique ou un rapport : vérifie les totaux, cherche les lignes vides ou aberrantes, puis rédige une phrase de conclusion.",
+          schema: `<ol class="schema-path"><li class="is-on"><strong>Totaux</strong></li><li class="is-on"><strong>Anomalies</strong></li><li class="is-on"><strong>Conclusion</strong></li></ol>`
+        }
+      ],
+      en: [
+        {
+          say: "In data work: clean table first, then conclude.",
+          speak: "In data work, start with a clean table. Only then calculate and write a clear conclusion.",
+          schema: `<div class="schema-flow"><div class="schema-node">File</div><span class="schema-arrow">→</span><div class="schema-node is-on">Clean</div><span class="schema-arrow">→</span><div class="schema-node is-on">Conclude</div></div>`
+        },
+        {
+          say: "Each column has meaning: date, amount, category.",
+          speak: "Each column has meaning. A date, an amount in C F A francs, a category. Wrong types mean wrong totals.",
+          schema: `<div class="schema-types"><div class="schema-type"><b>Date</b></div><div class="schema-type is-on"><b>Amount</b></div><div class="schema-type"><b>Category</b></div></div>`
+        },
+        {
+          say: "Check totals and outliers before publishing.",
+          speak: "Before publishing a chart or report: check totals, look for empty or odd rows, then write one conclusion sentence.",
+          schema: `<ol class="schema-path"><li class="is-on"><strong>Totals</strong></li><li class="is-on"><strong>Outliers</strong></li><li class="is-on"><strong>Conclusion</strong></li></ol>`
         }
       ]
     },
@@ -272,17 +356,20 @@
     }
   };
 
-  function scriptKeyForLesson(lesson) {
+  function scriptKeyForLesson(lesson, course) {
     const title = String(lesson?.title || "").toLowerCase();
     if (/premier script|first script/.test(title)) return "premier-script";
     if (/^types$|type de|distinguer texte/.test(title)) return "types";
     if (/demander|saisie|input/.test(title)) return "saisie";
+    const domain = window.GocodESpeak?.domainFromCourse?.(course) || "code";
+    if (domain === "office") return "office";
+    if (domain === "data") return "data";
     return "lesson";
   }
 
-  function beats(kind, lesson) {
+  function beats(kind, lesson, course) {
     const lang = window.GocodEVoice?.voiceLang?.() === "en" ? "en" : "fr";
-    const key = kind === "welcome" ? "welcome" : scriptKeyForLesson(lesson);
+    const key = kind === "welcome" ? "welcome" : scriptKeyForLesson(lesson, course);
     const pack = SCRIPTS[key] || SCRIPTS.lesson;
     return pack[lang] || pack.fr;
   }
@@ -291,6 +378,8 @@
     if (!host) return null;
     const kind = options?.kind || "lesson";
     const lesson = options?.lesson || null;
+    const course = options?.course || null;
+    const domain = window.GocodESpeak?.domainFromCourse?.(course) || "code";
     const poseList = poses();
 
     host.classList.add("lesson-board-host");
@@ -358,7 +447,7 @@
       await stop();
       const token = state.token;
       setPlaying(true);
-      const list = beats(kind, lesson);
+      const list = beats(kind, lesson, course);
       if (!list.length) {
         setPlaying(false);
         return;
@@ -373,15 +462,20 @@
             return;
           }
           window.GocodEVoice.stop();
-          const utter = new SpeechSynthesisUtterance(beat.say);
           const lang = window.GocodEVoice.voiceLang() === "en" ? "en" : "fr";
+          const spoken = beat.speak
+            || window.GocodESpeak?.normalizeSpeakable?.(beat.say, { lang, domain })
+            || beat.say;
+          const utter = new SpeechSynthesisUtterance(spoken);
           utter.lang = lang === "en" ? "en-US" : "fr-FR";
-          utter.rate = lang === "fr" ? 0.96 : 1;
+          const tune = window.GocodESpeak?.voiceTuning?.(lang, domain) || { rate: 0.93, pitch: 1.02 };
+          utter.rate = tune.rate;
+          utter.pitch = tune.pitch;
           const voice = window.GocodEVoice.pickVoice?.(lang);
           if (voice) utter.voice = voice;
-          utter.onend = resolve;
+          utter.onend = () => window.setTimeout(resolve, 280);
           utter.onerror = resolve;
-          window.setTimeout(() => window.speechSynthesis.speak(utter), 30);
+          window.setTimeout(() => window.speechSynthesis.speak(utter), 60);
         });
       }
       if (token !== state.token) return;
@@ -393,7 +487,7 @@
       }
     }
 
-    showBeat(beats(kind, lesson)[0], 0);
+    showBeat(beats(kind, lesson, course)[0], 0);
     syncVoiceBtns();
 
     listenBtn?.addEventListener("click", () => play());
@@ -405,7 +499,7 @@
       btn.addEventListener("click", () => {
         window.GocodEVoice?.setVoiceLang?.(btn.getAttribute("data-voice"));
         syncVoiceBtns();
-        const list = beats(kind, lesson);
+        const list = beats(kind, lesson, course);
         showBeat(list[0], 0);
         if (state.playing) play();
       });

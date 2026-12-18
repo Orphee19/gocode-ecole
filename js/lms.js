@@ -546,7 +546,7 @@
     `;
     const boardHost = document.getElementById("lesson-board");
     if (boardHost && window.GocodEBoard?.mount) {
-      GocodEBoard.mount(boardHost, { kind: "lesson", lesson });
+      GocodEBoard.mount(boardHost, { kind: "lesson", lesson, course });
     }
     const bodyEl = root.querySelector(".lesson-body");
     if (bodyEl && window.GocodEGlossary?.enhance) {

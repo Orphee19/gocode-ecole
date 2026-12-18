@@ -26,17 +26,20 @@
     const code = String(voice.lang || "").toLowerCase();
     let score = 0;
     if (lang === "fr") {
-      if (/^fr/.test(code)) score += 4;
-      if (/denise|thomas|julie|pauline|hortense|marie|claude|google français|google french/.test(name)) score += 8;
+      if (/^fr[-_]?fr/.test(code)) score += 6;
+      else if (/^fr/.test(code)) score += 3;
+      if (/denise|thomas|julie|pauline|marie|claude|google français|google french|remy|henri|brigitte/.test(name)) score += 10;
+      if (/hortense/.test(name) && !/natural|online|neural/.test(name)) score -= 4; // often more robotic
     } else {
-      if (/^en/.test(code)) score += 4;
-      if (/aria|jenny|guy|sara|sonia|google us|google uk|natural/.test(name)) score += 8;
+      if (/^en[-_]?(us|gb)/.test(code)) score += 5;
+      else if (/^en/.test(code)) score += 3;
+      if (/aria|jenny|guy|sara|sonia|google us|google uk|natural|andrew|emma/.test(name)) score += 10;
     }
-    if (/natural|neural|online|enhanced|premium|wavenet|studio/.test(name)) score += 12;
-    if (/google/.test(name)) score += 6;
-    if (/microsoft/.test(name) && /online|natural/.test(name)) score += 5;
-    if (/compact|mobile|espeak|robot|whisper/.test(name)) score -= 12;
-    if (voice.localService === false) score += 3;
+    if (/natural|neural|online \(natural\)|online|enhanced|premium|wavenet|studio|multilingual/.test(name)) score += 16;
+    if (/google/.test(name)) score += 8;
+    if (/microsoft/.test(name) && /online|natural|neural/.test(name)) score += 10;
+    if (/compact|mobile|espeak|robot|whisper|desktop/.test(name)) score -= 14;
+    if (voice.localService === false) score += 5;
     return score;
   }
 
@@ -123,20 +126,22 @@
     return stage;
   }
 
-  function speakLine(text, lang) {
-    return new Promise((resolve, reject) => {
+  function speakLine(text, lang, domain) {
+    return new Promise((resolve) => {
       if (!window.speechSynthesis || !text) {
         resolve();
         return;
       }
-      const utter = new SpeechSynthesisUtterance(text);
+      const spoken = window.GocodESpeak?.normalizeSpeakable?.(text, { lang, domain: domain || "code" }) || text;
+      const utter = new SpeechSynthesisUtterance(spoken);
       utter.lang = lang === "en" ? "en-US" : "fr-FR";
-      utter.rate = lang === "fr" ? 0.96 : 1;
-      utter.pitch = 1;
+      const tune = window.GocodESpeak?.voiceTuning?.(lang, domain || "code") || { rate: 0.93, pitch: 1.02 };
+      utter.rate = tune.rate;
+      utter.pitch = tune.pitch;
       utter.volume = 1;
       const voice = pickVoice(lang);
       if (voice) utter.voice = voice;
-      utter.onend = () => resolve();
+      utter.onend = () => window.setTimeout(resolve, 220);
       utter.onerror = () => resolve();
       speechSynthesis.speak(utter);
     });
