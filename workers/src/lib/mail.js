@@ -580,43 +580,77 @@ async function sendBrevo(env, payload) {
   return { sent: true };
 }
 
-export async function sendLearnerMessage(env, learner, inscription, text) {
-  const body = clip(text, 8000);
-  const email = String(inscription?.email || "").trim().toLowerCase();
-  if (!body) {
+export async function sendLearnerMessage(env, learner, inscription, text, meta = {}) {
+  const question = clip(text, 8000);
+  if (!question) {
     const err = new Error("Message requis");
     err.status = 400;
     err.expose = true;
     throw err;
   }
-  if (!email) {
-    const err = new Error("Aucun e-mail n'est lié à ce compte.");
-    err.status = 400;
-    err.expose = true;
-    throw err;
-  }
 
-  const subject = "Message de " + (learner.name || "un apprenant");
+  const email = String(inscription?.email || "").trim().toLowerCase();
   const school = schoolEmail(env);
+  const lessonTitle = clip(meta.lessonTitle, 120);
+  const moduleTitle = clip(meta.moduleTitle, 120);
+  const courseTitle = clip(meta.courseTitle, 120);
+  const contextLines = [];
+  if (courseTitle || moduleTitle || lessonTitle) {
+    contextLines.push(
+      "Contexte cours : " +
+        [courseTitle, moduleTitle, lessonTitle].filter(Boolean).join(" › ")
+    );
+  }
+  const body = contextLines.length ? contextLines.join("\n") + "\n\n" + question : question;
+  const subject = lessonTitle
+    ? "Question leçon — " + lessonTitle + " — " + (learner.name || "apprenant")
+    : "Message de " + (learner.name || "un apprenant");
+
   await recordMail(env, {
     direction: "in",
-    fromEmail: email,
+    fromEmail: email || "apprenant@gocode.local",
     fromName: learner.name || "",
     toEmail: school,
     subject,
     body,
-    inscriptionId: inscription.id,
+    inscriptionId: inscription?.id || "",
     learnerCode: learner.code
   });
 
-  const mail = await sendBrevo(env, {
-    sender: { name: "GocodE", email: senderEmail(env) },
-    to: [{ email: school, name: "GocodE" }],
-    replyTo: { email, name: learner.name || email },
-    subject,
-    htmlContent: "<p>" + htmlEscape(body).replace(/\n/g, "<br>") + "</p>"
+  let emailSent = false;
+  if (email) {
+    const mail = await sendBrevo(env, {
+      sender: { name: "GocodE", email: senderEmail(env) },
+      to: [{ email: school, name: "GocodE" }],
+      replyTo: { email, name: learner.name || email },
+      subject,
+      htmlContent: "<p>" + htmlEscape(body).replace(/\n/g, "<br>") + "</p>"
+    });
+    emailSent = !!mail.sent;
+  }
+
+  const instantReply = clip(
+    meta.instantReply ||
+      (lessonTitle
+        ? "Question reçue sur « " +
+          lessonTitle +
+          " ». Relisez l’exemple et l’exercice guidé, puis repartez de l’étape qui bloque. L’équipe GocodE pourra préciser si besoin."
+        : "Message reçu. L’équipe GocodE vous répondra bientôt."),
+    4000
+  );
+
+  await recordMail(env, {
+    direction: "out",
+    fromEmail: school,
+    fromName: "GocodE",
+    toEmail: email || "apprenant@gocode.local",
+    subject: "Re: " + subject,
+    body: instantReply,
+    inscriptionId: inscription?.id || "",
+    learnerCode: learner.code
   });
-  return { ok: true, emailSent: !!mail.sent };
+
+  return { ok: true, emailSent, reply: instantReply };
 }
 
 export async function notifyPaymentDue(env, inscription, learner) {

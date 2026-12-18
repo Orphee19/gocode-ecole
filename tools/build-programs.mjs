@@ -178,7 +178,7 @@ function lessonHtml(course, moduleTitle, lesson, moduleIndex, lessonIndex) {
     "<ul>",
     "<li>J’ai exécuté l’exemple et compris le résultat.</li>",
     "<li>J’ai fait l’exercice guidé sans sauter d’étape.</li>",
-    "<li>J’ai noté ce qui est clair et ce qui reste flou pour l’école.</li>",
+    "<li>Si quelque chose reste flou, j’ai posé ma question dans le cadre ci-dessous.</li>",
     "</ul>",
     projectNote,
     "</section>"
