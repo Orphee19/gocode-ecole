@@ -623,12 +623,17 @@ export async function notifyPaymentDue(env, inscription, learner) {
   if (!inscription?.id || inscription.payment_alert_at) return { sent: false, skipped: true };
   const title = COURSE_TITLES[inscription.niveau] || inscription.niveau || "formation";
   const name = ((inscription.prenom || "") + " " + (inscription.nom || "")).trim() || learner.name;
+  const unlock = learner?.monthly_unlock_code
+    ? "Code personnel de déblocage (cette formation seulement) : " + learner.monthly_unlock_code
+    : "Ouvrir l'accès via Admin → Paiement → accès (formation inscrite seulement).";
   const body = [
     name + " a terminé les 3 leçons gratuites.",
     "Formation : " + title,
     "E-mail : " + (inscription.email || "-"),
     "Téléphone : " + (inscription.telephone || "-"),
-    "Il faut confirmer le paiement du mois avant la suite du cours."
+    unlock,
+    "Après paiement : bouton Admin « Paiement → accès » OU envoyer le code MU-… à l'élève.",
+    "Le paiement n'ouvre pas les autres formations du catalogue."
   ].join("\n");
 
   await env.DB.prepare(

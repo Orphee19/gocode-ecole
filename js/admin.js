@@ -80,9 +80,21 @@
     const course = LEVELS[student.niveau] || "votre formation";
     const code = student.accessCode ? "Votre code d'accès : " + student.accessCode + ". " : "";
     return "Bonjour " + name + ", votre paiement GocodE pour « " + course + " » est bien reçu. "
-      + "Votre accès complet est ouvert (leçons, QCM, validations). "
+      + "L'accès à cette formation est ouvert (leçons, QCM, validations). "
       + code
       + "Connectez-vous sur " + location.origin + "/cours/ avec votre code. Bon apprentissage !";
+  }
+
+  function whatsappPaymentMessage(student) {
+    const name = (student.prenom || "").trim() || "Bonjour";
+    const course = LEVELS[student.niveau] || "votre formation";
+    const unlock = student.unlockCode
+      ? "Après paiement, entrez ce code personnel pour débloquer uniquement « " + course + " » : " + student.unlockCode + ". "
+      : "Après paiement, l'école ouvrira l'accès à « " + course + " ». ";
+    return "Bonjour " + name + ", votre essai gratuit GocodE sur « " + course + " » est terminé. "
+      + "Réglez le mois pour continuer. "
+      + unlock
+      + "Connexion : " + location.origin + "/cours/";
   }
 
   async function copyText(text) {
@@ -284,7 +296,19 @@
       progress.append(progressMain, progressMeta);
 
       const month = document.createElement("td");
-      month.textContent = student.paidMonth ? "Payé" : (student.needsPayment ? "À payer" : "Essai gratuit");
+      const tracks = Array.isArray(student.paidTracks) ? student.paidTracks : [];
+      if (student.paidMonth) {
+        month.textContent = tracks.length > 1
+          ? "Payé (" + tracks.length + " formations)"
+          : "Payé · " + (LEVELS[student.niveau] || student.niveau || "formation");
+      } else {
+        month.textContent = student.needsPayment ? "À payer" : "Essai gratuit";
+      }
+      if (student.unlockCode && !student.paidMonth) {
+        const unlockMeta = document.createElement("div");
+        unlockMeta.textContent = "Code : " + student.unlockCode;
+        month.append(unlockMeta);
+      }
 
       const state = document.createElement("td");
       const select = document.createElement("select");
@@ -325,13 +349,25 @@
       edit.textContent = "Fiche";
       edit.addEventListener("click", () => openDialog(student.id));
       actions.append(edit);
-      if (student.statut !== "actif") {
+      if (student.statut !== "actif" || student.needsPayment || !student.paidMonth) {
         const pay = document.createElement("button");
         pay.type = "button";
         pay.className = "linkish";
         pay.textContent = "Paiement → accès";
         pay.addEventListener("click", () => openPaidAccess(student));
         actions.append(" ", pay);
+      }
+      if (student.needsPayment && student.unlockCode) {
+        const copyPay = document.createElement("button");
+        copyPay.type = "button";
+        copyPay.className = "linkish";
+        copyPay.textContent = "WhatsApp paiement";
+        copyPay.addEventListener("click", async () => {
+          const message = whatsappPaymentMessage(student);
+          const copied = await copyText(message);
+          alert(copied ? "Message WhatsApp (avec code personnel) copié." : message);
+        });
+        actions.append(" ", copyPay);
       }
 
       row.append(who, training, progress, month, state, money, actions);

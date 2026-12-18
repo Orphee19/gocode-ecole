@@ -32,15 +32,19 @@
     return learnerCache;
   }
 
-  function hasPaidAccess(learner) {
-    if (!learner) return false;
-    if (learner.paidMonth || learner.access === "paid") return true;
-    return false;
-  }
-
   function resolveCourseId(learner) {
     const niveau = learner?.niveau || "";
     return data.niveaux[niveau]?.aliasOf || niveau;
+  }
+
+  function hasPaidAccess(learner) {
+    if (!learner) return false;
+    const courseId = resolveCourseId(learner);
+    const tracks = Array.isArray(learner.paidTracks) ? learner.paidTracks : [];
+    if (tracks.length) {
+      return tracks.includes(courseId) || tracks.includes(learner.niveau) || tracks.includes("*");
+    }
+    return !!(learner.paidMonth || learner.access === "paid");
   }
 
   function formatFcfa(value) {
@@ -57,18 +61,19 @@
       <div class="panel paywall-panel">
         <p class="eyebrow">Accès gratuit terminé</p>
         <h2>Continuez avec le paiement du mois</h2>
-        <p>${reason || "Les 3 premières leçons du premier module sont gratuites après inscription. Pour la suite du parcours (leçons suivantes, QCM, labs, modules), réglez le mois en cours."}</p>
+        <p>${reason || "Les 3 premières leçons du premier module sont gratuites après inscription. Pour la suite de cette formation (leçons, QCM, labs, modules), réglez le mois en cours."}</p>
         ${monthly ? `<p><strong>Mensualité : ${monthly}</strong>${meta?.title ? " · " + meta.title : ""}</p>` : ""}
+        <p>Le paiement ouvre uniquement « ${meta?.title || "cette formation"} », pas les autres parcours du catalogue.</p>
         <p>En terminant tous les modules et le projet, vous obtenez « ${badgeName} » et une attestation PDF téléchargeable.</p>
-        <p>1. Payez le mois par WhatsApp (numéro envoyé par l’école).</p>
-        <p>2. Entrez ensuite ci-dessous le code reçu après le paiement.</p>
+        <p>1. Payez par WhatsApp (numéro envoyé par l’école).</p>
+        <p>2. Entrez le <strong>code personnel</strong> reçu après paiement (unique à votre compte).</p>
         <form id="unlock-month-form" class="advise-form" style="max-width:420px;margin-top:16px">
           <label class="field">
-            <span>Code de déblocage mensuel</span>
-            <input name="monthCode" autocomplete="off" spellcheck="false" placeholder="Code reçu après paiement" required>
+            <span>Code de déblocage personnel</span>
+            <input name="monthCode" autocomplete="off" spellcheck="false" placeholder="MU-XXXX-XXXX" required>
           </label>
           <p id="unlock-error" class="form-status" hidden></p>
-          <button class="btn btn-primary" type="submit">Débloquer mon mois</button>
+          <button class="btn btn-primary" type="submit">Débloquer cette formation</button>
         </form>
         <div class="hero-actions" style="margin-top:14px">
           <a class="btn btn-ghost" href="messages.html">Écrire à l’école</a>
@@ -84,13 +89,17 @@
       const input = event.target.elements.monthCode;
       const error = root.querySelector("#unlock-error");
       try {
-        const data = await api.request("/api/lms/unlock", { method: "POST", body: { code: input.value } });
+        const learner = getLearner();
+        const data = await api.request("/api/lms/unlock", {
+          method: "POST",
+          body: { code: input.value, courseId: resolveCourseId(learner) }
+        });
         remember(data.learner);
         location.reload();
       } catch (err) {
         if (error) {
           error.hidden = false;
-          error.textContent = err.message || "Code invalide. Utilisez le code mensuel reçu après paiement.";
+          error.textContent = err.message || "Code invalide. Utilisez le code personnel reçu après paiement.";
         }
       }
     });

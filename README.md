@@ -48,8 +48,8 @@ Paiement : numéro WhatsApp communiqué après la demande (pas affiché en dur c
 `admin.html`
 
 - Connexion par e-mail école et mot de passe, vérifiés par le serveur.
-- Le mot de passe et le code mensuel ne sont jamais écrits dans le site public.
-- Le code mensuel est un secret du Worker `MONTHLY_UNLOCK_CODE`.
+- Le mot de passe admin n'est jamais écrit dans le site public.
+- Chaque apprenant a un **code de déblocage personnel** (`MU-…`), valable pour **une formation** (pas tout le catalogue).
 
 Les fiches et la progression sont dans Cloudflare D1. Export admin JSON/CSV toujours disponible. Sauvegarde chiffrée : **[docs/SAUVEGARDE_D1.md](docs/SAUVEGARDE_D1.md)**.
 

@@ -6,6 +6,19 @@ import { createId } from "./ids.js";
 import { signToken } from "./auth.js";
 import { COURSE_TITLES } from "../data/prices.js";
 
+/** Alias marketing → id canonique (aligné sur build-programs). */
+const COURSE_ALIASES = {
+  "bur-base": "bur-1",
+  "bur-adv": "bur-3",
+  n1: "py-1",
+  n2: "py-2",
+  complet: "py-3",
+  web: "html-1",
+  django: "dj-1",
+  git: "html-1",
+  algo: "algo-1"
+};
+
 export function normalizeCode(value) {
   return String(value || "")
     .trim()
@@ -14,16 +27,54 @@ export function normalizeCode(value) {
     .replace(/-+/g, "-");
 }
 
+export function safeNiveau(niveau) {
+  const raw = String(niveau || "n1").trim();
+  const aliased = COURSE_ALIASES[raw] || raw;
+  if (CATALOG.courses[aliased]) return aliased;
+  if (CATALOG.courses[raw]) return raw;
+  return "n1";
+}
+
+export function parsePaidTracks(row) {
+  let tracks = [];
+  try {
+    const parsed = JSON.parse(row?.paid_tracks_json || "[]");
+    if (Array.isArray(parsed)) tracks = parsed.map((item) => String(item || "").trim()).filter(Boolean);
+  } catch (_) {}
+  if (!tracks.length && (row?.paid_month || row?.access === "paid")) {
+    tracks = [safeNiveau(row.niveau || "n1")];
+  }
+  return [...new Set(tracks.map((id) => safeNiveau(id)))];
+}
+
+export function hasPaidTrack(learner, courseId) {
+  const id = safeNiveau(courseId || learner?.niveau);
+  const tracks = parsePaidTracks(learner);
+  return tracks.includes(id) || tracks.includes("*");
+}
+
+export function grantPaidTrack(row, courseId) {
+  const id = safeNiveau(courseId || row.niveau);
+  const tracks = parsePaidTracks(row);
+  if (!tracks.includes(id)) tracks.push(id);
+  row.paid_tracks_json = JSON.stringify(tracks);
+  row.paid_month = 1;
+  row.access = "paid";
+  return row;
+}
+
 export function publicLearner(row) {
   let badges = [];
   let progress = {};
   try { badges = JSON.parse(row.badges_json || "[]"); } catch (_) {}
   try { progress = JSON.parse(row.progress_json || "{}"); } catch (_) {}
-  const paid = !!row.paid_month || row.access === "paid";
+  const paidTracks = parsePaidTracks(row);
+  const paid = hasPaidTrack(row, row.niveau);
   return {
     code: row.code,
     name: row.name,
     niveau: row.niveau || "n1",
+    paidTracks,
     paidMonth: paid,
     access: paid ? "paid" : "free",
     badges: Array.isArray(badges) ? badges : [],
@@ -36,17 +87,27 @@ export async function getLearner(env, code) {
 }
 
 export async function saveLearner(env, row) {
+  const paidTracks = parsePaidTracks(row);
+  const paid = paidTracks.length > 0;
+  row.paid_tracks_json = JSON.stringify(paidTracks);
+  row.paid_month = paid ? 1 : 0;
+  row.access = paid ? "paid" : "free";
+  if (!row.monthly_unlock_code) row.monthly_unlock_code = randomUnlockCode();
+
   await env.DB.prepare(
     `UPDATE learners
-     SET name = ?, niveau = ?, paid_month = ?, access = ?, badges_json = ?, progress_json = ?, updated_at = datetime('now')
+     SET name = ?, niveau = ?, paid_month = ?, access = ?, badges_json = ?, progress_json = ?,
+         paid_tracks_json = ?, monthly_unlock_code = ?, updated_at = datetime('now')
      WHERE code = ?`
   ).bind(
     row.name,
     row.niveau,
     row.paid_month ? 1 : 0,
-    row.paid_month ? "paid" : "free",
+    row.access,
     row.badges_json,
     row.progress_json,
+    row.paid_tracks_json,
+    row.monthly_unlock_code,
     row.code
   ).run();
 }
@@ -59,24 +120,20 @@ export async function issueLearnerToken(env, row) {
   return { token, learner: publicLearner(row) };
 }
 
-export function safeNiveau(niveau) {
-  return CATALOG.courses[niveau] ? niveau : "n1";
-}
-
 function courseModules(niveau) {
   return CATALOG.courses[safeNiveau(niveau)] || [];
 }
 
 export function canAccessLesson(learner, moduleId, lessonId) {
-  if (learner.paid_month || learner.access === "paid") return true;
+  if (hasPaidTrack(learner, learner.niveau)) return true;
   const modules = courseModules(learner.niveau);
   if (!modules.length || modules[0].id !== moduleId) return false;
   const index = modules[0].lessons.indexOf(lessonId);
   return index >= 0 && index < (CATALOG.freeLessons || 3);
 }
 
-export function canAccessPremium(learner) {
-  return !!(learner.paid_month || learner.access === "paid");
+export function canAccessPremium(learner, courseId) {
+  return hasPaidTrack(learner, courseId || learner.niveau);
 }
 
 function moduleProgress(progress, moduleId) {
@@ -128,7 +185,8 @@ export function hasCourseBadge(learner) {
 }
 
 export function scoreAnswers(niveau, moduleId, type, answers) {
-  const pack = QUIZ_KEYS[niveau]?.[moduleId]?.[type];
+  const pack = QUIZ_KEYS[safeNiveau(niveau)]?.[moduleId]?.[type]
+    || QUIZ_KEYS[niveau]?.[moduleId]?.[type];
   if (!Array.isArray(pack) || !pack.length) return null;
   const given = Array.isArray(answers) ? answers : [];
   let good = 0;
@@ -148,18 +206,40 @@ export function randomAccessCode() {
   return "GC-" + body.slice(0, 4) + "-" + body.slice(4);
 }
 
+export function randomUnlockCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  let body = "";
+  for (const value of bytes) body += alphabet[value % alphabet.length];
+  return "MU-" + body.slice(0, 4) + "-" + body.slice(4);
+}
+
 export function accessCodeFromEmail(email) {
   return randomAccessCode();
+}
+
+export async function ensureUnlockCode(env, row) {
+  if (!row) return row;
+  if (row.monthly_unlock_code) return row;
+  row.monthly_unlock_code = randomUnlockCode();
+  await env.DB.prepare(
+    "UPDATE learners SET monthly_unlock_code = ?, updated_at = datetime('now') WHERE code = ?"
+  ).bind(row.monthly_unlock_code, row.code).run();
+  return row;
 }
 
 export async function ensureLearner(env, { code, name, niveau, inscriptionId }) {
   const normalized = normalizeCode(code);
   const existing = await getLearner(env, normalized);
-  if (existing) return existing;
+  if (existing) {
+    if (!existing.monthly_unlock_code) await ensureUnlockCode(env, existing);
+    return getLearner(env, normalized);
+  }
+  const unlock = randomUnlockCode();
   await env.DB.prepare(
-    `INSERT INTO learners (code, inscription_id, name, niveau, paid_month, access, badges_json, progress_json)
-     VALUES (?, ?, ?, ?, 0, 'free', '[]', '{}')`
-  ).bind(normalized, inscriptionId || null, name || "Apprenant", safeNiveau(niveau || "n1")).run();
+    `INSERT INTO learners (code, inscription_id, name, niveau, paid_month, access, badges_json, progress_json, paid_tracks_json, monthly_unlock_code)
+     VALUES (?, ?, ?, ?, 0, 'free', '[]', '{}', '[]', ?)`
+  ).bind(normalized, inscriptionId || null, name || "Apprenant", safeNiveau(niveau || "n1"), unlock).run();
   return getLearner(env, normalized);
 }
 
@@ -170,6 +250,7 @@ export function followUp(row) {
     lessons: 0,
     lastLesson: "",
     paidMonth: false,
+    paidTracks: [],
     needsPayment: false
   };
   if (!row) return empty;
@@ -180,7 +261,13 @@ export function followUp(row) {
   })();
   const niveau = row.learner_niveau || row.niveau || "n1";
   const modules = courseModules(niveau);
-  const paidMonth = !!(row.learner_paid || row.paid_month || row.learner_access === "paid" || row.access === "paid");
+  const paidTracks = parsePaidTracks({
+    paid_tracks_json: row.learner_paid_tracks || row.paid_tracks_json,
+    paid_month: row.learner_paid ?? row.paid_month,
+    access: row.learner_access || row.access,
+    niveau
+  });
+  const paidMonth = hasPaidTrack({ paid_tracks_json: JSON.stringify(paidTracks), niveau }, niveau);
   let lessonsDone = 0;
   let lessons = 0;
   let lastLesson = "";
@@ -207,6 +294,7 @@ export function followUp(row) {
     lessons,
     lastLesson,
     paidMonth,
+    paidTracks,
     needsPayment: !paidMonth && freeFinished
   };
 }
@@ -227,6 +315,7 @@ export function mapInscription(row) {
     message: row.message,
     statut: row.statut,
     accessCode: row.access_code,
+    unlockCode: row.learner_unlock_code || row.monthly_unlock_code || null,
     notes: row.notes,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -236,6 +325,7 @@ export function mapInscription(row) {
     lessonsTotal: follow.lessons,
     lastLesson: follow.lastLesson,
     paidMonth: follow.paidMonth,
+    paidTracks: follow.paidTracks,
     needsPayment: follow.needsPayment
   };
 }
