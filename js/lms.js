@@ -353,31 +353,39 @@
       if (!welcome || !welcomePlayer || !window.GOCODE_VIDEOS) return;
       const src = GOCODE_VIDEOS.welcome();
       const poster = GOCODE_VIDEOS.mascot();
-      const caps = GOCODE_VIDEOS.captions?.() || {};
+      const caps = window.GocodEVoice?.captionsFor?.("welcome")
+        || GOCODE_VIDEOS.captions?.()
+        || {};
       const title = welcome.querySelector(".eyebrow");
       const body = welcome.querySelector(".lesson-video-head p:not(.eyebrow)");
-      if (title) title.textContent = caps.welcomeTitle || title.textContent;
-      if (body) body.textContent = caps.welcomeBody || body.textContent;
+      if (title) title.textContent = caps.title || caps.welcomeTitle || title.textContent;
+      if (body) body.textContent = caps.body || caps.welcomeBody || body.textContent;
       if (welcomeMascot) welcomeMascot.src = poster;
       welcomePlayer.poster = poster;
+      welcomePlayer.muted = true;
+      welcomePlayer.defaultMuted = true;
       welcomePlayer.replaceChildren();
       const source = document.createElement("source");
       source.src = src;
       source.type = "video/mp4";
       welcomePlayer.append(source);
       welcomePlayer.load();
-      welcomePlayer.onplay = () => {
-        if (!window.speechSynthesis || !caps.welcomeBody) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(caps.welcomeBody);
-        utter.lang = (window.GocodEI18n?.lang?.() === "en") ? "en-US" : "fr-FR";
-        utter.rate = 0.95;
-        window.speechSynthesis.speak(utter);
-      };
+      if (window.GocodEVoice?.bindPlayer) {
+        GocodEVoice.bindPlayer(welcomePlayer, { kind: "welcome" });
+      }
       welcome.hidden = false;
     }
     fillWelcomeVideo();
     document.addEventListener("gocode:lang", fillWelcomeVideo);
+    document.addEventListener("gocode:voice", () => {
+      const welcome = document.getElementById("welcome-video");
+      if (!welcome || welcome.hidden) return;
+      const caps = window.GocodEVoice?.captionsFor?.("welcome") || {};
+      const title = welcome.querySelector(".eyebrow");
+      const body = welcome.querySelector(".lesson-video-head p:not(.eyebrow)");
+      if (title && caps.title) title.textContent = caps.title;
+      if (body && caps.body) body.textContent = caps.body;
+    });
     if (!list) return;
     list.replaceChildren();
     course.modules.forEach((module, index) => {
@@ -531,17 +539,19 @@
       return;
     }
     const videoSrc = window.GOCODE_VIDEOS?.forLesson?.(course, module.id, lesson.id) || "";
-    const caps = window.GOCODE_VIDEOS?.captions?.() || {};
+    const caps = window.GocodEVoice?.captionsFor?.("lesson")
+      || window.GOCODE_VIDEOS?.captions?.()
+      || {};
     const videoBlock = videoSrc
       ? `<figure class="lesson-video panel">
           <div class="lesson-video-head">
             <img src="${window.GOCODE_VIDEOS.mascot()}" alt="" width="56" height="56" loading="lazy">
             <div>
-              <p class="eyebrow">${caps.lessonTitle || "GocodE"}</p>
-              <p>${caps.lessonBody || ""}</p>
+              <p class="eyebrow">${caps.title || caps.lessonTitle || "GocodE"}</p>
+              <p>${caps.body || caps.lessonBody || ""}</p>
             </div>
           </div>
-          <video id="lesson-intro-player" controls playsinline preload="metadata" poster="${window.GOCODE_VIDEOS.mascot()}">
+          <video id="lesson-intro-player" controls playsinline preload="metadata" muted poster="${window.GOCODE_VIDEOS.mascot()}">
             <source src="${videoSrc}" type="video/mp4">
           </video>
         </figure>`
@@ -559,15 +569,8 @@
       <p id="lesson-status" class="note" hidden></p>
     `;
     const lessonPlayer = document.getElementById("lesson-intro-player");
-    if (lessonPlayer && caps.lessonBody) {
-      lessonPlayer.onplay = () => {
-        if (!window.speechSynthesis) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(caps.lessonBody);
-        utter.lang = (window.GocodEI18n?.lang?.() === "en") ? "en-US" : "fr-FR";
-        utter.rate = 0.95;
-        window.speechSynthesis.speak(utter);
-      };
+    if (lessonPlayer && window.GocodEVoice?.bindPlayer) {
+      GocodEVoice.bindPlayer(lessonPlayer, { kind: "lesson" });
     }
     document.getElementById("mark-done").addEventListener("click", async () => {
       const status = document.getElementById("lesson-status");
