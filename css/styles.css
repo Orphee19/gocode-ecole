@@ -743,10 +743,13 @@ h1, h2, h3 {
 .course-body p { color: var(--ink-soft); font-size: 0.9rem; margin: 0; }
 .course-summary {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
 }
 .course-actions {
   margin-top: auto;

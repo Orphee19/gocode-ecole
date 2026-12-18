@@ -45,6 +45,7 @@
           <h1>${sec.escapeHtml(course.title)}</h1>
           <p class="lede">${sec.escapeHtml(course.summary)}</p>
           <p class="note" style="display:inline-block">${sec.escapeHtml(course.level)} · ${sec.escapeHtml(course.duration)} · dès ${money(course.price.comptant)}</p>
+          <p>${sec.escapeHtml(course.goal || "")} · Badge : <strong>${sec.escapeHtml(course.badge)}</strong></p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="${enrollHref}">Commencer gratuitement</a>
             <a class="btn btn-ghost" href="tarifs.html#${encodeURIComponent(course.id)}">Voir les tarifs</a>
