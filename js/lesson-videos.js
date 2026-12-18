@@ -8,17 +8,39 @@
     return prefix() + rel;
   }
 
+  function lang() {
+    return window.GocodEI18n?.lang?.() === "en" ? "en" : "fr";
+  }
+
   window.GOCODE_VIDEOS = {
     welcome() {
-      return asset("assets/videos/gocode-intro.mp4");
+      return asset(lang() === "en"
+        ? "assets/videos/gocode-intro-en.mp4"
+        : "assets/videos/gocode-intro-fr.mp4");
     },
     lessonIntro() {
-      return asset("assets/videos/gocode-lesson-intro.mp4");
+      return asset(lang() === "en"
+        ? "assets/videos/gocode-lesson-intro-en.mp4"
+        : "assets/videos/gocode-lesson-intro-fr.mp4");
     },
     mascot() {
       return asset("assets/mascot/gocode-mascot.jpg");
     },
-    /** Première leçon du premier module : vidéo mascotte d'intro. */
+    captions() {
+      return lang() === "en"
+        ? {
+          welcomeTitle: "Welcome to GocodE",
+          welcomeBody: "Hi! I’m your GocodE bear. Let’s learn by building — lesson, practice, quiz, then badge.",
+          lessonTitle: "Start this module",
+          lessonBody: "Read the goal, try the example, then do the exercise. I’m here if you get stuck."
+        }
+        : {
+          welcomeTitle: "Bienvenue sur GocodE",
+          welcomeBody: "Salut ! Je suis l’ourson GocodE. On apprend en faisant : leçon, pratique, QCM, puis badge.",
+          lessonTitle: "Démarrer ce module",
+          lessonBody: "Lis l’objectif, teste l’exemple, puis fais l’exercice. Je reste avec toi si tu bloques."
+        };
+    },
     forLesson(course, moduleId, lessonId) {
       const modules = course?.modules || [];
       if (!modules.length) return "";
