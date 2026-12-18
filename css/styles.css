@@ -115,6 +115,35 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   position: relative;
 }
 
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  flex: none;
+}
+.lang-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.lang-toggle button.is-on,
+.lang-toggle button[aria-pressed="true"] {
+  background: #111;
+  color: #fff;
+}
+
 .brand-cluster {
   --brand-chip: 36px;
   display: flex;

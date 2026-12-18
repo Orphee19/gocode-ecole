@@ -346,24 +346,38 @@
         <article class="stat"><b>${stats.lessonsDone}/${stats.lessons}</b><span>Leçons terminées</span></article>
       `;
     }
-    const welcome = document.getElementById("welcome-video");
-    const welcomePlayer = document.getElementById("welcome-player");
-    const welcomeMascot = document.getElementById("welcome-mascot");
-    if (welcome && welcomePlayer && window.GOCODE_VIDEOS) {
+    function fillWelcomeVideo() {
+      const welcome = document.getElementById("welcome-video");
+      const welcomePlayer = document.getElementById("welcome-player");
+      const welcomeMascot = document.getElementById("welcome-mascot");
+      if (!welcome || !welcomePlayer || !window.GOCODE_VIDEOS) return;
       const src = GOCODE_VIDEOS.welcome();
       const poster = GOCODE_VIDEOS.mascot();
+      const caps = GOCODE_VIDEOS.captions?.() || {};
+      const title = welcome.querySelector(".eyebrow");
+      const body = welcome.querySelector(".lesson-video-head p:not(.eyebrow)");
+      if (title) title.textContent = caps.welcomeTitle || title.textContent;
+      if (body) body.textContent = caps.welcomeBody || body.textContent;
       if (welcomeMascot) welcomeMascot.src = poster;
       welcomePlayer.poster = poster;
-      if (!welcomePlayer.querySelector("source") || welcomePlayer.querySelector("source").src !== new URL(src, location.href).href) {
-        welcomePlayer.replaceChildren();
-        const source = document.createElement("source");
-        source.src = src;
-        source.type = "video/mp4";
-        welcomePlayer.append(source);
-        welcomePlayer.load();
-      }
+      welcomePlayer.replaceChildren();
+      const source = document.createElement("source");
+      source.src = src;
+      source.type = "video/mp4";
+      welcomePlayer.append(source);
+      welcomePlayer.load();
+      welcomePlayer.onplay = () => {
+        if (!window.speechSynthesis || !caps.welcomeBody) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(caps.welcomeBody);
+        utter.lang = (window.GocodEI18n?.lang?.() === "en") ? "en-US" : "fr-FR";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      };
       welcome.hidden = false;
     }
+    fillWelcomeVideo();
+    document.addEventListener("gocode:lang", fillWelcomeVideo);
     if (!list) return;
     list.replaceChildren();
     course.modules.forEach((module, index) => {
@@ -517,16 +531,17 @@
       return;
     }
     const videoSrc = window.GOCODE_VIDEOS?.forLesson?.(course, module.id, lesson.id) || "";
+    const caps = window.GOCODE_VIDEOS?.captions?.() || {};
     const videoBlock = videoSrc
       ? `<figure class="lesson-video panel">
           <div class="lesson-video-head">
             <img src="${window.GOCODE_VIDEOS.mascot()}" alt="" width="56" height="56" loading="lazy">
             <div>
-              <p class="eyebrow">Mascotte GocodE</p>
-              <p>Regardez cette intro courte avant de lire la leçon.</p>
+              <p class="eyebrow">${caps.lessonTitle || "GocodE"}</p>
+              <p>${caps.lessonBody || ""}</p>
             </div>
           </div>
-          <video controls playsinline preload="metadata" poster="${window.GOCODE_VIDEOS.mascot()}">
+          <video id="lesson-intro-player" controls playsinline preload="metadata" poster="${window.GOCODE_VIDEOS.mascot()}">
             <source src="${videoSrc}" type="video/mp4">
           </video>
         </figure>`
@@ -543,6 +558,17 @@
       </div>
       <p id="lesson-status" class="note" hidden></p>
     `;
+    const lessonPlayer = document.getElementById("lesson-intro-player");
+    if (lessonPlayer && caps.lessonBody) {
+      lessonPlayer.onplay = () => {
+        if (!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(caps.lessonBody);
+        utter.lang = (window.GocodEI18n?.lang?.() === "en") ? "en-US" : "fr-FR";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      };
+    }
     document.getElementById("mark-done").addEventListener("click", async () => {
       const status = document.getElementById("lesson-status");
       try {

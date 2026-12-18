@@ -15,35 +15,57 @@
     <div class="container header-inner">
       <div class="brand-cluster">
         <a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="GocodE" width="218" height="121"></a>
-        <span class="brand-online">En ligne</span>
+        <span class="brand-online" data-i18n="nav.online">En ligne</span>
         <span class="brand-locale" title="Gabon" role="img" aria-label="Gabon"><svg viewBox="0 0 9 6" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="9" height="2" y="0" fill="#009e60"/><rect width="9" height="2" y="2" fill="#fcd116"/><rect width="9" height="2" y="4" fill="#3a75c4"/></svg></span>
       </div>
-      <nav class="nav"><a href="index.html">Mes cours</a></nav>
+      <nav class="nav"><a href="index.html" data-i18n="nav.courses">Mes cours</a></nav>
     </div>
   </header>
   <main class="lms-shell container" id="atelier-root">
-    <p class="eyebrow">Pratique</p>
-    <h1>Atelier — voir le résultat</h1>
-    <p class="lede" id="atelier-help">Modifiez, puis observez le résultat immédiatement.</p>
-    <div id="atelier-code" hidden>
-      <label class="field"><span>Code</span><textarea id="code-editor" rows="12" spellcheck="false"></textarea></label>
-      <iframe id="preview" title="Aperçu" style="width:100%;min-height:280px;border:1px solid #ddd;background:#fff"></iframe>
+    <p class="eyebrow" data-i18n="atelier.eyebrow">Pratique</p>
+    <h1 data-i18n="atelier.title">Atelier — voir le résultat</h1>
+    <p class="lede" id="atelier-help" data-i18n="atelier.help">Modifiez à gauche, observez l’exécution à droite — comme dans un éditeur professionnel.</p>
+
+    <div id="atelier-code" class="lab-layout" hidden>
+      <section class="lab-pane">
+        <header>
+          <strong data-i18n="atelier.code">Code</strong>
+          <span>HTML</span>
+        </header>
+        <div class="editor-shell" id="atelier-editor-shell">
+          <pre id="atelier-lines" class="line-numbers" aria-hidden="true">1</pre>
+          <textarea id="code-editor" spellcheck="false" aria-label="Éditeur de code"></textarea>
+        </div>
+        <p class="atelier-hint" data-i18n="atelier.hint">Astuce : survolez un mot du code (ex. h1, p, button) pour voir sa définition.</p>
+      </section>
+      <section class="lab-pane">
+        <header>
+          <strong data-i18n="atelier.preview">Exécution / aperçu</strong>
+          <span>Live</span>
+        </header>
+        <iframe id="preview" class="atelier-preview" title="Aperçu"></iframe>
+      </section>
     </div>
+
     <div id="atelier-process" hidden>
       <div class="hero-actions">
-        <button class="btn btn-primary" id="proc-start" type="button">Marche</button>
-        <button class="btn btn-ghost" id="proc-stop" type="button">Arrêt</button>
-        <button class="btn btn-ghost" id="proc-reset" type="button">Réarmer</button>
+        <button class="btn btn-primary" id="proc-start" type="button" data-i18n="atelier.start">Marche</button>
+        <button class="btn btn-ghost" id="proc-stop" type="button" data-i18n="atelier.stop">Arrêt</button>
+        <button class="btn btn-ghost" id="proc-reset" type="button" data-i18n="atelier.reset">Réarmer</button>
       </div>
       <p id="proc-state" class="panel" style="margin-top:16px">État : arrêt</p>
       <div class="stats" id="proc-io"></div>
     </div>
+
+    <div id="code-def-tip" class="code-def-tip" hidden role="tooltip"></div>
     <p id="atelier-status" class="note"></p>
-    <button class="btn btn-primary" id="atelier-save" type="button">Enregistrer la pratique</button>
+    <button class="btn btn-primary" id="atelier-save" type="button" data-i18n="atelier.save">Enregistrer la pratique</button>
   </main>
   <script src="../js/security.js"></script>
   <script src="../js/config.js"></script>
+  <script src="../js/i18n.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
   <script src="../js/atelier.js"></script>
 </body>
 </html>
