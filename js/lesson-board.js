@@ -527,19 +527,25 @@
         .replace(/\*\*([^*]+)\*\*/g, "<strong class=\"say-em\">$1</strong>");
     }
 
-    function showBeat(index) {
+    function showBeat(index, opts) {
       const items = list();
       const beat = items[index];
       if (!beat) return;
+      const same = state.index === index && schemaEl && schemaEl.dataset.beat === String(index);
       state.index = index;
-      state.localProgress = 0;
-      if (schemaEl) schemaEl.innerHTML = beat.schema || "";
-      renderSub(beat);
-      if (stepLabel) stepLabel.textContent = (index + 1) + "/" + items.length;
-      if (showMascot && mascot && poseList.length) {
-        mascot.src = poseList[index % poseList.length];
+      if (!opts?.keepProgress) state.localProgress = 0;
+      if (!same) {
+        if (schemaEl) {
+          schemaEl.dataset.beat = String(index);
+          schemaEl.innerHTML = beat.schema || "";
+        }
+        renderSub(beat);
+        if (showMascot && mascot && poseList.length) {
+          mascot.src = poseList[index % poseList.length];
+        }
       }
-      updateProgressUi();
+      if (stepLabel) stepLabel.textContent = (index + 1) + "/" + items.length;
+      if (!opts?.keepProgress) updateProgressUi();
     }
 
     function updateProgressUi() {
@@ -586,30 +592,46 @@
       state.paused = false;
       setPlayUi();
       const lang = window.GocodEVoice?.voiceLang?.() === "en" ? "en" : "fr";
+      await window.GocodESpeak?.waitVoices?.();
       const voice = window.GocodEVoice?.pickVoice?.(lang) || null;
 
-      for (let i = Math.max(0, startIndex); i < items.length; i += 1) {
-        if (token !== state.token) return;
-        showBeat(i);
-        const spoken = items[i].speak || items[i].say || "";
-        await window.GocodESpeak.speakFluent(spoken, {
-          lang,
-          domain,
-          voice,
-          volume: state.volume,
-          onProgress(t) {
-            if (token !== state.token) return;
-            state.localProgress = t;
-            updateProgressUi();
-          }
-        });
-        if (token !== state.token) return;
-        state.localProgress = 1;
-        updateProgressUi();
-      }
+      const from = Math.max(0, startIndex | 0);
+      const slice = items.slice(from).map((beat, i) => Object.assign({}, beat, { _index: from + i }));
+      showBeat(from);
+
+      // ONE continuous narration — schemas follow word boundaries (aligned, no gaps)
+      await window.GocodESpeak.speakTimeline(slice, {
+        lang,
+        domain,
+        voice,
+        volume: state.volume,
+        shouldStop: () => token !== state.token,
+        onBeat(index) {
+          if (token !== state.token) return;
+          showBeat(index, { keepProgress: true });
+        },
+        onProgress(t, beatIndex) {
+          if (token !== state.token) return;
+          const n = items.length;
+          const idx = typeof beatIndex === "number" ? beatIndex : state.index;
+          const span = (n - from) / Math.max(1, n);
+          const base = from / Math.max(1, n);
+          const overall = Math.min(1, base + t * span);
+          state.index = idx;
+          state.localProgress = Math.max(0, overall * n - idx);
+          if (progressEl) progressEl.value = String(Math.round(overall * 1000));
+          const tot = totalMs(items);
+          if (timeCur) timeCur.textContent = fmt(tot * overall);
+          if (timeTot) timeTot.textContent = fmt(tot);
+          if (stepLabel) stepLabel.textContent = (idx + 1) + "/" + n;
+        }
+      });
+
       if (token !== state.token) return;
       state.playing = false;
       state.paused = false;
+      state.localProgress = 1;
+      updateProgressUi();
       setPlayUi();
       if (subText) {
         subText.textContent = lang === "en"
