@@ -527,7 +527,7 @@
             <img src="${window.GOCODE_VIDEOS?.mascot?.() || ""}" alt="" width="56" height="56" loading="lazy">
             <div>
               <p class="eyebrow">${caps.title || caps.lessonTitle || "Prof GocodE"}</p>
-              <p>${caps.body || "La mascotte explique à gauche ; les schémas changent avec chaque phrase."}</p>
+              <p>${caps.body || "Écoute l’explication : schémas + voix fluide. Utilise la barre pour avancer ou reculer."}</p>
             </div>
           </div>
           <div id="lesson-board" class="lesson-board-mount"></div>

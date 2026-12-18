@@ -203,140 +203,127 @@
 .lesson-board-mount { margin-top: 4px; }
 .lesson-board {
   display: grid;
-  grid-template-columns: minmax(140px, 32%) 1fr;
-  gap: 14px;
+  grid-template-columns: 1fr;
+  gap: 12px;
   align-items: stretch;
-  background: linear-gradient(145deg, #1a1a1a 0%, #2a2420 100%);
-  border-radius: 16px;
-  padding: 14px;
+  background: #1c1c1c;
+  border-radius: 14px;
+  padding: 12px;
   color: #f7f3ec;
-  min-height: 280px;
+}
+.lesson-board.has-mascot {
+  grid-template-columns: minmax(110px, 28%) 1fr;
 }
 .lesson-board-teacher {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 14px;
-  padding: 10px;
-}
-.lesson-board-mascot-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 220px;
-  display: flex;
-  justify-content: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 8px;
 }
 .lesson-board-mascot {
   width: 100%;
-  max-width: 220px;
+  max-width: 180px;
   height: auto;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #fff;
-  transform-origin: 50% 85%;
-  transition: opacity 0.2s ease, transform 0.35s ease;
-}
-.lesson-board-mascot.is-pose-fade {
-  opacity: 0.35;
-  transform: scale(0.96);
-}
-.lesson-board.is-speaking .lesson-board-mascot.is-talking {
-  animation: gocode-talk 0.55s ease-in-out infinite;
-}
-.lesson-board-speak-dot {
-  position: absolute;
-  right: 10px;
-  bottom: 12px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--red, #e30613);
-  opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.lesson-board.is-speaking .lesson-board-speak-dot {
-  opacity: 1;
-  transform: scale(1);
-  animation: gocode-pulse 1s ease-in-out infinite;
-}
-@keyframes gocode-talk {
-  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-  25% { transform: translateY(-5px) rotate(-1.2deg) scale(1.02); }
-  50% { transform: translateY(-2px) rotate(1deg) scale(1.01); }
-  75% { transform: translateY(-6px) rotate(-0.8deg) scale(1.025); }
-}
-@keyframes gocode-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.55); }
-  70% { box-shadow: 0 0 0 10px rgba(227, 6, 19, 0); }
 }
 .lesson-board-teacher-label {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.7);
-}
-.lesson-board-schema.is-swap {
-  animation: gocode-schema-in 0.35s ease;
-}
-@keyframes gocode-schema-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.schema-draw {
-  margin: 0;
-}
-.schema-draw svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.schema-draw-sm { margin-top: 6px; }
-.say-em {
-  color: #ffe08a;
-  font-weight: 800;
-}
-.say-em.is-live {
-  color: #fff;
-  background: var(--red, #e30613);
-  padding: 0 5px;
-  border-radius: 6px;
-  box-decoration-break: clone;
+  color: rgba(255,255,255,0.65);
 }
 .lesson-board-main {
   display: grid;
   grid-template-rows: 1fr auto auto;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 .lesson-board-schema {
   background: #fff;
   color: #1a1a1a;
-  border-radius: 14px;
-  padding: 16px;
-  min-height: 160px;
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 140px;
 }
 .lesson-board-subs {
-  background: rgba(0,0,0,0.35);
-  border-radius: 12px;
-  padding: 10px 12px;
-  min-height: 3em;
+  background: rgba(0,0,0,0.32);
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-height: 2.6em;
 }
 .lesson-board-subs-text {
   margin: 0;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.4;
+  font-size: 0.95rem;
 }
-.lesson-board-controls {
+.audio-player { display: grid; gap: 8px; }
+.audio-progress-wrap { display: grid; gap: 4px; }
+.audio-progress {
+  width: 100%;
+  accent-color: var(--red, #e30613);
+  height: 28px;
+  cursor: pointer;
+}
+.audio-time {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.65);
+  font-variant-numeric: tabular-nums;
+}
+.audio-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+.audio-btn {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  border-radius: 10px;
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.audio-btn-main {
+  background: var(--red, #e30613);
+  border-color: var(--red, #e30613);
+  min-width: 48px;
+  font-weight: 700;
+}
+.audio-vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  font-size: 0.85rem;
+}
+.audio-vol input {
+  width: 72px;
+  accent-color: var(--red, #e30613);
+  cursor: pointer;
+}
+.schema-draw { margin: 0; }
+.schema-draw svg { width: 100%; height: auto; display: block; }
+.schema-draw-sm { margin-top: 6px; }
+.say-em { color: #ffe08a; font-weight: 800; }
+.say-em.is-live {
+  color: #fff;
+  background: var(--red, #e30613);
+  padding: 0 5px;
+  border-radius: 6px;
 }
 .schema-kicker {
   margin: 0 0 4px;
