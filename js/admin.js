@@ -88,10 +88,13 @@
   function whatsappPaymentMessage(student) {
     const name = (student.prenom || "").trim() || "Bonjour";
     const course = LEVELS[student.niveau] || "votre formation";
+    const wa = (window.GOCODE?.whatsappDisplay || "").trim();
     const unlock = student.unlockCode
       ? "Après paiement, entrez ce code personnel pour débloquer uniquement « " + course + " » : " + student.unlockCode + ". "
       : "Après paiement, l'école ouvrira l'accès à « " + course + " ». ";
     return "Bonjour " + name + ", votre essai gratuit GocodE sur « " + course + " » est terminé. "
+      + "Ce WhatsApp sert aux paiements FCFA et au suivi des cours. "
+      + (wa ? "Numéro école : " + wa + ". " : "")
       + "Réglez le mois pour continuer. "
       + unlock
       + "Connexion : " + location.origin + "/cours/";

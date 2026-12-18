@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Parler à un conseiller — GocodE</title>
-  <meta name="description" content="Demandez à être contacté par GocodE. La réponse arrive par e-mail avec le numéro WhatsApp pour le règlement.">
+  <meta name="description" content="Inscrivez-vous à GocodE. Essai de 3 leçons, puis règlement et suivi via le WhatsApp école (voir Contact).">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -169,8 +169,11 @@
           <h2>Vos 3 premières leçons sont ouvertes.</h2>
           <p>GocodE a reçu votre demande. Les 3 premières leçons de votre formation sont gratuites. Conservez ce code pour vous reconnecter.</p>
           <p id="success-code" class="success-code"></p>
-          <p>Pour la suite du parcours, nous vous écrirons avec le WhatsApp de règlement du mois. Les 10&nbsp;000&nbsp;FCFA de frais d'inscription ne sont pas remboursables.</p>
-          <a class="btn btn-primary" id="open-free-cours" href="cours/index.html">Ouvrir ma formation</a>
+          <p>Pour la suite du parcours, réglez le mois via le <a href="index.html#contact">WhatsApp école</a> (paiements &amp; suivi). Les 10&nbsp;000&nbsp;FCFA de frais d'inscription ne sont pas remboursables.</p>
+          <div class="hero-actions" style="margin-top:14px">
+            <a class="btn btn-primary" id="open-free-cours" href="cours/index.html">Ouvrir ma formation</a>
+            <a class="btn btn-ghost" href="index.html#contact">Voir le contact</a>
+          </div>
         </div>
 
         <aside id="confidentialite" class="advise-privacy">
@@ -199,7 +202,8 @@
       <div>
         <h2>Contact</h2>
         <p><a data-bind="email" href="mailto:gocode21@gmail.com">gocode21@gmail.com</a></p>
-        <p>Paiement : WhatsApp communiqué par e-mail après le formulaire.</p>
+        <p data-bind-wa>WhatsApp école : <a data-bind="whatsapp" href="tel:"></a><br><small>Paiements &amp; suivi des cours</small></p>
+        <p data-bind-wa-fallback>WhatsApp : confirmé à l’inscription · <a href="index.html#contact">Voir Contact</a></p>
       </div>
     </div>
     <div class="container legal">

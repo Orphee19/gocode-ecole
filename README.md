@@ -51,6 +51,12 @@ Paiement : numéro WhatsApp communiqué après la demande (pas affiché en dur c
 - Le mot de passe admin n'est jamais écrit dans le site public.
 - Chaque apprenant a un **code de déblocage personnel** (`MU-…`), valable pour **une formation** (pas tout le catalogue).
 
+## Contact & soft launch
+
+- Page Contact (`index.html#contact`) : e-mail + WhatsApp école pour **paiements FCFA et suivi des cours**.
+- Pas de lien `wa.me` : le numéro s’affiche en clair (`tel:`) via `GOCODE.whatsappDisplay` / `whatsappTel` dans `js/config.js`.
+- Première cohorte : ~10 places (`softLaunchSeats`).
+
 Les fiches et la progression sont dans Cloudflare D1. Export admin JSON/CSV toujours disponible. Sauvegarde chiffrée : **[docs/SAUVEGARDE_D1.md](docs/SAUVEGARDE_D1.md)**.
 
 ## Sécurité

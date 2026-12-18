@@ -960,6 +960,89 @@ h1, h2, h3 {
   padding: 0 0.08em;
 }
 
+.contact-trust {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 8px;
+}
+.contact-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px 22px 20px;
+}
+.contact-card-wa {
+  background: #fff;
+  border-color: #f0c4c7;
+  box-shadow: 0 10px 30px rgba(227, 6, 19, 0.06);
+}
+.contact-kicker {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.contact-card h3 {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+.contact-value {
+  margin: 0 0 12px;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.contact-value a { color: var(--ink); text-decoration: none; }
+.contact-value a:hover { color: var(--red); }
+.contact-card p { margin: 0; color: var(--ink-soft); }
+.contact-points {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.contact-points li {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.contact-points li::before {
+  content: "→ ";
+  color: var(--red);
+  font-weight: 800;
+}
+.contact-steps {
+  margin-top: 28px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: #111;
+  color: #fff;
+}
+.contact-steps-title {
+  margin: 0 0 12px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.contact-steps ol {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 8px;
+  color: rgba(255,255,255,0.86);
+}
+.contact-steps strong { color: #fff; }
+.cta-band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
 .site-footer { padding: 28px 0 36px; }
 .footer-grid {
   display: grid;
@@ -1369,7 +1452,8 @@ dialog.panel::backdrop { background: rgba(12, 12, 14, 0.5); }
   .enroll-layout,
   .advise-layout,
   .stats,
-  .course-grid {
+  .course-grid,
+  .contact-trust {
     grid-template-columns: 1fr;
   }
   .ambition-grid-cta .ambition-cta {
