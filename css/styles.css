@@ -788,10 +788,13 @@ h1, h2, h3 {
 }
 .catalog-spotlight-actions .btn-ghost {
   color: #fff;
-  border-color: rgba(255,255,255,0.35);
+  background: transparent;
+  border-color: rgba(255,255,255,0.75);
 }
 .catalog-spotlight-actions .btn-ghost:hover {
-  background: rgba(255,255,255,0.08);
+  color: #111;
+  background: #fff;
+  border-color: #fff;
 }
 .catalog-spotlight-visual {
   margin: 0;
