@@ -346,6 +346,24 @@
         <article class="stat"><b>${stats.lessonsDone}/${stats.lessons}</b><span>Leçons terminées</span></article>
       `;
     }
+    const welcome = document.getElementById("welcome-video");
+    const welcomePlayer = document.getElementById("welcome-player");
+    const welcomeMascot = document.getElementById("welcome-mascot");
+    if (welcome && welcomePlayer && window.GOCODE_VIDEOS) {
+      const src = GOCODE_VIDEOS.welcome();
+      const poster = GOCODE_VIDEOS.mascot();
+      if (welcomeMascot) welcomeMascot.src = poster;
+      welcomePlayer.poster = poster;
+      if (!welcomePlayer.querySelector("source") || welcomePlayer.querySelector("source").src !== new URL(src, location.href).href) {
+        welcomePlayer.replaceChildren();
+        const source = document.createElement("source");
+        source.src = src;
+        source.type = "video/mp4";
+        welcomePlayer.append(source);
+        welcomePlayer.load();
+      }
+      welcome.hidden = false;
+    }
     if (!list) return;
     list.replaceChildren();
     course.modules.forEach((module, index) => {
@@ -498,10 +516,26 @@
       bindUnlockForm(root);
       return;
     }
+    const videoSrc = window.GOCODE_VIDEOS?.forLesson?.(course, module.id, lesson.id) || "";
+    const videoBlock = videoSrc
+      ? `<figure class="lesson-video panel">
+          <div class="lesson-video-head">
+            <img src="${window.GOCODE_VIDEOS.mascot()}" alt="" width="56" height="56" loading="lazy">
+            <div>
+              <p class="eyebrow">Mascotte GocodE</p>
+              <p>Regardez cette intro courte avant de lire la leçon.</p>
+            </div>
+          </div>
+          <video controls playsinline preload="metadata" poster="${window.GOCODE_VIDEOS.mascot()}">
+            <source src="${videoSrc}" type="video/mp4">
+          </video>
+        </figure>`
+      : "";
     root.innerHTML = `
       <p class="eyebrow">${module.title}</p>
       <h1>${lesson.title}</h1>
       <p class="lede">${lesson.minutes} minutes de lecture active.</p>
+      ${videoBlock}
       <article class="lesson-body panel">${lesson.content}</article>
       <div class="hero-actions">
         <button class="btn btn-primary" id="mark-done" type="button">Marquer comme terminée</button>

@@ -115,6 +115,37 @@
   font-weight: 700;
   color: var(--muted);
 }
+.lesson-video {
+  margin: 0 0 18px;
+  padding: 14px;
+  overflow: hidden;
+}
+.lesson-video-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.lesson-video-head img {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #f3f3f3;
+  flex: none;
+}
+.lesson-video-head p { margin: 0; color: var(--ink-soft); }
+.lesson-video-head .eyebrow { margin-bottom: 2px; }
+.lesson-video video {
+  width: 100%;
+  display: block;
+  border-radius: 14px;
+  background: #111;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+#welcome-video { margin: 0 0 22px; }
+
 .lesson-body {
   margin: 18px 0;
   line-height: 1.65;
