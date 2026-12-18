@@ -13,6 +13,8 @@
     FCFA: "Franc CFA : monnaie utilisée au Gabon. On travaille souvent en entiers (pas de centimes).",
     casse: "Différence majuscules / minuscules. print ≠ Print. Python traite ces noms comme différents.",
     "sensible à la casse": "Python distingue majuscules et minuscules. print fonctionne ; Print provoque une erreur NameError.",
+    underscore: "En informatique on dit underscore (pas « tiret du bas »). C’est le caractère _ qui sépare les mots dans un nom : prix_course.",
+    "_": "Underscore. En info on lit « underscore », pas « tiret du bas ». Sert à séparer les mots dans un identifiant.",
     guillemets: "Caractères \" ou ' qui délimitent un texte. Sans guillemets, Python croit voir un nom de variable.",
     console: "Zone où s’affichent les résultats de print et les messages d’erreur.",
     def: "Mot-clé pour créer une fonction réutilisable.",
