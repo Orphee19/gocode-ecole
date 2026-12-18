@@ -73,10 +73,34 @@
     </section>
 
     <section class="section catalog-section" id="formations">
-      <div class="container">
+      <div class="catalog-editorial">
+        <div class="container catalog-editorial-inner">
+          <div class="catalog-editorial-row">
+            <div class="catalog-editorial-lead">
+              <p class="eyebrow catalog-editorial-eyebrow">La pratique d’abord</p>
+              <h2>Pourquoi ces formations, pourquoi maintenant&nbsp;?</h2>
+            </div>
+            <div class="catalog-editorial-copy">
+              <p>Au Gabon comme ailleurs, les outils numériques décident qui avance. GocodE forme à la bureautique, au web, à Python et aux données — avec un projet à chaque niveau, pas des slides à mémoriser.</p>
+              <p>Vous commencez par 3 leçons gratuites, puis vous progressez module après module jusqu’au badge. Une cohorte courte pour un vrai suivi humain.</p>
+            </div>
+          </div>
+          <div class="catalog-editorial-row">
+            <div class="catalog-editorial-lead">
+              <p class="eyebrow catalog-editorial-eyebrow">Ce que vous allez pratiquer</p>
+              <h2>Des compétences pour des projets concrets</h2>
+            </div>
+            <div class="catalog-editorial-copy">
+              <p>Concevoir un dossier pro, automatiser un tableau, publier une page, écrire un script, lire des données — chaque formation vise un livrable utilisable dès le mois suivant.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container catalog-browser">
         <div class="section-head catalog-head">
-          <p class="eyebrow">Nos formations</p>
-          <h2>Choisissez une formation</h2>
+          <p class="eyebrow">Catalogue</p>
+          <h2>Choisissez une école, puis une formation</h2>
         </div>
 
         <div class="catalog-toolbar">
@@ -84,20 +108,16 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             <input id="course-search" type="search" placeholder="Formation ou compétence" aria-label="Rechercher une formation">
           </label>
-          <div class="chips-row" role="group" aria-label="Filtres">
-            <button class="chip" type="button" data-filter="all" aria-pressed="true">Toutes</button>
-            <button class="chip" type="button" data-filter="bureautique" aria-pressed="false">Bureautique</button>
-            <button class="chip" type="button" data-filter="industrie" aria-pressed="false">Automatisme</button>
-            <button class="chip" type="button" data-filter="ux" aria-pressed="false">UX Design</button>
-            <button class="chip" type="button" data-filter="web" aria-pressed="false">Web</button>
-            <button class="chip" type="button" data-filter="algo" aria-pressed="false">Algo</button>
-            <button class="chip" type="button" data-filter="python" aria-pressed="false">Python</button>
-            <button class="chip" type="button" data-filter="donnees" aria-pressed="false">Données</button>
-            <button class="chip" type="button" data-filter="debutant" aria-pressed="false">Débutant</button>
+        </div>
+
+        <div class="catalog-explorer">
+          <nav id="catalog-schools" class="catalog-schools" aria-label="Écoles GocodE"></nav>
+          <div class="catalog-panel">
+            <div id="catalog-spotlight" class="catalog-spotlight" aria-live="polite"></div>
+            <p class="catalog-count" id="catalog-count">25 formations</p>
+            <div id="catalog-list" class="catalog-list" role="list"></div>
           </div>
         </div>
-        <p class="catalog-count" id="catalog-count">25 formations</p>
-        <div class="course-grid" id="course-grid"></div>
       </div>
     </section>
 
