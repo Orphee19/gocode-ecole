@@ -14,9 +14,13 @@
   });
 
   if (window.GOCODE) {
-    const waDisplay = String(GOCODE.whatsappDisplay || GOCODE.phoneDisplay || "").trim();
-    const waTel = String(GOCODE.whatsappTel || GOCODE.phoneTel || "").trim();
+    const waDisplay = String(GOCODE.whatsappDisplay || "").trim();
+    const waTel = String(GOCODE.whatsappTel || "").trim();
+    const phoneDisplay = String(GOCODE.phoneDisplay || "").trim();
+    const phoneTel = String(GOCODE.phoneTel || "").trim();
     const hasWhatsapp = !!(waDisplay && waTel);
+    const hasPhone = !!(phoneDisplay && phoneTel);
+    const hasSchoolPhone = hasWhatsapp || hasPhone;
 
     document.querySelectorAll("[data-bind='email']").forEach((node) => {
       node.textContent = GOCODE.email;
@@ -33,19 +37,22 @@
     });
 
     document.querySelectorAll("[data-bind-wa]").forEach((node) => {
-      node.hidden = !hasWhatsapp;
+      node.hidden = !hasSchoolPhone;
     });
     document.querySelectorAll("[data-bind-wa-fallback]").forEach((node) => {
-      node.hidden = hasWhatsapp;
+      node.hidden = hasSchoolPhone;
+    });
+    document.querySelectorAll("[data-bind-phone]").forEach((node) => {
+      node.hidden = !hasPhone;
     });
 
     document.querySelectorAll("[data-bind='phone']").forEach((node) => {
-      if (!hasWhatsapp) {
+      if (!hasPhone) {
         node.remove();
         return;
       }
-      node.textContent = waDisplay;
-      if (node.tagName === "A") node.href = "tel:" + waTel;
+      node.textContent = phoneDisplay;
+      if (node.tagName === "A") node.href = "tel:" + phoneTel;
     });
 
     document.querySelectorAll("[data-bind='seats']").forEach((node) => {
