@@ -29,15 +29,17 @@
       fr: [
         {
           say: "Salut ! Je suis l’ourson GocodE, ton prof sur la plateforme.",
+          speak: "Salut ! Je suis l’ourson **GocodE**, ton **prof** sur la plateforme.",
           schema: `
             <div class="schema-card">
               <p class="schema-kicker">Accueil</p>
               <h3>Ton prof GocodE</h3>
-              <p>Je t’accompagne à chaque leçon : je parle, tu vois le schéma, tu pratiques.</p>
+              <p>Je parle, je bouge avec la voix, et les dessins avancent avec moi.</p>
             </div>`
         },
         {
           say: "Ici, on apprend en faisant, pas seulement en lisant.",
+          speak: "Ici, on apprend en **faisant**, pas seulement en lisant. Je insiste sur les **mots clés** pour que tu les retiennes.",
           schema: `
             <div class="schema-flow">
               <div class="schema-node is-on">Lire</div>
@@ -46,13 +48,14 @@
               <span class="schema-arrow">→</span>
               <div class="schema-node">Vérifier</div>
             </div>
-            <p class="schema-note">Chaque idée a un exemple, puis un exercice.</p>`
+            <p class="schema-note">Chaque idée a un dessin, puis un exercice.</p>`
         },
         {
           say: "D’abord la leçon, puis la pratique, ensuite le QCM, et enfin le badge.",
+          speak: "D’abord la **leçon**, puis la **pratique**, ensuite le **Q C M**, et enfin le **badge**.",
           schema: `
             <ol class="schema-path">
-              <li class="is-on"><strong>1. Leçon</strong><span>Objectif + exemple</span></li>
+              <li class="is-on"><strong>1. Leçon</strong><span>Objectif + dessin</span></li>
               <li class="is-on"><strong>2. Pratique</strong><span>Atelier / exercice</span></li>
               <li class="is-on"><strong>3. QCM</strong><span>Score à 70 %</span></li>
               <li class="is-on"><strong>4. Badge</strong><span>Validation du module</span></li>
@@ -77,55 +80,99 @@
     "premier-script": {
       fr: [
         {
-          say: "Objectif : afficher un message et un calcul, comme le total d’une course de taxi en FCFA.",
-          speak: "Notre objectif : afficher un message et un calcul. Par exemple, le total d’une course de taxi, en francs C F A.",
+          say: "Revenons aux bases : un programme, c’est des instructions dans l’ordre.",
+          speak: "Revenons aux **bases**. Un programme, c’est une liste d’**instructions**, dans l’ordre. L’ordinateur les lit une par une, sans inventer.",
+          schema: `
+            <div class="schema-draw">
+              <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="12" y="20" width="70" height="44" rx="10" fill="#f7f3ec" stroke="#e30613" stroke-width="2"/>
+                <text x="47" y="47" text-anchor="middle" font-size="13" font-family="Manrope,sans-serif" font-weight="700">1. Lire</text>
+                <path d="M88 42 H118" stroke="#8a847a" stroke-width="2" marker-end="url(#arr)"/>
+                <rect x="122" y="20" width="78" height="44" rx="10" fill="#fff5f5" stroke="#e30613" stroke-width="2"/>
+                <text x="161" y="47" text-anchor="middle" font-size="13" font-family="Manrope,sans-serif" font-weight="700">2. Faire</text>
+                <path d="M206 42 H236" stroke="#8a847a" stroke-width="2"/>
+                <rect x="240" y="20" width="68" height="44" rx="10" fill="#e30613"/>
+                <text x="274" y="47" text-anchor="middle" font-size="13" fill="#fff" font-family="Manrope,sans-serif" font-weight="700">3. Voir</text>
+                <text x="160" y="110" text-anchor="middle" font-size="12" fill="#5c574f" font-family="Manrope,sans-serif">Comme une recette : étape 1, puis 2, puis 3</text>
+                <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8a847a"/></marker></defs>
+              </svg>
+            </div>`
+        },
+        {
+          say: "Objectif : afficher un message et un calcul (course de taxi en FCFA).",
+          speak: "Notre **objectif** : afficher un message et un **calcul**. Exemple concret : le total d’une course de taxi, en francs C F A.",
           schema: `
             <div class="schema-card">
               <p class="schema-kicker">Premier script</p>
               <h3>De l’idée au résultat</h3>
-              <div class="schema-flow">
-                <div class="schema-node">Valeurs</div>
-                <span class="schema-arrow">→</span>
-                <div class="schema-node is-on">Calcul</div>
-                <span class="schema-arrow">→</span>
-                <div class="schema-node is-on">print</div>
+              <div class="schema-draw schema-draw-sm">
+                <svg viewBox="0 0 280 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="8" y="18" width="64" height="36" rx="8" fill="#f7f3ec" stroke="#ccc"/>
+                  <text x="40" y="41" text-anchor="middle" font-size="12" font-weight="700">Valeurs</text>
+                  <text x="84" y="42" font-size="16">→</text>
+                  <rect x="100" y="18" width="64" height="36" rx="8" fill="#e30613"/>
+                  <text x="132" y="41" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">Calcul</text>
+                  <text x="176" y="42" font-size="16">→</text>
+                  <rect x="192" y="18" width="64" height="36" rx="8" fill="#e30613"/>
+                  <text x="224" y="41" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">print</text>
+                  <text x="140" y="78" text-anchor="middle" font-size="11" fill="#5c574f">Taxi Libreville · FCFA</text>
+                </svg>
               </div>
             </div>`
         },
         {
-          say: "Une variable est une boîte nommée. En code : prix_course = 3500.",
-          speak: "Une variable, c’est une boîte avec un nom. Ici on l’appelle prix course. En informatique, on sépare les mots avec un underscore. Dans le code, ça s’écrit prix, underscore, course, et on y range trois mille cinq cents.",
+          say: "Une variable = une boîte nommée. Ex. : prix_course = 3500.",
+          speak: "Une **variable**, dessine-la comme une **boîte** avec une étiquette. On l’appelle prix course. En informatique, on sépare les mots avec un **underscore**. Dans le code : prix, underscore, course. Dedans, on range trois mille cinq cents.",
           schema: `
-            <div class="schema-var">
-              <div class="schema-box">
-                <span class="schema-label">prix_course</span>
-                <strong>3500</strong>
-              </div>
-              <p class="schema-note">En info : underscore = _ entre les mots (pas « tiret du bas »).</p>
+            <div class="schema-draw">
+              <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <text x="20" y="28" font-size="13" font-weight="700" fill="#e30613" font-family="Manrope,sans-serif">Dessin : la variable</text>
+                <rect x="40" y="48" width="120" height="80" rx="14" fill="#fff8f8" stroke="#e30613" stroke-width="3" stroke-dasharray="6 4"/>
+                <text x="100" y="78" text-anchor="middle" font-size="11" fill="#8a847a" font-family="Manrope,sans-serif">étiquette</text>
+                <text x="100" y="98" text-anchor="middle" font-size="14" font-weight="700" font-family="IBM Plex Mono,monospace">prix_course</text>
+                <text x="100" y="118" text-anchor="middle" font-size="20" font-weight="800" font-family="Manrope,sans-serif">3500</text>
+                <text x="200" y="70" font-size="12" fill="#5c574f" font-family="Manrope,sans-serif">_ = underscore</text>
+                <text x="200" y="92" font-size="12" fill="#5c574f" font-family="Manrope,sans-serif">(pas « tiret du bas »)</text>
+                <text x="200" y="120" font-size="12" font-weight="700" fill="#1a1a1a" font-family="Manrope,sans-serif">valeur dans la boîte</text>
+              </svg>
+              <p class="schema-note">Nom clair + valeur à l’intérieur.</p>
             </div>`
         },
         {
           say: "print affiche le résultat dans la console.",
-          speak: "La commande print, en anglais dans Python, affiche le résultat dans la console. C’est ton retour immédiat : tu vois si le calcul est bon.",
+          speak: "La commande **print**, mot anglais dans Python, **affiche** le résultat dans la **console**. C’est ton feedback : tu vois tout de suite si c’est juste.",
           schema: `
-            <div class="schema-console">
-              <div class="schema-console-bar">Console</div>
-              <pre>Total course : 3500 FCFA</pre>
-            </div>
-            <p class="schema-note"><code>print("Total course :", prix_course, "FCFA")</code></p>`
+            <div class="schema-draw">
+              <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="20" y="16" width="280" height="96" rx="12" fill="#111"/>
+                <circle cx="40" cy="34" r="5" fill="#e30613"/>
+                <circle cx="56" cy="34" r="5" fill="#fcd116"/>
+                <circle cx="72" cy="34" r="5" fill="#009e60"/>
+                <text x="160" y="38" text-anchor="middle" font-size="11" fill="#888" font-family="Manrope,sans-serif">Console</text>
+                <text x="36" y="72" font-size="14" fill="#d6f5d0" font-family="IBM Plex Mono,monospace">Total course : 3500 FCFA</text>
+                <text x="36" y="94" font-size="11" fill="#8a8" font-family="Manrope,sans-serif">← résultat de print</text>
+              </svg>
+              <p class="schema-note"><code>print("Total course :", prix_course, "FCFA")</code></p>
+            </div>`
         },
         {
-          say: "Calcul : prise en charge + km × prix/km.",
-          speak: "Tu peux aussi calculer. Prise en charge, plus le nombre de kilomètres, fois le prix au kilomètre. Change une valeur, relance le script, et le total suit.",
+          say: "Exemple dessin : prise en charge + km × prix/km.",
+          speak: "Dernier dessin : le **calcul**. Prise en charge, plus les kilomètres, fois le prix au kilomètre. Change une valeur, **relance**, et le total suit. Reviens à ces bases à chaque leçon.",
           schema: `
-            <div class="schema-calc">
-              <div class="schema-term">500</div>
-              <span>+</span>
-              <div class="schema-term">6 × 400</div>
-              <span>=</span>
-              <div class="schema-term is-on">2900 FCFA</div>
-            </div>
-            <p class="schema-note">Change une valeur, relance, le total suit.</p>`
+            <div class="schema-draw">
+              <svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="8" y="30" width="56" height="40" rx="10" fill="#f7f3ec" stroke="#ccc"/>
+                <text x="36" y="55" text-anchor="middle" font-size="14" font-weight="700">500</text>
+                <text x="72" y="55" font-size="18" font-weight="700">+</text>
+                <rect x="90" y="30" width="72" height="40" rx="10" fill="#f7f3ec" stroke="#ccc"/>
+                <text x="126" y="55" text-anchor="middle" font-size="13" font-weight="700">6 × 400</text>
+                <text x="172" y="55" font-size="18" font-weight="700">=</text>
+                <rect x="190" y="24" width="110" height="52" rx="12" fill="#e30613"/>
+                <text x="245" y="55" text-anchor="middle" font-size="15" fill="#fff" font-weight="800">2900 FCFA</text>
+                <text x="160" y="100" text-anchor="middle" font-size="12" fill="#5c574f" font-family="Manrope,sans-serif">Taxi : base + distance × tarif</text>
+              </svg>
+              <p class="schema-note">Modifie → relance → compare le résultat.</p>
+            </div>`
         }
       ],
       en: [
@@ -386,7 +433,10 @@
     host.innerHTML = `
       <div class="lesson-board" role="region" aria-label="Explication GocodE">
         <aside class="lesson-board-teacher">
-          <img class="lesson-board-mascot" src="${teacherSide()}" alt="Mascotte GocodE" width="280" height="280">
+          <div class="lesson-board-mascot-wrap">
+            <img class="lesson-board-mascot" src="${teacherSide()}" alt="Mascotte GocodE" width="280" height="280">
+            <span class="lesson-board-speak-dot" aria-hidden="true"></span>
+          </div>
           <p class="lesson-board-teacher-label">Prof GocodE</p>
         </aside>
         <div class="lesson-board-main">
@@ -403,6 +453,7 @@
       </div>
     `;
 
+    const board = host.querySelector(".lesson-board");
     const mascot = host.querySelector(".lesson-board-mascot");
     const schemaEl = host.querySelector(".lesson-board-schema");
     const subText = host.querySelector(".lesson-board-subs-text");
@@ -419,17 +470,55 @@
       });
     }
 
+    function setSpeaking(on) {
+      board?.classList.toggle("is-speaking", on);
+      mascot?.classList.toggle("is-talking", on);
+    }
+
+    function renderSub(beat, activeTerm) {
+      if (!subText) return;
+      const base = beat.say || "";
+      const speakSrc = beat.speak || base;
+      const strip = window.GocodESpeak?.stripEmphasisMarks || ((t) => t);
+      if (!activeTerm) {
+        // Show subtitle with visual emphasis marks as <strong>
+        subText.innerHTML = String(speakSrc)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong class=\"say-em\">$1</strong>")
+          || strip(base);
+        return;
+      }
+      const safe = String(strip(speakSrc)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const term = String(activeTerm).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      subText.innerHTML = safe.replace(
+        new RegExp("(" + term + ")", "i"),
+        "<strong class=\"say-em is-live\">$1</strong>"
+      );
+    }
+
     function showBeat(beat, index) {
-      if (schemaEl) schemaEl.innerHTML = beat.schema || "";
-      if (subText) subText.textContent = beat.say || "";
+      if (schemaEl) {
+        schemaEl.classList.remove("is-swap");
+        // force reflow for enter animation
+        void schemaEl.offsetWidth;
+        schemaEl.innerHTML = beat.schema || "";
+        schemaEl.classList.add("is-swap");
+      }
+      renderSub(beat);
       if (mascot) {
-        const pose = poseList[index % poseList.length];
-        mascot.src = pose;
+        mascot.classList.add("is-pose-fade");
+        window.setTimeout(() => {
+          mascot.src = poseList[index % poseList.length];
+          mascot.classList.remove("is-pose-fade");
+        }, 180);
       }
     }
 
     function setPlaying(on) {
       state.playing = on;
+      if (!on) setSpeaking(false);
       if (listenBtn) {
         listenBtn.disabled = on;
         listenBtn.textContent = on ? "En cours…" : "Écouter";
@@ -440,6 +529,7 @@
     async function stop() {
       state.token += 1;
       window.GocodEVoice?.stop?.();
+      setSpeaking(false);
       setPlaying(false);
     }
 
@@ -447,41 +537,56 @@
       await stop();
       const token = state.token;
       setPlaying(true);
+      setSpeaking(true);
       const list = beats(kind, lesson, course);
       if (!list.length) {
         setPlaying(false);
         return;
       }
+      const lang = window.GocodEVoice?.voiceLang?.() === "en" ? "en" : "fr";
+      const voice = window.GocodEVoice?.pickVoice?.(lang) || null;
+
       for (let i = 0; i < list.length; i += 1) {
         if (token !== state.token) return;
         const beat = list[i];
         showBeat(beat, i);
-        await new Promise((resolve) => {
-          if (!window.speechSynthesis) {
-            window.setTimeout(resolve, 1600);
-            return;
-          }
-          window.GocodEVoice.stop();
-          const lang = window.GocodEVoice.voiceLang() === "en" ? "en" : "fr";
-          const spoken = beat.speak
-            || window.GocodESpeak?.normalizeSpeakable?.(beat.say, { lang, domain })
-            || beat.say;
-          const utter = new SpeechSynthesisUtterance(spoken);
-          utter.lang = lang === "en" ? "en-US" : "fr-FR";
-          const tune = window.GocodESpeak?.voiceTuning?.(lang, domain) || { rate: 0.93, pitch: 1.02 };
-          utter.rate = tune.rate;
-          utter.pitch = tune.pitch;
-          const voice = window.GocodEVoice.pickVoice?.(lang);
-          if (voice) utter.voice = voice;
-          utter.onend = () => window.setTimeout(resolve, 280);
-          utter.onerror = resolve;
-          window.setTimeout(() => window.speechSynthesis.speak(utter), 60);
-        });
+        setSpeaking(true);
+        const spoken = beat.speak || beat.say || "";
+        if (window.GocodESpeak?.speakChunks) {
+          await window.GocodESpeak.speakChunks(spoken, {
+            lang,
+            domain,
+            voice,
+            shouldStop: () => token !== state.token,
+            onChunk(chunk) {
+              if (token !== state.token) return;
+              if (chunk.emphasize) renderSub(beat, chunk.text);
+              else renderSub(beat);
+            }
+          });
+        } else {
+          await new Promise((resolve) => {
+            if (!window.speechSynthesis) {
+              window.setTimeout(resolve, 1600);
+              return;
+            }
+            const utter = new SpeechSynthesisUtterance(
+              window.GocodESpeak?.normalizeSpeakable?.(spoken, { lang, domain }) || spoken
+            );
+            utter.lang = lang === "en" ? "en-US" : "fr-FR";
+            if (voice) utter.voice = voice;
+            utter.onend = resolve;
+            utter.onerror = resolve;
+            speechSynthesis.speak(utter);
+          });
+        }
+        if (token !== state.token) return;
+        await new Promise((r) => window.setTimeout(r, 320));
       }
       if (token !== state.token) return;
       setPlaying(false);
       if (subText) {
-        subText.textContent = (window.GocodEVoice?.voiceLang?.() === "en")
+        subText.textContent = lang === "en"
           ? "Done. Continue with the lesson below."
           : "Terminé. Continue avec la leçon ci-dessous.";
       }

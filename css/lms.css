@@ -222,6 +222,13 @@
   border-radius: 14px;
   padding: 10px;
 }
+.lesson-board-mascot-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 220px;
+  display: flex;
+  justify-content: center;
+}
 .lesson-board-mascot {
   width: 100%;
   max-width: 220px;
@@ -229,6 +236,42 @@
   object-fit: contain;
   border-radius: 12px;
   background: #fff;
+  transform-origin: 50% 85%;
+  transition: opacity 0.2s ease, transform 0.35s ease;
+}
+.lesson-board-mascot.is-pose-fade {
+  opacity: 0.35;
+  transform: scale(0.96);
+}
+.lesson-board.is-speaking .lesson-board-mascot.is-talking {
+  animation: gocode-talk 0.55s ease-in-out infinite;
+}
+.lesson-board-speak-dot {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red, #e30613);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.lesson-board.is-speaking .lesson-board-speak-dot {
+  opacity: 1;
+  transform: scale(1);
+  animation: gocode-pulse 1s ease-in-out infinite;
+}
+@keyframes gocode-talk {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  25% { transform: translateY(-5px) rotate(-1.2deg) scale(1.02); }
+  50% { transform: translateY(-2px) rotate(1deg) scale(1.01); }
+  75% { transform: translateY(-6px) rotate(-0.8deg) scale(1.025); }
+}
+@keyframes gocode-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(227, 6, 19, 0); }
 }
 .lesson-board-teacher-label {
   margin: 0;
@@ -237,6 +280,33 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgba(255,255,255,0.7);
+}
+.lesson-board-schema.is-swap {
+  animation: gocode-schema-in 0.35s ease;
+}
+@keyframes gocode-schema-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.schema-draw {
+  margin: 0;
+}
+.schema-draw svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.schema-draw-sm { margin-top: 6px; }
+.say-em {
+  color: #ffe08a;
+  font-weight: 800;
+}
+.say-em.is-live {
+  color: #fff;
+  background: var(--red, #e30613);
+  padding: 0 5px;
+  border-radius: 6px;
+  box-decoration-break: clone;
 }
 .lesson-board-main {
   display: grid;

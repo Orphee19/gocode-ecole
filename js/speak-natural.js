@@ -125,10 +125,82 @@
     };
   }
 
+  /** Mark key terms with **like this** — spoken slower and slightly higher for emphasis. */
+  function splitEmphasis(text) {
+    const raw = String(text || "");
+    const parts = [];
+    const re = /\*\*([^*]+)\*\*/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(raw))) {
+      if (m.index > last) {
+        parts.push({ text: raw.slice(last, m.index), emphasize: false });
+      }
+      parts.push({ text: m[1], emphasize: true });
+      last = m.index + m[0].length;
+    }
+    if (last < raw.length) parts.push({ text: raw.slice(last), emphasize: false });
+    if (!parts.length) parts.push({ text: raw, emphasize: false });
+    return parts.filter((p) => p.text && p.text.trim());
+  }
+
+  function stripEmphasisMarks(text) {
+    return String(text || "").replace(/\*\*([^*]+)\*\*/g, "$1");
+  }
+
+  function speakChunks(text, opts) {
+    return new Promise(async (resolve) => {
+      if (!window.speechSynthesis || !text) {
+        resolve();
+        return;
+      }
+      const lang = opts?.lang === "en" ? "en" : "fr";
+      const domain = opts?.domain || "code";
+      const base = voiceTuning(lang, domain);
+      const voice = opts?.voice || null;
+      const onChunk = typeof opts?.onChunk === "function" ? opts.onChunk : null;
+      const chunks = splitEmphasis(text);
+
+      const shouldStop = typeof opts?.shouldStop === "function" ? opts.shouldStop : () => false;
+      for (let i = 0; i < chunks.length; i += 1) {
+        if (shouldStop()) break;
+        const chunk = chunks[i];
+        let spoken = normalizeSpeakable(chunk.text, { lang, domain });
+        if (!spoken.trim()) continue;
+        if (onChunk) onChunk(chunk, i, chunks.length);
+        await new Promise((done) => {
+          if (shouldStop()) {
+            done();
+            return;
+          }
+          const utter = new SpeechSynthesisUtterance(spoken);
+          utter.lang = lang === "en" ? "en-US" : "fr-FR";
+          if (voice) utter.voice = voice;
+          if (chunk.emphasize) {
+            utter.rate = Math.max(0.72, base.rate - 0.16);
+            utter.pitch = Math.min(1.25, base.pitch + 0.12);
+            utter.volume = 1;
+          } else {
+            utter.rate = base.rate;
+            utter.pitch = base.pitch;
+            utter.volume = 1;
+          }
+          utter.onend = () => window.setTimeout(done, chunk.emphasize ? 160 : 40);
+          utter.onerror = () => done();
+          speechSynthesis.speak(utter);
+        });
+      }
+      resolve();
+    });
+  }
+
   window.GocodESpeak = {
     domainFromCourse,
     normalizeSpeakable,
     voiceTuning,
-    speakIdentifier
+    speakIdentifier,
+    splitEmphasis,
+    stripEmphasisMarks,
+    speakChunks
   };
 })();
