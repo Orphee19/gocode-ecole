@@ -102,6 +102,7 @@
         schoolId = school.id;
         selectedId = "";
         search.value = "";
+        listEl.scrollTop = 0;
         render();
       });
       schoolsNav.append(btn);
@@ -171,6 +172,7 @@
   }
 
   function renderList(courses) {
+    const previousScroll = listEl.scrollTop;
     listEl.replaceChildren();
     courses.forEach((course) => {
       const row = document.createElement("button");
@@ -199,6 +201,16 @@
       });
       listEl.append(row);
     });
+    const active = listEl.querySelector('[aria-pressed="true"]');
+    if (!active) {
+      listEl.scrollTop = 0;
+      return;
+    }
+    listEl.scrollTop = previousScroll;
+    const listBox = listEl.getBoundingClientRect();
+    const rowBox = active.getBoundingClientRect();
+    if (rowBox.top < listBox.top) listEl.scrollTop -= listBox.top - rowBox.top;
+    else if (rowBox.bottom > listBox.bottom) listEl.scrollTop += rowBox.bottom - listBox.bottom;
   }
 
   function countText(courses) {
@@ -240,6 +252,7 @@
   search.addEventListener("input", () => {
     selectedId = "";
     schoolId = "";
+    listEl.scrollTop = 0;
     render();
   });
   render();
