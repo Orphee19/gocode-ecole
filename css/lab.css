@@ -235,12 +235,7 @@
   font: inherit;
   background: transparent;
 }
-.sheet-grid span {
-  display: block;
-  padding: 0 8px 6px;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
+.sheet-grid input:focus { background: #fff8e8; }
 .doc-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
 .doc-toolbar button {
   min-height: 36px;

@@ -253,15 +253,23 @@
         html += "<tr><th>" + (r + 1) + "</th>";
         for (let c = 0; c < cols; c += 1) {
           const shown = evalSheet(grid, grid[r][c]);
-          html += '<td><input data-r="' + r + '" data-c="' + c + '" value="' + String(grid[r][c]).replace(/"/g, "&quot;") + '" title="' + String(shown).replace(/"/g, "&quot;") + '"><span>' + shown + "</span></td>";
+          const formula = String(grid[r][c]);
+          const display = formula.startsWith("=") ? String(shown) : formula;
+          html += '<td><input data-r="' + r + '" data-c="' + c + '" data-formula="' + formula.replace(/"/g, "&quot;") + '" value="' + display.replace(/"/g, "&quot;") + '" title="' + formula.replace(/"/g, "&quot;") + '"></td>';
         }
         html += "</tr>";
       }
       table.innerHTML = html + "</tbody>";
       table.querySelectorAll("input").forEach((input) => {
-        input.addEventListener("change", () => {
+        input.addEventListener("focus", () => {
+          input.value = input.dataset.formula || "";
+        });
+        input.addEventListener("blur", () => {
           grid[Number(input.dataset.r)][Number(input.dataset.c)] = input.value;
           paint();
+        });
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") input.blur();
         });
       });
     }
