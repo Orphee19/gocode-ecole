@@ -675,7 +675,7 @@ h1, h2, h3 {
   align-items: center;
   margin-bottom: 18px;
 }
-.catalog-toolbar .searchbox { flex: 1 1 240px; min-height: 46px; max-width: 420px; }
+.catalog-toolbar .searchbox { flex: 1 1 auto; width: 100%; min-height: 46px; max-width: none; }
 .catalog-toolbar .searchbox input { min-height: 40px; }
 .catalog-explorer {
   display: grid;
@@ -687,8 +687,8 @@ h1, h2, h3 {
   border-radius: 18px;
   overflow: hidden;
   overscroll-behavior: contain;
-  height: min(680px, calc(100vh - 128px));
-  max-height: min(680px, calc(100vh - 128px));
+  height: min(760px, calc(100vh - 108px));
+  max-height: min(760px, calc(100vh - 108px));
   min-height: 420px;
 }
 .catalog-schools {
@@ -1019,6 +1019,38 @@ h1, h2, h3 {
 }
 .tarifs-hero { padding: 20px 0 0; }
 .tarifs-hero h1 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.tarifs-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+  gap: 28px 36px;
+  align-items: end;
+}
+.tarifs-hero .lede { max-width: 40rem; }
+.tarifs-hero-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.tarifs-hero-card p { margin: 0; color: var(--ink-soft); }
+.tarifs-hero-amount {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink) !important;
+}
+.tarifs-hero-card .btn { justify-self: start; margin-top: 6px; }
+body[data-page="tarifs"] .catalog-spotlight {
+  padding: 16px 18px;
+  gap: 14px 18px;
+}
+body[data-page="tarifs"] .catalog-spotlight-visual img {
+  min-height: 140px;
+  max-height: 168px;
+}
 .tarifs-list { padding-top: 22px; }
 .school-hero { padding-bottom: 0; }
 .school-hero h1 { font-size: clamp(1.8rem, 3.6vw, 2.8rem); }
@@ -1921,7 +1953,8 @@ dialog.panel::backdrop { background: rgba(12, 12, 14, 0.5); }
   .contact-trust,
   .catalog-editorial-row,
   .catalog-explorer,
-  .catalog-spotlight {
+  .catalog-spotlight,
+  .tarifs-hero-grid {
     grid-template-columns: 1fr;
   }
   .catalog-schools {
