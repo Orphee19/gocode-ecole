@@ -21,7 +21,15 @@
   }
 
   const school = catalog.schoolsById[course.schoolId];
-  const enrollHref = "inscription.html?niveau=" + encodeURIComponent(course.id);
+  const open = catalog.isCohortOpen ? catalog.isCohortOpen(course.id) : true;
+  const enrollHref = open
+    ? "inscription.html?niveau=" + encodeURIComponent(course.id)
+    : "index.html#contact";
+  const enrollCta = open ? "Commencer gratuitement" : "Prochaine cohorte — nous écrire";
+  const enrollLessons = open ? "Commencer les 3 leçons gratuites" : "Demander la prochaine cohorte";
+  const cohortNote = open
+    ? ""
+    : "<p class='note' style='display:inline-block'>Cette formation reste au catalogue. L’inscription est ouverte pour 6 programmes de la première cohorte.</p>";
   document.title = course.title + " — GocodE";
   document.querySelectorAll("[data-enroll]").forEach((link) => {
     link.href = enrollHref;
@@ -45,10 +53,11 @@
           <h1>${sec.escapeHtml(course.title)}</h1>
           <p class="lede">${sec.escapeHtml(course.summary)}</p>
           <p class="note" style="display:inline-block">${sec.escapeHtml(course.level)} · ${sec.escapeHtml(course.duration)} · dès ${money(course.price.comptant)}</p>
+          ${cohortNote}
           <p><strong>Projet :</strong> ${sec.escapeHtml(course.project || course.summary)}</p>
           <p>${sec.escapeHtml(course.goal || "")} · Badge : <strong>${sec.escapeHtml(course.badge)}</strong></p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="${enrollHref}">Commencer gratuitement</a>
+            <a class="btn btn-primary" href="${enrollHref}">${enrollCta}</a>
             <a class="btn btn-ghost" href="tarifs.html#${encodeURIComponent(course.id)}">Voir les tarifs</a>
           </div>
         </div>
@@ -86,7 +95,7 @@
         ${outline}
         <div class="ambition-cta" style="grid-column: span ${ctaSpan}">
           <div class="hero-actions">
-            <a class="btn btn-primary" href="${enrollHref}">Commencer les 3 leçons gratuites</a>
+            <a class="btn btn-primary" href="${enrollHref}">${enrollLessons}</a>
             <a class="btn btn-ghost" href="ecole.html?id=${encodeURIComponent(course.schoolId)}">Voir l'école</a>
           </div>
         </div>
@@ -94,8 +103,8 @@
     </section>
     <section class="tools-panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden></section>
     <div class="enroll-sticky" hidden>
-      <p>${sec.escapeHtml(course.title)} · 3 leçons gratuites</p>
-      <a class="btn btn-primary" href="${enrollHref}">Commencer gratuitement</a>
+      <p>${sec.escapeHtml(course.title)} · ${open ? "3 leçons gratuites" : "prochaine cohorte"}</p>
+      <a class="btn btn-primary" href="${enrollHref}">${enrollCta}</a>
     </div>
   `;
 

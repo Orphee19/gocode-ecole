@@ -16,7 +16,7 @@
   const id = sec.safeSchoolId();
   const school = catalog.schoolsById[id];
   if (!school) {
-    root.innerHTML = "<p class='empty panel'>École introuvable.</p><p><a class='btn btn-primary' href='index.html#ecoles'>Voir les écoles</a></p>";
+    root.innerHTML = "<p class='empty panel'>École introuvable.</p><p><a class='btn btn-primary' href='index.html#formations'>Voir les écoles</a></p>";
     return;
   }
 
@@ -39,18 +39,22 @@
     const row = document.createElement("article");
     row.className = "program-row";
     const programHref = courseHref(course);
-    const startHref = "inscription.html?niveau=" + encodeURIComponent(course.id);
+    const open = catalog.isCohortOpen ? catalog.isCohortOpen(course.id) : true;
+    const startHref = open
+      ? "inscription.html?niveau=" + encodeURIComponent(course.id)
+      : "index.html#contact";
+    const startLabel = open ? "Commencer les 3 leçons gratuites" : "Prochaine cohorte";
     row.innerHTML = `
       <a class="card-hit" href="${programHref}"><span class="sr-only"></span></a>
       <div>
-        <div class="course-meta"><span>${sec.escapeHtml(course.level)}</span><span>${sec.escapeHtml(course.duration)}</span></div>
+        <div class="course-meta"><span>${sec.escapeHtml(course.level)}</span><span>${sec.escapeHtml(course.duration)}</span><span>${open ? "Ouverte" : "Prochaine cohorte"}</span></div>
         <h3></h3>
         <p></p>
         <p class="note" style="display:inline-block;margin-top:8px">dès ${money(course.price.comptant)} · ${sec.escapeHtml(course.badge)}</p>
       </div>
       <div class="course-actions">
         <a class="course-link" href="${programHref}">Voir le programme <span aria-hidden="true">↗</span></a>
-        <a class="btn btn-primary btn-sm" href="${startHref}">Commencer les 3 leçons gratuites</a>
+        <a class="btn btn-primary btn-sm" href="${startHref}">${startLabel}</a>
       </div>
     `;
     row.querySelector("h3").textContent = course.title;

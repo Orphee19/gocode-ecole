@@ -8,7 +8,7 @@ export const COURSE_TITLES = {
   "auto-1": "Automatisme débutant",
   "auto-2": "Automatisme intermédiaire",
   "auto-3": "Informatique industrielle expert",
-  ux: "UX / UI Design avec Figma",
+  ux: "UX / UI Design",
   "html-1": "HTML & CSS débutant",
   "html-2": "HTML & CSS intermédiaire",
   "html-3": "HTML & CSS expert",

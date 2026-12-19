@@ -20,6 +20,8 @@
     phoneTel: "+241077426365",
     softLaunchSeats: 10,
     freeLessonsPerCourse: 3,
+    // Première cohorte : 6 formations réellement suivies. Le reste du catalogue reste en vitrine.
+    cohortCourseIds: ["bur-1", "html-1", "js-1", "ux", "py-1", "data-1"],
     prices: {
       inscription: 10000,
       "bur-1": { comptant: 45000, deux: 50000, mensuel: 54000, monthly: 18000 },
