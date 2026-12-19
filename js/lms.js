@@ -367,6 +367,15 @@
     fillWelcomeVideo();
     document.addEventListener("gocode:lang", fillWelcomeVideo);
     document.addEventListener("gocode:voice", fillWelcomeVideo);
+    const toolsHost = document.getElementById("learner-tools");
+    if (toolsHost && window.GocodEToolsUI) {
+      const toolsCourseId = courseMeta(learner.niveau)?.id || learner.niveau;
+      window.GocodEToolsUI.render(toolsHost, toolsCourseId, {
+        lms: true,
+        title: "Les outils du programme.",
+        lede: "Cliquez un outil pour l’ouvrir dans l’atelier et l’utiliser tout de suite."
+      });
+    }
     if (!list) return;
     list.replaceChildren();
     course.modules.forEach((module, index) => {
@@ -451,7 +460,7 @@
       </div>
       <h2>Leçons</h2>
       <div class="lesson-list" id="lesson-list"></div>
-      <p style="margin:12px 0"><a class="btn btn-ghost" href="atelier.html">Ouvrir l'atelier pratique (aperçu en direct)</a></p>
+      <section id="module-tools" class="tools-panel" aria-label="Outils de la formation"></section>
       <h2>Labs &amp; pratique</h2>
       <p class="lede" style="margin-bottom:12px">${paid ? "Tous les labs du module doivent être validés avant le QCM." : "Labs réservés après paiement du mois."}</p>
       <div class="lesson-list" id="lab-list"></div>
@@ -464,6 +473,15 @@
       ${paid ? "" : paywallHtml("", learner)}
     `;
     if (!paid) bindUnlockForm(root);
+    const moduleTools = root.querySelector("#module-tools");
+    if (moduleTools && window.GocodEToolsUI) {
+      const toolsCourseId = courseMeta(learner.niveau)?.id || learner.niveau;
+      window.GocodEToolsUI.render(moduleTools, toolsCourseId, {
+        lms: true,
+        title: "Outils de ce module",
+        lede: "Ouvrez l’outil, pratiquez, revenez à la leçon."
+      });
+    }
     const list = root.querySelector("#lesson-list");
     module.lessons.forEach((lesson, lessonIndex) => {
       const done = lessonsDone.has(lesson.id);
