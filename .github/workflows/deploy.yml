@@ -57,6 +57,8 @@ jobs:
           node --check workers/src/data/prices.js
           node --check workers/src/data/logo-png.js
           node --check js/atelier.js
+          node --check js/tools-data.js
+          node --check js/tools-ui.js
           node --check workers/src/data/catalog.js
           node --check workers/src/data/quiz-keys.js
           test -f migrations/0003_lms_crm.sql

@@ -58,7 +58,12 @@
       </div>
     </header>
 
-    <section class="section formation-body">
+    <div class="formation-tabs" role="tablist" aria-label="Contenu de la formation">
+      <button class="formation-tab" type="button" role="tab" id="tab-program" aria-selected="true" aria-controls="panel-program">Programme</button>
+      <button class="formation-tab" type="button" role="tab" id="tab-tools" aria-selected="false" aria-controls="panel-tools">Outils</button>
+    </div>
+
+    <section class="section formation-body" id="panel-program" role="tabpanel" aria-labelledby="tab-program">
       <div class="section-head path-head">
         <p class="eyebrow">Parcours</p>
         <h2 class="path-title">Leçons → QCM → projet → badge</h2>
@@ -87,11 +92,34 @@
         </div>
       </div>
     </section>
+    <section class="tools-panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden></section>
     <div class="enroll-sticky" hidden>
       <p>${sec.escapeHtml(course.title)} · 3 leçons gratuites</p>
       <a class="btn btn-primary" href="${enrollHref}">Commencer gratuitement</a>
     </div>
   `;
+
+  const toolsHost = root.querySelector("#panel-tools");
+  if (toolsHost && window.GocodEToolsUI) {
+    window.GocodEToolsUI.render(toolsHost, course.id, {
+      title: "Les outils de « " + course.title + " »",
+      lede: "Ouvrez un outil : il se pratique dans l’atelier GocodE après connexion à l’espace cours. Les 3 premières leçons restent gratuites."
+    });
+  }
+
+  const tabProgram = root.querySelector("#tab-program");
+  const tabTools = root.querySelector("#tab-tools");
+  const panelProgram = root.querySelector("#panel-program");
+  function showTab(which) {
+    const toolsOn = which === "tools";
+    tabProgram.setAttribute("aria-selected", toolsOn ? "false" : "true");
+    tabTools.setAttribute("aria-selected", toolsOn ? "true" : "false");
+    panelProgram.hidden = toolsOn;
+    toolsHost.hidden = !toolsOn;
+  }
+  tabProgram?.addEventListener("click", () => showTab("program"));
+  tabTools?.addEventListener("click", () => showTab("tools"));
+  if (location.hash === "#outils") showTab("tools");
 
   const sticky = root.querySelector(".enroll-sticky");
   const heroCta = root.querySelector(".page-hero .btn-primary");

@@ -5,6 +5,10 @@ window.GocodESecurity = (function () {
   const EXERCISE_TYPES = new Set(["quiz", "validation"]);
   const NIVEAU_RE = /^[a-z0-9-]{2,24}$/;
   const SCHOOL_IDS = new Set(["bureautique", "industrie", "design", "web", "python", "donnees", "algo"]);
+  const TOOL_IDS = new Set([
+    "html", "css", "js", "python", "sql", "git", "vscode", "excel", "word", "slides",
+    "csv", "dash", "files", "design", "wire", "process", "grafcet", "plc", "algo", "notebook"
+  ]);
   // Codes d'accès : lettres, chiffres et tirets.
   const CODE_RE = /^[A-Z0-9-]{6,32}$/;
 
@@ -66,6 +70,11 @@ window.GocodESecurity = (function () {
     return NIVEAU_RE.test(id) ? id : "";
   }
 
+  function safeToolId(value) {
+    const id = value == null || value === "" ? param("tool") : cleanText(value, 24).toLowerCase();
+    return TOOL_IDS.has(id) ? id : "";
+  }
+
   function safeAccessCode(value) {
     const code = cleanText(value, 40)
       .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-")
@@ -94,6 +103,7 @@ window.GocodESecurity = (function () {
     safeNiveau,
     safeSchoolId,
     safeCourseId,
+    safeToolId,
     safeAccessCode,
     sha256
   };

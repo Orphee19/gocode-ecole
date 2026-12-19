@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Atelier pratique — GocodE</title>
+  <title>Atelier outils — GocodE</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/styles.css">
@@ -23,40 +23,10 @@
   </header>
   <main class="lms-shell container" id="atelier-root">
     <p class="eyebrow" data-i18n="atelier.eyebrow">Pratique</p>
-    <h1 data-i18n="atelier.title">Atelier — voir le résultat</h1>
-    <p class="lede" id="atelier-help" data-i18n="atelier.help">Modifiez à gauche, observez l’exécution à droite — comme dans un éditeur professionnel.</p>
-
-    <div id="atelier-code" class="lab-layout" hidden>
-      <section class="lab-pane">
-        <header>
-          <strong data-i18n="atelier.code">Code</strong>
-          <span>HTML</span>
-        </header>
-        <div class="editor-shell" id="atelier-editor-shell">
-          <pre id="atelier-lines" class="line-numbers" aria-hidden="true">1</pre>
-          <textarea id="code-editor" spellcheck="false" aria-label="Éditeur de code"></textarea>
-        </div>
-        <p class="atelier-hint" data-i18n="atelier.hint">Astuce : survolez un mot du code (ex. h1, p, button) pour voir sa définition.</p>
-      </section>
-      <section class="lab-pane">
-        <header>
-          <strong data-i18n="atelier.preview">Exécution / aperçu</strong>
-          <span>Live</span>
-        </header>
-        <iframe id="preview" class="atelier-preview" title="Aperçu"></iframe>
-      </section>
-    </div>
-
-    <div id="atelier-process" hidden>
-      <div class="hero-actions">
-        <button class="btn btn-primary" id="proc-start" type="button" data-i18n="atelier.start">Marche</button>
-        <button class="btn btn-ghost" id="proc-stop" type="button" data-i18n="atelier.stop">Arrêt</button>
-        <button class="btn btn-ghost" id="proc-reset" type="button" data-i18n="atelier.reset">Réarmer</button>
-      </div>
-      <p id="proc-state" class="panel" style="margin-top:16px">État : arrêt</p>
-      <div class="stats" id="proc-io"></div>
-    </div>
-
+    <h1 id="atelier-title">Atelier — voir le résultat</h1>
+    <p class="lede" id="atelier-help">Choisissez un outil de votre formation, puis pratiquez ici.</p>
+    <div id="atelier-switch" class="tools-chips" aria-label="Outils de la formation"></div>
+    <div id="atelier-stage"></div>
     <div id="code-def-tip" class="code-def-tip" hidden role="tooltip"></div>
     <p id="atelier-status" class="note"></p>
     <button class="btn btn-primary" id="atelier-save" type="button" data-i18n="atelier.save">Enregistrer la pratique</button>
@@ -65,6 +35,8 @@
   <script src="../js/config.js"></script>
   <script src="../js/i18n.js"></script>
   <script src="../js/api.js"></script>
+  <script src="../js/courses-data.js"></script>
+  <script src="../js/tools-data.js"></script>
   <script src="../js/main.js"></script>
   <script src="../js/atelier.js"></script>
 </body>
