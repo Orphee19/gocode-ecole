@@ -522,8 +522,13 @@ async function createPublicInscription(request, env) {
   const prenom = clean(body.prenom, 80);
   const nom = clean(body.nom, 80);
   const email = clean(body.email, 120).toLowerCase();
+  const niveau = clean(body.niveau, 40);
+  const cohortOpen = new Set(["bur-1", "html-1", "js-1", "ux", "py-1", "data-1"]);
   if (!prenom || !nom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return error("Prénom, nom et e-mail valides requis", 400, env);
+  }
+  if (!cohortOpen.has(niveau)) {
+    return error("Cette formation ouvre à une prochaine cohorte.", 400, env);
   }
 
   const existing = await env.DB.prepare(
@@ -546,7 +551,7 @@ async function createPublicInscription(request, env) {
       email,
       clean(body.telephone, 40),
       clean(body.ville, 80),
-      clean(body.niveau, 40) || "n1",
+      niveau,
       clean(body.mode, 40),
       clean(body.formule, 40),
       clean(body.situation, 80),

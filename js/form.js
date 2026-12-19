@@ -79,7 +79,11 @@
       nom: form.elements.nom.value.trim() ? "" : "Indiquez votre nom.",
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Indiquez un e-mail valide.",
       telephone: phoneValid(phone) ? "" : "Numéro invalide. Ex. +241 06 00 00 00",
-      niveau: form.elements.niveau.value ? "" : "Choisissez une formation.",
+      niveau: !form.elements.niveau.value
+        ? "Choisissez une formation."
+        : (window.COURSES_DATA && window.COURSES_DATA.isCohortOpen && !window.COURSES_DATA.isCohortOpen(form.elements.niveau.value)
+          ? "Cette formation ouvre à une prochaine cohorte."
+          : ""),
       mode: form.elements.mode?.value ? "" : "Choisissez un mode.",
       consent: form.elements.consent.checked ? "" : "Cochez cette case pour envoyer la demande."
     };

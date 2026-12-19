@@ -875,6 +875,8 @@ h1, h2, h3 {
 }
 .catalog-row-chevron { color: var(--muted); font-size: 1.2rem; }
 .catalog-row[aria-pressed="true"] .catalog-row-title { color: var(--red); }
+.catalog-head { scroll-margin-top: 104px; }
+.catalog-spotlight-prices { font-weight: 600; }
 
 .formation-tabs {
   display: flex;
@@ -2168,6 +2170,7 @@ dialog.panel::backdrop { background: rgba(12, 12, 14, 0.5); }
 }
 
 .why, section[id] { scroll-margin-top: 92px; }
+#formations { scroll-margin-top: 108px; }
 .why { background: #111; color: #fff; }
 .why-hero {
   position: relative;

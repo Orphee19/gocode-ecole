@@ -84,13 +84,39 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
+  const select = document.querySelector("#inscription-form select[name='niveau']");
+  const catalog = window.COURSES_DATA;
+  if (select && catalog && typeof catalog.cohortCourses === "function") {
+    select.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Choisir une formation ouverte";
+    select.append(placeholder);
+    catalog.cohortCourses().forEach((course) => {
+      const option = document.createElement("option");
+      option.value = course.id;
+      const monthly = course.price && course.price.monthly
+        ? Number(course.price.monthly).toLocaleString("fr-FR") + " FCFA / mois"
+        : course.duration;
+      option.textContent = course.title + " — " + course.duration + " (" + monthly + ")";
+      select.append(option);
+    });
+  }
   const niveauRaw = window.GocodESecurity
     ? GocodESecurity.safeNiveau(GocodESecurity.param("niveau"))
     : "";
-  const select = document.querySelector("#inscription-form select[name='niveau']");
   if (niveauRaw && select) {
     const option = Array.from(select.options).find((item) => item.value === niveauRaw);
     if (option) select.value = niveauRaw;
+    else if (catalog && catalog.byId[niveauRaw] && catalog.isCohortOpen && !catalog.isCohortOpen(niveauRaw)) {
+      const hint = select.parentElement && select.parentElement.querySelector(".field-hint");
+      if (!hint) {
+        const note = document.createElement("small");
+        note.className = "field-hint";
+        note.textContent = "Cette formation ouvre à une prochaine cohorte. Choisissez un programme ouvert, ou écrivez à l’école.";
+        select.parentElement.append(note);
+      }
+    }
   }
 })();
 

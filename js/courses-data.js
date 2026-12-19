@@ -3,9 +3,10 @@ window.COURSES_DATA = {
   "schools": [
     {
       "id": "bureautique",
+      "shortTitle": "Bureautique",
       "title": "École des outils bureautiques",
       "countLabel": "3 programmes",
-      "summary": "Word, Excel, PowerPoint et Google Workspace : débutant, intermédiaire et expert.",
+      "summary": "Document, tableur et présentation : débutant, intermédiaire et expert.",
       "tags": [
         "bureautique",
         "excel",
@@ -14,6 +15,7 @@ window.COURSES_DATA = {
     },
     {
       "id": "industrie",
+      "shortTitle": "Automatisme",
       "title": "École automatisme & informatique industrielle",
       "countLabel": "3 programmes",
       "summary": "Commande, GRAFCET, automates et supervision. L'étudiant voit le procédé réagir en direct.",
@@ -25,6 +27,7 @@ window.COURSES_DATA = {
     },
     {
       "id": "algo",
+      "shortTitle": "Algorithmique",
       "title": "École bases de la programmation & algorithmique",
       "countLabel": "3 programmes",
       "summary": "Penser le problème, écrire la logique, puis monter en structures et parcours — avant Python ou JavaScript.",
@@ -36,9 +39,10 @@ window.COURSES_DATA = {
     },
     {
       "id": "design",
+      "shortTitle": "Design UX/UI",
       "title": "École de design UX/UI",
       "countLabel": "1 programme",
-      "summary": "Recherche utilisateur, Figma, wireframes et interfaces prêtes pour le web.",
+      "summary": "Recherche utilisateur, maquettes, wireframes et interfaces prêtes pour le web.",
       "tags": [
         "ux",
         "design",
@@ -47,6 +51,7 @@ window.COURSES_DATA = {
     },
     {
       "id": "web",
+      "shortTitle": "Développement web",
       "title": "École de développement web",
       "countLabel": "9 programmes",
       "summary": "HTML & CSS, JavaScript et Django, chacun en débutant, intermédiaire et expert. Git dès le premier mois.",
@@ -60,6 +65,7 @@ window.COURSES_DATA = {
     },
     {
       "id": "python",
+      "shortTitle": "Python",
       "title": "École Python",
       "countLabel": "3 programmes",
       "summary": "Python débutant, intermédiaire et niveau 3 : 7 mois de cours, puis l'examen.",
@@ -70,9 +76,10 @@ window.COURSES_DATA = {
     },
     {
       "id": "donnees",
+      "shortTitle": "Données",
       "title": "École gestion des données & Big Data",
       "countLabel": "3 programmes",
-      "summary": "Lire, nettoyer et expliquer des données, puis construire une petite chaîne Big Data.",
+      "summary": "Lire, nettoyer et expliquer des données, puis publier un tableau de bord.",
       "tags": [
         "donnees",
         "bigdata",
@@ -111,7 +118,7 @@ window.COURSES_DATA = {
       "modulesOutline": [
         "Fichiers et documents",
         "Word : styles et documents",
-        "Excel essentiel et dossier pro"
+        "Tableur essentiel et dossier pro"
       ]
     },
     {
@@ -381,15 +388,15 @@ window.COURSES_DATA = {
     {
       "id": "ux",
       "schoolId": "design",
-      "title": "UX / UI Design avec Figma",
+      "title": "UX / UI Design",
       "level": "Parcours",
       "duration": "3 mois",
       "months": 3,
       "weeks": 12,
-      "summary": "Prototype Figma d'une application.",
+      "summary": "Maquette interactive d'une application.",
       "goal": "Parcours · projet certifiant",
-      "badge": "Badge UX / UI Design avec Figma",
-      "project": "Prototype Figma d'une application.",
+      "badge": "Badge UX / UI Design",
+      "project": "Maquette interactive d'une application.",
       "followUp": "Chaque semaine : 3 leçons, un exercice guidé, un exercice seul, un QCM à 70 % puis une validation à 80 %. L'école voit l'avancement. Le projet se dépose en fin de niveau.",
       "tags": [
         "ux",
@@ -920,3 +927,15 @@ window.COURSES_DATA = {
 };
 window.COURSES_DATA.byId = Object.fromEntries(window.COURSES_DATA.courses.map((course) => [course.id, course]));
 window.COURSES_DATA.schoolsById = Object.fromEntries(window.COURSES_DATA.schools.map((school) => [school.id, school]));
+window.COURSES_DATA.cohortIds = function () {
+  const fromConfig = window.GOCODE && Array.isArray(window.GOCODE.cohortCourseIds) ? window.GOCODE.cohortCourseIds : [];
+  return fromConfig.length ? fromConfig : ["bur-1", "html-1", "js-1", "ux", "py-1", "data-1"];
+};
+window.COURSES_DATA.isCohortOpen = function (courseId) {
+  return window.COURSES_DATA.cohortIds().indexOf(courseId) !== -1;
+};
+window.COURSES_DATA.cohortCourses = function () {
+  return window.COURSES_DATA.cohortIds()
+    .map((id) => window.COURSES_DATA.byId[id])
+    .filter(Boolean);
+};
