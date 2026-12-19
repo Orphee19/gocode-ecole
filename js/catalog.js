@@ -8,6 +8,9 @@
   if (!schoolsNav || !listEl || !spotlight || !search || !catalog) return;
 
   const isTarifs = document.body.dataset.page === "tarifs";
+  const listWrap = listEl.closest(".catalog-list-wrap") || listEl.parentElement;
+  const fadeEl = listWrap && listWrap.querySelector(".catalog-list-fade");
+  const hintEl = document.getElementById("catalog-scroll-hint");
   let schoolId = "";
   let selectedId = "";
 
@@ -236,6 +239,30 @@
     renderList(courses);
 
     if (count) count.textContent = countText(courses);
+    requestAnimationFrame(updateScrollHint);
+  }
+
+  function remainingBelow() {
+    const box = listEl.getBoundingClientRect();
+    return Array.from(listEl.querySelectorAll(".catalog-row")).filter((row) => {
+      return row.getBoundingClientRect().bottom > box.bottom + 2;
+    }).length;
+  }
+
+  function updateScrollHint() {
+    if (!hintEl || !listWrap) return;
+    const overflow = listEl.scrollHeight > listEl.clientHeight + 4;
+    const atEnd = listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 8;
+    const remaining = remainingBelow();
+    const show = overflow && !atEnd && remaining > 0;
+    listWrap.classList.toggle("is-more", show);
+    hintEl.hidden = !show;
+    if (fadeEl) fadeEl.hidden = !show;
+    if (!show) return;
+    hintEl.textContent =
+      remaining +
+      (remaining > 1 ? " autres formations" : " autre formation") +
+      " · faites défiler";
   }
 
   function applyHash() {
@@ -255,5 +282,12 @@
     listEl.scrollTop = 0;
     render();
   });
+  listEl.addEventListener("scroll", updateScrollHint, { passive: true });
+  window.addEventListener("resize", updateScrollHint);
+  if (hintEl) {
+    hintEl.addEventListener("click", () => {
+      listEl.scrollBy({ top: Math.max(Math.round(listEl.clientHeight * 0.75), 120), behavior: "smooth" });
+    });
+  }
   render();
 })();

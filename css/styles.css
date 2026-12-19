@@ -834,6 +834,13 @@ h1, h2, h3 {
   font-weight: 800;
   letter-spacing: 0.02em;
 }
+.catalog-list-wrap {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  overflow: hidden;
+}
 .catalog-list {
   display: grid;
   align-content: start;
@@ -845,6 +852,41 @@ h1, h2, h3 {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: #b7aa9a #f4efe6;
+}
+.catalog-list-wrap.is-more .catalog-list { padding-bottom: 52px; }
+.catalog-list-fade {
+  position: absolute;
+  left: 0;
+  right: 12px;
+  bottom: 0;
+  height: 72px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 78%);
+}
+.catalog-scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 2;
+  appearance: none;
+  border: 1.5px solid #111;
+  background: #111;
+  color: #fff;
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(17,17,17,0.16);
+}
+.catalog-scroll-hint:hover { background: #000; }
+.catalog-scroll-hint:focus-visible {
+  outline: 3px solid rgba(227, 6, 19, 0.28);
+  outline-offset: 2px;
 }
 .catalog-list::-webkit-scrollbar { width: 10px; }
 .catalog-list::-webkit-scrollbar-track { background: #f4efe6; }
@@ -1882,10 +1924,6 @@ dialog.panel::backdrop { background: rgba(12, 12, 14, 0.5); }
   .catalog-spotlight {
     grid-template-columns: 1fr;
   }
-  .catalog-explorer {
-    height: min(860px, calc(100vh - 96px));
-    max-height: min(860px, calc(100vh - 96px));
-  }
   .catalog-schools {
     border-right: 0;
     border-bottom: 1px solid var(--line);
@@ -1898,6 +1936,19 @@ dialog.panel::backdrop { background: rgba(12, 12, 14, 0.5); }
   .catalog-spotlight-visual {
     box-shadow: 4px 4px 0 #e30613;
     max-width: 420px;
+  }
+  .catalog-explorer {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+  .catalog-list-wrap {
+    min-height: 280px;
+    height: auto;
+  }
+  .catalog-list {
+    min-height: 280px;
+    max-height: min(420px, 56vh);
   }
   .ambition-grid-cta .ambition-cta {
     grid-column: 1 / -1 !important;
