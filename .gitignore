@@ -6,3 +6,4 @@ dist/
 *.log
 .env
 .env.*
+secret_fichier.pdf

@@ -12,13 +12,13 @@ Voir **[ARCHITECTURE.md](ARCHITECTURE.md)** et **[docs/CLOUDFLARE_SETUP.md](docs
 - Fichiers → R2
 - CI → `.github/workflows/deploy.yml` + `preview.yml`
 
-GitHub Pages peut rester actif **jusqu’à** validation de Pages Cloudflare.
+Le site public est Cloudflare Pages. GitHub Pages est coupé.
 
 ## En ligne (actuel)
 
-GitHub Pages :
+Cloudflare Pages :
 
-`https://orphee19.github.io/gocode-ecole/`
+`https://gocode-ecole.pages.dev/`
 
 ## Inscriptions
 
