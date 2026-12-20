@@ -13,7 +13,7 @@ Suivre dans l’ordre. Compte gratuit suffit pour démarrer.
    - Build output directory : `/` (racine du repo)
 5. **Save and Deploy**. Note l’URL `*.pages.dev`.
 
-Tant que ce n’est pas validé, **ne désactive pas** GitHub Pages.
+Cloudflare Pages est la vitrine publique. GitHub Pages doit rester désactivé.
 
 ## 2) Créer la base D1
 

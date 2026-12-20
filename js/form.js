@@ -195,13 +195,29 @@
         message: lead.message
       }
     });
-    window.GocodEApi.setToken(result.token);
     const link = document.getElementById("open-free-cours");
+    const codeNode = document.getElementById("success-code");
+    if (result.existing) {
+      const title = success?.querySelector("h2");
+      const intro = success?.querySelector("p");
+      if (title) title.textContent = "Un accès existe déjà pour cette adresse.";
+      if (intro) intro.textContent = "Le code n'est pas affiché ici. Il est renvoyé uniquement à l'e-mail déjà inscrit.";
+      if (link) {
+        link.href = "cours/index.html";
+        link.textContent = "J'ai déjà mon code";
+      }
+      if (codeNode) {
+        codeNode.textContent = result.emailSent
+          ? "Cette adresse a déjà un accès. Le code a été renvoyé par e-mail."
+          : "Cette adresse a déjà un accès. Écrivez à l'école pour recevoir à nouveau votre code.";
+      }
+      return result;
+    }
+    window.GocodEApi.setToken(result.token);
     if (link) {
       link.href = "cours/index.html";
       link.textContent = "Ouvrir ma formation";
     }
-    const codeNode = document.getElementById("success-code");
     if (codeNode) codeNode.textContent = result.accessCode
       ? "Votre code d'accès : " + result.accessCode
       : "Votre code d'accès vous a été envoyé par e-mail.";
@@ -248,9 +264,13 @@
       success.focus();
       form.dispatchEvent(new CustomEvent("gocode:form-success"));
       status.hidden = false;
-      status.textContent = result.emailSent
-        ? "Inscription confirmée. Le ticket PDF a été envoyé à " + lead.email + ". Code : " + result.accessCode
-        : "Inscription enregistrée. Code : " + result.accessCode + ". L'e-mail partira dès que l'envoi Brevo sera activé.";
+      status.textContent = result.existing
+        ? (result.emailSent
+          ? "Un accès existe déjà pour " + lead.email + ". Le code a été renvoyé par e-mail."
+          : "Un accès existe déjà pour cette adresse. Contactez l'école pour récupérer le code.")
+        : result.emailSent
+          ? "Inscription confirmée. Le ticket PDF a été envoyé à " + lead.email + ". Code : " + result.accessCode
+          : "Inscription enregistrée. Code : " + result.accessCode + ". L'e-mail partira dès que l'envoi Brevo sera activé.";
     } catch (error) {
       status.hidden = false;
       status.textContent = "Inscription non enregistrée : " + (error.message || "API indisponible") + ". Réessayez ou écrivez-nous.";

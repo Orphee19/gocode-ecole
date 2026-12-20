@@ -6,7 +6,7 @@
   window.GOCODE = {
     name: "GocodE",
     env: local ? "local" : preview ? "preview" : "production",
-    // Local : Worker de développement. Aperçu de pull request : API et base séparées. Production et GitHub Pages : API école.
+    // Local : Worker de développement. Aperçu de pull request : API et base séparées. Production : API école.
     apiBaseUrl: local
       ? "http://127.0.0.1:8787"
       : preview

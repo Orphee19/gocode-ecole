@@ -535,31 +535,39 @@ async function createPublicInscription(request, env) {
     "SELECT * FROM inscriptions WHERE email = ? ORDER BY created_at DESC"
   ).bind(email).first();
 
-  let inscription = existing;
-  let code = existing?.access_code;
-  if (!inscription) {
-    code = await allocateAccessCode(env);
-    const id = createId("ins");
-    await env.DB.prepare(
-      `INSERT INTO inscriptions
-       (id, prenom, nom, email, telephone, ville, niveau, mode, formule, situation, message, statut, access_code)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'nouveau', ?)`
-    ).bind(
-      id,
-      prenom,
-      nom,
-      email,
-      clean(body.telephone, 40),
-      clean(body.ville, 80),
-      niveau,
-      clean(body.mode, 40),
-      clean(body.formule, 40),
-      clean(body.situation, 80),
-      clean(body.message, 1000),
-      code
-    ).run();
-    inscription = await env.DB.prepare("SELECT * FROM inscriptions WHERE id = ?").bind(id).first();
+  // Une adresse déjà inscrite ne rouvre pas le compte dans le navigateur.
+  // Le code repart uniquement vers la boîte e-mail déjà enregistrée.
+  if (existing?.access_code) {
+    let mail = { sent: false };
+    try {
+      mail = await sendInscriptionMail(env, existing, existing.access_code);
+    } catch (_) {
+      mail = { sent: false };
+    }
+    return json({ ok: true, existing: true, emailSent: !!mail.sent }, env, 200);
   }
+
+  const code = await allocateAccessCode(env);
+  const id = createId("ins");
+  await env.DB.prepare(
+    `INSERT INTO inscriptions
+     (id, prenom, nom, email, telephone, ville, niveau, mode, formule, situation, message, statut, access_code)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'nouveau', ?)`
+  ).bind(
+    id,
+    prenom,
+    nom,
+    email,
+    clean(body.telephone, 40),
+    clean(body.ville, 80),
+    niveau,
+    clean(body.mode, 40),
+    clean(body.formule, 40),
+    clean(body.situation, 80),
+    clean(body.message, 1000),
+    code
+  ).run();
+  const inscription = await env.DB.prepare("SELECT * FROM inscriptions WHERE id = ?").bind(id).first();
 
   const learner = await ensureLearner(env, {
     code: inscription.access_code,
@@ -574,7 +582,7 @@ async function createPublicInscription(request, env) {
   } catch (_) {
     mail = { sent: false };
   }
-  return json({ ok: true, accessCode: learner.code, emailSent: !!mail.sent, ...session }, env, existing ? 200 : 201);
+  return json({ ok: true, accessCode: learner.code, emailSent: !!mail.sent, ...session }, env, 201);
 }
 
 async function lmsLogin(request, env) {

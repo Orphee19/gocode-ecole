@@ -1,8 +1,7 @@
 /** Réponses HTTP + CORS */
 
 const STATIC_ORIGINS = new Set([
-  "https://gocode-ecole.pages.dev",
-  "https://orphee19.github.io"
+  "https://gocode-ecole.pages.dev"
 ]);
 
 export function scopeEnv(env, request) {
