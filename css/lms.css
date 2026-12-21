@@ -20,6 +20,15 @@
 }
 
 .lms-shell { padding: 36px 0 72px; }
+.course-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  margin-top: 24px;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(247, 245, 240, 0), var(--paper) 28%);
+}
+.course-nav .btn { min-height: 44px; }
 .message-thread { display: grid; gap: 10px; margin: 18px 0; }
 .message-item {
   border: 1px solid var(--line);
@@ -703,5 +712,40 @@
   #module-list,
   .score-band {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .site-header:not(:has(.nav-toggle)) {
+    height: auto;
+    min-height: var(--header);
+  }
+  .site-header:not(:has(.nav-toggle)) .header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0;
+    row-gap: 8px;
+  }
+  .site-header:not(:has(.nav-toggle)) .brand-online {
+    display: none;
+  }
+  .site-header:not(:has(.nav-toggle)) .nav {
+    display: flex;
+    position: static;
+    transform: none;
+    width: auto;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .site-header:not(:has(.nav-toggle)) .nav a,
+  .site-header:not(:has(.nav-toggle)) .nav .btn {
+    width: auto;
+    padding: 0;
+    white-space: nowrap;
   }
 }

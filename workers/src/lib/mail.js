@@ -1,9 +1,10 @@
 /** E-mail de confirmation + ticket PDF. La clé Brevo reste un secret Worker. */
 
 import { COURSE_PRICES, COURSE_TITLES, formatDual } from "../data/prices.js";
+import { COURSE_FACTS } from "../data/course-facts.js";
 import { LOGO_PNG_B64 } from "../data/logo-png.js";
-import { PARCHMENT_JPG_B64, PARCHMENT_JPG_WIDTH, PARCHMENT_JPG_HEIGHT } from "../data/parchment-jpg.js";
-import { badgeForCourse, storedCertificateCode } from "./lms.js";
+import { CERTIFICATE_JPG_B64, CERTIFICATE_JPG_WIDTH, CERTIFICATE_JPG_HEIGHT } from "../data/certificate-bg.js";
+import { badgeForCourse, storedCertificateCode, parseCalendarStarts, safeNiveau } from "./lms.js";
 import { qrMatrix } from "./qr.js";
 
 function pdfEscape(value) {
@@ -262,25 +263,38 @@ function drawQr(matrix, x, y, size) {
   return parts.join("\n");
 }
 
-/** Attestation de réussite : parchemin A4 paysage, cachet et QR de vérification. */
-export async function buildAttestationPdf({ name, course, date, code, verifyUrl }) {
+/** Certificat de réussite : modèle géométrique A4 paysage, cachet informatique et QR. */
+function gabonFlag(x, y, w, h) {
+  const band = h / 3;
+  return [
+    "q",
+    `0.000 0.620 0.376 rg ${x.toFixed(2)} ${(y + band * 2).toFixed(2)} ${w.toFixed(2)} ${band.toFixed(2)} re f`,
+    `0.988 0.820 0.086 rg ${x.toFixed(2)} ${(y + band).toFixed(2)} ${w.toFixed(2)} ${band.toFixed(2)} re f`,
+    `0.227 0.459 0.769 rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${band.toFixed(2)} re f`,
+    `0.15 0.15 0.15 RG 0.6 w ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`,
+    "Q"
+  ].join("\n");
+}
+
+export async function buildAttestationPdf({ name, course, date, code, verifyUrl, city, level, duration, school, project, period }) {
   const PAGE_W = 842;
   const PAGE_H = 595;
-  const logo = await decodeLogoRgb(b64ToBytes(LOGO_PNG_B64), [242, 231, 206]);
-  const parchment = b64ToBytes(PARCHMENT_JPG_B64);
-  const drawW = 128;
+  const logo = await decodeLogoRgb(b64ToBytes(LOGO_PNG_B64), [255, 255, 255]);
+  const background = b64ToBytes(CERTIFICATE_JPG_B64);
+  const drawW = 118;
   const drawH = Math.round((logo.height / logo.width) * drawW);
   const logoX = Math.round((PAGE_W - drawW) / 2);
-  const logoY = PAGE_H - 48 - drawH;
+  const logoY = PAGE_H - 42 - drawH;
   const matrix = qrMatrix(String(verifyUrl || ""));
-  const qrSize = 100;
-  const qrX = PAGE_W - 88 - qrSize;
-  const qrY = 50;
+  const qrSize = 68;
+  const qrX = PAGE_W - 118 - qrSize;
+  const qrY = 46;
 
-  const tableFor = (font) => (font === "F2" ? TIMES_BOLD_WIDTHS : font === "F3" ? TIMES_ROMAN_WIDTHS : null);
   const widthOf = (text, size, font) => {
-    const table = tableFor(font);
-    return table ? fontWidth(text, size, table) : helveticaWidth(text, size);
+    if (font === "F2") return fontWidth(text, size, TIMES_BOLD_WIDTHS);
+    if (font === "F3") return fontWidth(text, size, TIMES_ROMAN_WIDTHS);
+    if (font === "F4") return helveticaWidth(text, size) * 1.06;
+    return helveticaWidth(text, size);
   };
   const fitSize = (text, font, start, maxWidth) => {
     let size = start;
@@ -297,74 +311,45 @@ export async function buildAttestationPdf({ name, course, date, code, verifyUrl 
 
   const holder = String(name || "Apprenant");
   const title = String(course || "Formation GocodE");
-  const nameSize = fitSize(holder, "F2", 28, 600);
-  const courseSize = fitSize(title, "F2", 20, 620);
+  const nameSize = fitSize(holder, "F4", 28, 560);
+  const courseSize = fitSize(title, "F4", 18, 560);
 
-  let cursor = logoY - 26;
   const content = [
     `q\n${PAGE_W} 0 0 ${PAGE_H} 0 0 cm\n/Im2 Do\nQ`,
     `q\n${drawW} 0 0 ${drawH} ${logoX} ${logoY} cm\n/Im1 Do\nQ`,
-    centered("ÉCOLE EN LIGNE  ·  LIBREVILLE", 10, cursor, "F3", "0.27 0.35 0.31"),
-    centered("ATTESTATION DE FORMATION", 26, cursor - 30, "F2"),
-    "0.55 0.42 0.18 RG 1.1 w 276 " + (cursor - 42) + " m 566 " + (cursor - 42) + " l S"
+    centered("CERTIFICAT", 34, logoY - 36, "F4", "0.07 0.07 0.07"),
+    centered("DE RÉUSSITE", 16, logoY - 58, "F4", "0.89 0.02 0.07"),
+    centered("DÉCERNÉ À", 10, logoY - 86, "F1", "0.25 0.25 0.25"),
+    centered(holder, nameSize, logoY - 122, "F4", "0.07 0.07 0.07"),
+    "0.89 0.02 0.07 RG 1.4 w 250 " + (logoY - 136) + " m 592 " + (logoY - 136) + " l S",
+    centered("a réussi les évaluations de la formation", 12, logoY - 162, "F1", "0.22 0.22 0.22"),
+    centered(title, courseSize, logoY - 190, "F4", "0.12 0.29 0.60"),
+    centered([level, duration, school].filter(Boolean).join("  ·  "), 10, logoY - 210, "F1", "0.25 0.25 0.25"),
+    centered(String(project || "").slice(0, 92), 9, logoY - 226, "F1", "0.35 0.35 0.35"),
+    centered(String(period || ""), 9, logoY - 242, "F1", "0.25 0.25 0.25"),
+    gabonFlag(168, logoY + 8, 46, 30),
+    place("Gabon", 8, 176, logoY - 4, "F1", "0.20 0.20 0.20")
   ];
-  cursor -= 72;
-  content.push(centered("GocodE certifie que", 13, cursor, "F3"));
-  cursor -= 34;
-  content.push(centered(holder, nameSize, cursor, "F2"));
-  cursor -= 30;
-  content.push(centered("a validé tous les modules de la formation", 13, cursor, "F3"));
-  cursor -= 32;
-  content.push(centered(title, courseSize, cursor, "F2", "0.16 0.32 0.26"));
-  cursor -= 30;
-  content.push(centered("Délivrée le " + String(date || ""), 12, cursor, "F3"));
-  cursor -= 18;
-  content.push(centered("Code d'attestation : " + String(code || ""), 11, cursor, "F1"));
 
-  const seal = (cx, cy, r) => {
-    const k = 0.5522847498 * r;
-    return [
-      `${cx} ${cy + r} m`,
-      `${cx + k} ${cy + r} ${cx + r} ${cy + k} ${cx + r} ${cy} c`,
-      `${cx + r} ${cy - k} ${cx + k} ${cy - r} ${cx} ${cy - r} c`,
-      `${cx - k} ${cy - r} ${cx - r} ${cy - k} ${cx - r} ${cy} c`,
-      `${cx - r} ${cy + k} ${cx - k} ${cy + r} ${cx} ${cy + r} c`,
-      "S"
-    ].join("\n");
-  };
-  const sealX = 124;
-  const sealY = 112;
-  content.push("q");
-  content.push("0.55 0.42 0.18 RG 1.7 w");
-  content.push(seal(sealX, sealY, 42));
-  content.push("0.18 0.33 0.27 RG 0.9 w");
-  content.push(seal(sealX, sealY, 35));
-  content.push("Q");
-  const sealLine = (text, size, y, font) => {
-    const x = Math.round(sealX - widthOf(text, size, font) / 2);
-    return place(text, size, x, y, font, "0.18 0.33 0.27");
-  };
-  content.push(sealLine("GocodE", 11, sealY + 4, "F2"));
-  content.push(sealLine("Cachet officiel", 8, sealY - 10, "F3"));
+  const placeLine = "Fait à " + String(city || "Libreville") + ", le " + String(date || "");
+  content.push(place(placeLine, 9, 128, 112, "F1", "0.12 0.12 0.12"));
+  content.push("0.89 0.02 0.07 RG 1 w 128 102 m 300 102 l S");
+  content.push(place("VILLE ET DATE", 8, 168, 88, "F1", "0.35 0.35 0.35"));
 
-  const sign = "Fait à Libreville";
-  const signX = Math.round((PAGE_W - widthOf(sign, 11, "F3")) / 2);
-  content.push(place(sign, 11, signX, 92, "F3"));
-  content.push("0.35 0.30 0.22 RG 0.7 w 346 78 m 496 78 l S");
-  const role = "La direction";
-  content.push(place(role, 10, Math.round((PAGE_W - widthOf(role, 10, "F3")) / 2), 62, "F3"));
-  content.push(centered("gocode-ecole.pages.dev", 8, 40, "F3", "0.35 0.30 0.22"));
+  content.push("0.89 0.02 0.07 RG 1 w 478 102 m 612 102 l S");
+  content.push(place("Signature du formateur", 8, 492, 88, "F1", "0.35 0.35 0.35"));
 
+  content.push(place("Code : " + String(code || ""), 8, 132, 72, "F1", "0.25 0.25 0.25"));
   content.push(drawQr(matrix, qrX, qrY, qrSize));
-  const caption = "Scanner pour vérifier";
-  const capX = Math.round(qrX + (qrSize - helveticaWidth(caption, 8)) / 2);
-  content.push(place(caption, 8, capX, 36, "F1"));
+  const caption = "Vérifier";
+  const capX = Math.round(qrX + (qrSize - helveticaWidth(caption, 7)) / 2);
+  content.push(place(caption, 7, capX, 34, "F1", "0.20 0.20 0.20"));
   const streamBytes = encodeLatin1(content.join("\n"));
 
   const objects = [
     encodeLatin1("1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"),
     encodeLatin1("2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"),
-    encodeLatin1(`3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> /XObject << /Im1 8 0 R /Im2 9 0 R >> >> >> endobj\n`),
+    encodeLatin1(`3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R /F4 10 0 R >> /XObject << /Im1 8 0 R /Im2 9 0 R >> >> >> endobj\n`),
     concat([
       encodeLatin1(`4 0 obj << /Length ${streamBytes.length} >> stream\n`),
       streamBytes,
@@ -379,10 +364,11 @@ export async function buildAttestationPdf({ name, course, date, code, verifyUrl 
       encodeLatin1("\nendstream endobj\n")
     ]),
     concat([
-      encodeLatin1(`9 0 obj << /Type /XObject /Subtype /Image /Width ${PARCHMENT_JPG_WIDTH} /Height ${PARCHMENT_JPG_HEIGHT} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${parchment.length} >> stream\n`),
-      parchment,
+      encodeLatin1(`9 0 obj << /Type /XObject /Subtype /Image /Width ${CERTIFICATE_JPG_WIDTH} /Height ${CERTIFICATE_JPG_HEIGHT} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${background.length} >> stream\n`),
+      background,
       encodeLatin1("\nendstream endobj\n")
-    ])
+    ]),
+    encodeLatin1("10 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj\n")
   ];
 
   const header = encodeLatin1("%PDF-1.4\n");
@@ -398,14 +384,28 @@ export async function buildAttestationPdf({ name, course, date, code, verifyUrl 
   return concat([header, ...objects, encodeLatin1(xref)]);
 }
 
-export function attestationFields(learner, env) {
+export function attestationFields(learner, env, inscription) {
   const badge = badgeForCourse(learner);
   const code = storedCertificateCode(learner);
+  const niveau = safeNiveau(learner?.niveau);
+  const facts = COURSE_FACTS[niveau] || {};
+  const starts = parseCalendarStarts(learner);
+  const started = starts[niveau] || inscription?.created_at || "";
+  const ended = badge?.earnedAt || "";
   const base = String(env?.PUBLIC_APP_URL || "https://gocode-ecole.pages.dev").replace(/\/$/, "");
+  const startLabel = started ? formatIssuedDate(started) : "";
+  const endLabel = ended ? formatIssuedDate(ended) : formatIssuedDate();
   return {
     name: learner.name || "Apprenant",
-    course: COURSE_TITLES[learner.niveau] || learner.niveau || "Formation GocodE",
-    date: formatIssuedDate(badge?.earnedAt),
+    course: facts.title || COURSE_TITLES[niveau] || learner.niveau || "Formation GocodE",
+    date: endLabel,
+    city: String(inscription?.ville || "").trim() || "Libreville",
+    level: facts.level || "",
+    duration: facts.duration || "",
+    school: facts.school || "GocodE",
+    project: facts.project || "",
+    period: startLabel && endLabel ? "Formation du " + startLabel + " au " + endLabel : "",
+    startedAt: started,
     code,
     verifyUrl: base + "/attestation.html?c=" + encodeURIComponent(code)
   };
@@ -417,13 +417,13 @@ export async function sendAttestationMail(env, learner, inscription) {
   const to = String(inscription?.email || "").trim();
   if (!to) return { sent: false, reason: "no-email" };
 
-  const fields = attestationFields(learner, env);
+  const fields = attestationFields(learner, env, inscription);
   const pdf = await buildAttestationPdf(fields);
-  const subject = "Votre attestation GocodE — " + fields.course;
+  const subject = "Votre certificat de réussite GocodE — " + fields.course;
   const html = `
     <h1>Félicitations ${htmlEscape(inscription.prenom || learner.name)}</h1>
     <p>Vous avez validé la formation <strong>${htmlEscape(fields.course)}</strong>.</p>
-    <p>Votre attestation PDF est jointe (code : <strong>${htmlEscape(fields.code)}</strong>). Vous pouvez aussi la télécharger à tout moment depuis votre espace de cours.</p>
+    <p>Votre certificat de réussite est joint (code : <strong>${htmlEscape(fields.code)}</strong>). Vous pouvez aussi le télécharger à tout moment depuis votre espace de cours.</p>
   `;
   const payload = {
     sender: { name: "GocodE", email: senderEmail(env) },
@@ -431,7 +431,7 @@ export async function sendAttestationMail(env, learner, inscription) {
     replyTo: { email: replyMailbox(env, inscription.id), name: "GocodE" },
     subject,
     htmlContent: html,
-    attachment: [{ name: "attestation-gocode.pdf", content: bytesToB64(pdf) }]
+    attachment: [{ name: "certificat-reussite-gocode.pdf", content: bytesToB64(pdf) }]
   };
   const school = schoolEmail(env);
   if (to.toLowerCase() !== school) payload.cc = [{ email: school, name: "GocodE" }];

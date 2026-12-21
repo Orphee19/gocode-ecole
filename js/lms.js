@@ -189,13 +189,13 @@
     });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      throw new Error(body.error || "Attestation indisponible pour le moment.");
+      throw new Error(body.error || "Certificat indisponible pour le moment.");
     }
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "attestation-gocode.pdf";
+    link.download = "certificat-reussite-gocode.pdf";
     document.body.append(link);
     link.click();
     link.remove();
@@ -206,12 +206,12 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn btn-primary btn-sm";
-    button.textContent = "Télécharger l'attestation PDF";
+    button.textContent = "Télécharger le certificat PDF";
     button.addEventListener("click", async () => {
       button.disabled = true;
       try {
         await downloadCertificate();
-        if (statusNode) { statusNode.hidden = false; statusNode.textContent = "Attestation téléchargée."; }
+        if (statusNode) { statusNode.hidden = false; statusNode.textContent = "Certificat téléchargé."; }
       } catch (err) {
         if (statusNode) { statusNode.hidden = false; statusNode.textContent = err.message || "Téléchargement impossible."; }
         else alert(err.message || "Téléchargement impossible.");
@@ -294,6 +294,53 @@
     return monthOpen(learner, index + 1);
   }
 
+  function moduleHref(moduleId) {
+    return "module.html?id=" + encodeURIComponent(moduleId);
+  }
+
+  function lessonHref(moduleId, lessonId) {
+    return "lecon.html?module=" + encodeURIComponent(moduleId) + "&lecon=" + encodeURIComponent(lessonId);
+  }
+
+  function nextAfterLesson(learner, course, module, lessonIndex) {
+    const moduleIndex = course.modules.findIndex((item) => item.id === module.id);
+    const nextLesson = module.lessons[lessonIndex + 1];
+    if (nextLesson && canAccessLesson(learner, course, moduleIndex, lessonIndex + 1)) {
+      return { href: lessonHref(module.id, nextLesson.id), label: "Continuer" };
+    }
+    if (monthOpen(learner, moduleIndex + 1)) {
+      const progress = moduleProgress(learner, module.id);
+      const nextLab = labsForModule(module.id).find((lab) => !progress.labsDone.includes(lab.id));
+      if (nextLab) return { href: "lab.html?lab=" + encodeURIComponent(nextLab.id), label: "Continuer" };
+      if (!progress.quizPassed) return { href: "exercice.html?module=" + encodeURIComponent(module.id) + "&type=quiz", label: "Continuer" };
+      if (!progress.validationPassed) return { href: "exercice.html?module=" + encodeURIComponent(module.id) + "&type=validation", label: "Continuer" };
+    }
+    const nextModule = course.modules[moduleIndex + 1];
+    if (nextModule && isModuleUnlocked(learner, course, moduleIndex + 1)) {
+      return { href: moduleHref(nextModule.id), label: "Continuer" };
+    }
+    return { href: "index.html", label: "Continuer" };
+  }
+
+  function nextAfterValidation(learner, course, module) {
+    const moduleIndex = course.modules.findIndex((item) => item.id === module.id);
+    const nextModule = course.modules[moduleIndex + 1];
+    if (nextModule && isModuleUnlocked(learner, course, moduleIndex + 1)) {
+      return { href: moduleHref(nextModule.id), label: "Continuer" };
+    }
+    return { href: "index.html", label: "Continuer" };
+  }
+
+  function navBar(moduleId, next) {
+    const primary = next
+      ? `<a class="btn btn-primary" id="course-continue" href="${next.href}">${next.label}</a>`
+      : "";
+    const courses = next && next.href === "index.html"
+      ? ""
+      : `<a class="btn btn-ghost" href="index.html">Mes cours</a>`;
+    return `<div class="hero-actions course-nav">${primary}<a class="btn btn-ghost" href="${moduleHref(moduleId)}">Retour au module</a>${courses}</div>`;
+  }
+
   function qsModule() {
     return window.GocodESecurity ? GocodESecurity.safeModuleId() : "";
   }
@@ -364,7 +411,7 @@
       if (!badges.length) {
         const empty = document.createElement("p");
         empty.className = "note";
-        empty.textContent = "Aucun badge encore. Validez tous les modules + projet certifiant pour obtenir le badge et l'attestation PDF.";
+        empty.textContent = "Le certificat sera téléchargeable seulement quand la formation du niveau choisi sera terminée.";
         badgeBox.append(empty);
       } else {
         badges.forEach((badge) => {
@@ -381,6 +428,11 @@
           wrapper.style.marginTop = "10px";
           wrapper.append(certificateButton(certStatus));
           badgeBox.append(wrapper, certStatus);
+        } else {
+          const locked = document.createElement("p");
+          locked.className = "note";
+          locked.textContent = "Le certificat du niveau choisi sera téléchargeable quand tous ses modules seront validés.";
+          badgeBox.append(locked);
         }
       }
     }
@@ -622,10 +674,7 @@
           <p id="lesson-ask-status" class="form-status" hidden></p>
         </form>
       </section>
-      <div class="hero-actions">
-        <button class="btn btn-primary" id="mark-done" type="button">Marquer comme terminée</button>
-        <a class="btn btn-ghost" href="module.html?id=${module.id}">Retour au module</a>
-      </div>
+      ${navBar(module.id, nextAfterLesson(learner, course, module, lessonIndex))}
       <p id="lesson-status" class="note" hidden></p>
     `;
     const boardHost = document.getElementById("lesson-board");
@@ -645,15 +694,21 @@
       bodyEl,
       learner
     });
-    document.getElementById("mark-done").addEventListener("click", async () => {
+    document.getElementById("course-continue")?.addEventListener("click", async (event) => {
       const status = document.getElementById("lesson-status");
+      const link = event.currentTarget;
+      event.preventDefault();
+      link.setAttribute("aria-disabled", "true");
       try {
-        await updateLearner({ action: "lesson", moduleId: module.id, lessonId: lesson.id });
-        status.hidden = false;
-        status.textContent = "Leçon enregistrée. Votre progression a été mise à jour.";
+        const updated = await updateLearner({ action: "lesson", moduleId: module.id, lessonId: lesson.id });
+        const next = nextAfterLesson(updated || getLearner(), course, module, lessonIndex);
+        location.href = next.href;
       } catch (err) {
-        status.hidden = false;
-        status.textContent = err.message || "Impossible d'enregistrer la leçon.";
+        link.removeAttribute("aria-disabled");
+        if (status) {
+          status.hidden = false;
+          status.textContent = err.message || "Impossible d'enregistrer la leçon.";
+        }
       }
     });
   }
@@ -807,9 +862,10 @@
       <h1>${pack.title}</h1>
       <p class="lede">Répondez à toutes les questions. Correction immédiate. Score minimum : ${pass}%.</p>
       <form id="quiz-form" class="quiz-form"></form>
-      <div class="hero-actions">
+      <div class="hero-actions course-nav">
         <button class="btn btn-primary" type="submit" form="quiz-form">Valider mes réponses</button>
-        <a class="btn btn-ghost" href="module.html?id=${module.id}">Retour au module</a>
+        <a class="btn btn-ghost" href="${moduleHref(module.id)}">Retour au module</a>
+        <a class="btn btn-ghost" href="index.html">Mes cours</a>
       </div>
       <div id="quiz-result" class="quiz-result" hidden></div>
     `;
@@ -851,7 +907,7 @@
       if (type === "validation" && passed) {
         const refreshed = getLearner();
         const earned = awardBadgeIfReady(refreshed, course);
-        if (earned) badgeMsg = " Badge obtenu : " + earned + ". Votre attestation PDF est disponible au téléchargement.";
+        if (earned) badgeMsg = " Badge obtenu : " + earned + ". Votre certificat de réussite est disponible au téléchargement.";
       }
       const box = document.getElementById("quiz-result");
       box.hidden = false;
@@ -859,9 +915,14 @@
       box.innerHTML = `
         <p class="score-big">${result.percent}%</p>
         <p><strong>${result.good}/${result.total}</strong> bonnes réponses · ${passed ? "Objectif atteint" : "Objectif non atteint"}</p>
-        <p>${passed ? (type === "validation" ? "Module validé. Le suivant est débloqué." + badgeMsg : "Vous pouvez passer la validation du module.") : "Relisez les leçons, puis retentez."}</p>
-        <a class="btn btn-primary btn-sm" href="module.html?id=${module.id}">Retour au module</a>
+        <p>${passed ? (type === "validation" ? (nextAfterValidation(getLearner(), course, module).href === "index.html" ? "Module validé." : "Module validé. Le suivant est ouvert.") + badgeMsg : "Vous pouvez passer la validation du module.") : "Relisez les leçons, puis retentez."}</p>
       `;
+      const next = !passed
+        ? { href: moduleHref(module.id), label: "Retour au module" }
+        : type === "quiz"
+          ? { href: "exercice.html?module=" + encodeURIComponent(module.id) + "&type=validation", label: "Continuer" }
+          : nextAfterValidation(getLearner(), course, module);
+      box.insertAdjacentHTML("beforeend", navBar(module.id, next.label === "Retour au module" ? null : next));
       if (type === "validation" && passed && hasCourseBadge(getLearner())) {
         const certStatus = document.createElement("p");
         certStatus.className = "note";

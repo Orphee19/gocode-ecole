@@ -23,9 +23,9 @@
 
   function fail(message) {
     status.textContent = message;
-    document.getElementById("attest-dialog-kicker").textContent = "Attestation non reconnue";
+    document.getElementById("attest-dialog-kicker").textContent = "Certificat non reconnu";
     document.getElementById("attest-dialog-title").textContent = "Vérification impossible";
-    ["fact-holder", "fact-badge", "fact-course", "fact-level", "fact-duration", "fact-school", "fact-project", "fact-date", "fact-code", "fact-issuer"].forEach((id) => setFact(id, ""));
+    ["fact-holder", "fact-badge", "fact-course", "fact-level", "fact-duration", "fact-school", "fact-project", "fact-city", "fact-start", "fact-date", "fact-code", "fact-issuer"].forEach((id) => setFact(id, ""));
     setFact("fact-course", message);
     openBtn.hidden = false;
     showDialog();
@@ -34,7 +34,7 @@
   openBtn?.addEventListener("click", showDialog);
 
   if (!code) {
-    fail("Ce lien ne contient pas un code d'attestation GocodE.");
+    fail("Ce lien ne contient pas un code de certificat GocodE.");
     return;
   }
 
@@ -43,11 +43,11 @@
     .then(async (response) => {
       const body = await response.json().catch(() => ({}));
       if (!response.ok || body.valid !== true) {
-        fail("Cette attestation n'est pas reconnue par GocodE.");
+        fail("Ce certificat n'est pas reconnu par GocodE.");
         return;
       }
-      status.textContent = "Attestation reconnue. Les détails officiels sont affichés.";
-      document.getElementById("attest-dialog-kicker").textContent = "Attestation reconnue";
+      status.textContent = "Certificat reconnu. Les détails officiels sont affichés.";
+      document.getElementById("attest-dialog-kicker").textContent = "Certificat reconnu";
       document.getElementById("attest-dialog-title").textContent = body.course || "Détails de la formation";
       setFact("fact-holder", body.holder);
       setFact("fact-badge", body.badge);
@@ -56,6 +56,8 @@
       setFact("fact-duration", body.duration);
       setFact("fact-school", body.school);
       setFact("fact-project", body.project);
+      setFact("fact-city", body.city);
+      setFact("fact-start", formatDate(body.startedAt));
       setFact("fact-date", formatDate(body.issuedAt));
       setFact("fact-code", body.code);
       setFact("fact-issuer", body.issuer || "GocodE");

@@ -69,9 +69,11 @@ jobs:
           test -f migrations/0008_paid_months.sql
           test -f migrations/0009_calendar_starts.sql
           test -f migrations/0010_certificates.sql
+          test -f migrations/0011_certificate_details.sql
           node --check workers/src/lib/qr.js
           node --check workers/src/data/course-facts.js
           node --check workers/src/data/parchment-jpg.js
+          node --check workers/src/data/certificate-bg.js
           node --check js/messages.js
           node tools/check-public-secrets.mjs
           # Contrôles frontend critiques

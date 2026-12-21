@@ -240,7 +240,20 @@ except Exception:
     status.textContent = success
       ? "Exercice validé. Votre progression est enregistrée."
       : "Pas encore validé. Relisez l'énoncé ou utilisez l'indice.";
+    const continueLink = document.getElementById("lab-continue");
+    if (continueLink) {
+      continueLink.hidden = !success;
+      if (success) continueLink.href = nextLabHref();
+    }
     return { score, success };
+  }
+
+  function nextLabHref() {
+    const siblings = labs.labs.filter((item) => item.moduleId === lab.moduleId);
+    const index = siblings.findIndex((item) => item.id === lab.id);
+    const next = siblings[index + 1];
+    if (next) return "lab.html?lab=" + encodeURIComponent(next.id);
+    return "exercice.html?module=" + encodeURIComponent(lab.moduleId) + "&type=quiz";
   }
 
   function renderShell() {
@@ -258,7 +271,10 @@ except Exception:
     document.getElementById("lab-prompt").textContent = lab.prompt;
     document.getElementById("lab-meta").textContent = lab.minutes + " min · niveau " + lab.level;
     editor.value = lab.starter;
-    document.getElementById("back-module").href = "module.html?id=" + encodeURIComponent(lab.moduleId);
+    const moduleUrl = "module.html?id=" + encodeURIComponent(lab.moduleId);
+    document.getElementById("back-module").href = moduleUrl;
+    const backModule = document.getElementById("lab-back-module");
+    if (backModule) backModule.href = moduleUrl;
     const finder = document.getElementById("lab-finder");
     if (finder) {
       const siblings = labs.labs.filter((item) => item.moduleId === lab.moduleId);

@@ -785,14 +785,18 @@ async function ensureCertificate(env, row) {
     row = await getLearner(env, row.code);
   }
   const issued = badge.earnedAt || new Date().toISOString();
+  const inscription = await inscriptionForLearner(env, row);
+  const fields = attestationFields(row, env, inscription);
   await env.DB.prepare(
-    `INSERT INTO certificates (code, learner_code, niveau, holder_name, issued_at)
-     VALUES (?, ?, ?, ?, ?)
+    `INSERT INTO certificates (code, learner_code, niveau, holder_name, issued_at, city, started_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(code) DO UPDATE SET
        holder_name = excluded.holder_name,
-       issued_at = excluded.issued_at
+       issued_at = excluded.issued_at,
+       city = excluded.city,
+       started_at = excluded.started_at
      WHERE certificates.learner_code = excluded.learner_code`
-  ).bind(code, row.code, niveau, row.name || "Apprenant", issued).run();
+  ).bind(code, row.code, niveau, row.name || "Apprenant", issued, fields.city, fields.startedAt || null).run();
   return { code, row };
 }
 
@@ -821,13 +825,17 @@ async function findCertificate(env, code) {
       full.badges_json = JSON.stringify(held);
       await saveLearner(env, full);
     }
+    const inscription = await inscriptionForLearner(env, full);
+    const fields = attestationFields({ ...full, niveau: badge.id }, env, inscription);
     await env.DB.prepare(
-      `INSERT INTO certificates (code, learner_code, niveau, holder_name, issued_at)
-       VALUES (?, ?, ?, ?, ?)
+      `INSERT INTO certificates (code, learner_code, niveau, holder_name, issued_at, city, started_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(code) DO UPDATE SET
-         holder_name = excluded.holder_name
+         holder_name = excluded.holder_name,
+         city = excluded.city,
+         started_at = excluded.started_at
        WHERE certificates.learner_code = excluded.learner_code`
-    ).bind(code, full.code, safeNiveau(badge.id), full.name || "Apprenant", badge.earnedAt || new Date().toISOString()).run();
+    ).bind(code, full.code, safeNiveau(badge.id), full.name || "Apprenant", badge.earnedAt || new Date().toISOString(), fields.city, fields.startedAt || null).run();
     return env.DB.prepare("SELECT * FROM certificates WHERE code = ?").bind(code).first();
   }
   return null;
@@ -849,6 +857,7 @@ async function verifyAttestation(request, env) {
   }
   await clearFailures(env, limitKey);
   const facts = COURSE_FACTS[cert.niveau] || {};
+  const inscription = await inscriptionForLearner(env, learner);
   const ok = json({
     valid: true,
     holder: cert.holder_name,
@@ -858,6 +867,8 @@ async function verifyAttestation(request, env) {
     duration: facts.duration || "",
     school: facts.school || "",
     project: facts.project || "",
+    city: cert.city || inscription?.ville || "Libreville",
+    startedAt: cert.started_at || "",
     issuedAt: cert.issued_at,
     code: cert.code,
     issuer: "GocodE"
@@ -870,12 +881,13 @@ async function downloadCertificate(user, env) {
   const row = await getLearner(env, user.id);
   if (!row) return error("Apprenant introuvable", 404, env);
   if (!hasCourseBadge(row)) {
-    return error("Attestation disponible après validation de tous les modules.", 403, env);
+    return error("Le certificat est disponible seulement quand la formation du niveau choisi est terminée.", 403, env);
   }
   const niveau = safeNiveau(row.niveau);
   const ensured = await ensureCertificate(env, row);
   const current = ensured?.row || row;
-  const fields = attestationFields(current, env);
+  const inscription = await inscriptionForLearner(env, current);
+  const fields = attestationFields(current, env, inscription);
   const pdf = await buildAttestationPdf({
     ...fields,
     course: COURSE_TITLES[niveau] || fields.course
@@ -885,7 +897,7 @@ async function downloadCertificate(user, env) {
     headers: {
       ...corsHeaders(env),
       "content-type": "application/pdf",
-      "content-disposition": 'attachment; filename="attestation-gocode.pdf"',
+      "content-disposition": 'attachment; filename="certificat-reussite-gocode.pdf"',
       "cache-control": "no-store"
     }
   });
