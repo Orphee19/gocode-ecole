@@ -68,6 +68,10 @@ jobs:
           test -f migrations/0007_paid_tracks.sql
           test -f migrations/0008_paid_months.sql
           test -f migrations/0009_calendar_starts.sql
+          test -f migrations/0010_certificates.sql
+          node --check workers/src/lib/qr.js
+          node --check workers/src/data/course-facts.js
+          node --check workers/src/data/parchment-jpg.js
           node --check js/messages.js
           node tools/check-public-secrets.mjs
           # Contrôles frontend critiques
@@ -77,6 +81,7 @@ jobs:
           node --check js/form.js
           node --check js/lab-runner.js
           node --check js/security.js
+          node --check js/attestation.js
           test -f index.html
           test -f wrangler.toml
           test -f migrations/0001_init.sql

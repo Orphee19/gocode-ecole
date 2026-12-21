@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérifier une attestation — GocodE</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/attestation.css">
+</head>
+<body class="attest-page">
+  <main class="attest-shell">
+    <img class="attest-logo" src="assets/logo-mark.png" alt="GocodE" width="148" height="82">
+    <p class="attest-kicker">GocodE · vérification officielle</p>
+    <h1>Attestation de formation</h1>
+    <p id="attest-status" class="attest-status">Lecture du code en cours…</p>
+    <button class="btn btn-primary" id="attest-open" type="button" hidden>Voir les détails</button>
+  </main>
+
+  <dialog id="attest-dialog" class="attest-dialog" aria-labelledby="attest-dialog-title">
+    <form method="dialog" class="attest-dialog-card">
+      <p class="attest-kicker" id="attest-dialog-kicker">Attestation reconnue</p>
+      <h2 id="attest-dialog-title">Détails de la formation</h2>
+      <dl class="attest-facts">
+        <div><dt>Titulaire</dt><dd id="fact-holder"></dd></div>
+        <div><dt>Badge</dt><dd id="fact-badge"></dd></div>
+        <div><dt>Formation</dt><dd id="fact-course"></dd></div>
+        <div><dt>Niveau</dt><dd id="fact-level"></dd></div>
+        <div><dt>Durée</dt><dd id="fact-duration"></dd></div>
+        <div><dt>École</dt><dd id="fact-school"></dd></div>
+        <div><dt>Projet</dt><dd id="fact-project"></dd></div>
+        <div><dt>Délivrée le</dt><dd id="fact-date"></dd></div>
+        <div><dt>Code</dt><dd id="fact-code"></dd></div>
+        <div><dt>Émetteur</dt><dd id="fact-issuer"></dd></div>
+      </dl>
+      <button class="btn btn-primary" value="close">Fermer</button>
+    </form>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/attestation.js"></script>
+</body>
+</html>

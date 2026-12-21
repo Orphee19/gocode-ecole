@@ -1,0 +1,81 @@
+.attest-page {
+  min-height: 100vh;
+  background: #efe6d4;
+}
+
+.attest-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("../assets/attestation-parchemin.jpg") center / cover no-repeat;
+  filter: blur(7px) saturate(0.92);
+  transform: scale(1.04);
+  z-index: 0;
+}
+
+.attest-shell,
+.attest-dialog { position: relative; z-index: 1; }
+
+.attest-logo { margin: 0 auto 14px; }
+
+.attest-shell {
+  width: min(560px, calc(100% - 32px));
+  margin: 12vh auto 0;
+  padding: 28px 26px;
+  background: rgba(255, 252, 246, 0.9);
+  border: 1px solid rgba(46, 84, 68, 0.28);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(40, 28, 12, 0.12);
+}
+
+.attest-kicker {
+  margin: 0 0 8px;
+  color: #2e5444;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.attest-shell h1,
+.attest-dialog h2 {
+  margin: 0 0 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+}
+
+.attest-status { margin: 0 0 16px; color: #3a3a3a; }
+
+.attest-dialog {
+  width: min(520px, calc(100% - 24px));
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.attest-dialog::backdrop { background: rgba(28, 22, 14, 0.48); }
+
+.attest-dialog-card {
+  margin: 0;
+  padding: 24px 22px 20px;
+  background: #fffdf8;
+  border: 1px solid #d9c7a2;
+  border-radius: 18px;
+}
+
+.attest-facts {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+
+.attest-facts div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #efe4d2;
+}
+
+.attest-facts dt { color: #6b6b6b; font-size: 0.88rem; }
+.attest-facts dd { margin: 0; font-weight: 700; }

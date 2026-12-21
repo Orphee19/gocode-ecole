@@ -340,17 +340,52 @@ export function awardBadges(row) {
       id: niveau,
       name: "Badge " + (COURSE_TITLES[niveau] || niveau),
       earnedAt: new Date().toISOString(),
-      certificateCode: certificateCode({ ...row, niveau })
+      certificateCode: randomCertificateCode()
     });
   }
   return badges;
 }
 
-/** Code lisible de l'attestation : GOC-{NIVEAU}-{4 derniers caractères du code d'accès}. */
+/** Ancien code lisible, conservé pour les attestations déjà délivrées. */
 export function certificateCode(learner) {
   const niveau = String(safeNiveau(learner?.niveau)).toUpperCase();
   const tail = String(learner?.code || "").replace(/[^A-Za-z0-9]/g, "").slice(-4).toUpperCase() || "0000";
   return "GOC-" + niveau + "-" + tail;
+}
+
+/** Nouveau code : assez long pour ne pas se deviner à partir du niveau. */
+export function randomCertificateCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  let body = "";
+  for (const value of bytes) body += alphabet[value % alphabet.length];
+  return "GOC-" + body;
+}
+
+export function parseBadges(row) {
+  if (Array.isArray(row?.badges)) return row.badges;
+  try {
+    const parsed = JSON.parse(row?.badges_json || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+export function badgeForCourse(row, niveau = row?.niveau) {
+  const id = safeNiveau(niveau || "n1");
+  return parseBadges(row).find((item) => item.id === id) || null;
+}
+
+export function storedCertificateCode(row) {
+  const badge = badgeForCourse(row);
+  if (badge?.certificateCode) return String(badge.certificateCode);
+  return certificateCode(row);
+}
+
+export function certificateIssuedAt(row) {
+  const badge = badgeForCourse(row);
+  return badge?.earnedAt || new Date().toISOString();
 }
 
 export function hasCourseBadge(learner) {

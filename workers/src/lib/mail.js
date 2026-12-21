@@ -2,7 +2,9 @@
 
 import { COURSE_PRICES, COURSE_TITLES, formatDual } from "../data/prices.js";
 import { LOGO_PNG_B64 } from "../data/logo-png.js";
-import { certificateCode } from "./lms.js";
+import { PARCHMENT_JPG_B64, PARCHMENT_JPG_WIDTH, PARCHMENT_JPG_HEIGHT } from "../data/parchment-jpg.js";
+import { badgeForCourse, storedCertificateCode } from "./lms.js";
+import { qrMatrix } from "./qr.js";
 
 function pdfEscape(value) {
   let out = "";
@@ -58,7 +60,7 @@ async function inflate(bytes) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-async function decodeLogoRgb(png) {
+async function decodeLogoRgb(png, backdrop = [255, 255, 255]) {
   const width = (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19];
   const height = (png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23];
   if (png[24] !== 8 || png[25] !== 6) throw new Error("Logo PNG non supporté");
@@ -99,9 +101,9 @@ async function decodeLogoRgb(png) {
   const rgb = new Uint8Array(width * height * 3);
   for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
     const alpha = rgba[i + 3] / 255;
-    rgb[j] = Math.round(rgba[i] * alpha + 255 * (1 - alpha));
-    rgb[j + 1] = Math.round(rgba[i + 1] * alpha + 255 * (1 - alpha));
-    rgb[j + 2] = Math.round(rgba[i + 2] * alpha + 255 * (1 - alpha));
+    rgb[j] = Math.round(rgba[i] * alpha + backdrop[0] * (1 - alpha));
+    rgb[j + 1] = Math.round(rgba[i + 1] * alpha + backdrop[1] * (1 - alpha));
+    rgb[j + 2] = Math.round(rgba[i + 2] * alpha + backdrop[2] * (1 - alpha));
   }
   return { width, height, rgb };
 }
@@ -178,6 +180,52 @@ const HELVETICA_WIDTHS = [
   556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584
 ];
 
+
+// Largeurs Times, latin-1, pour centrer le texte de l'attestation.
+const TIMES_BOLD_WIDTHS = [
+  250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278,
+  500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500,
+  930, 722, 667, 722, 722, 667, 611, 778, 778, 389, 500, 778, 667, 944, 722, 778,
+  611, 778, 722, 556, 667, 722, 722, 1000, 722, 722, 667, 333, 278, 333, 581, 500,
+  333, 500, 556, 444, 556, 444, 333, 500, 556, 278, 333, 556, 278, 833, 556, 500,
+  556, 556, 444, 389, 333, 556, 500, 722, 500, 500, 444, 394, 220, 394, 520, 778,
+  778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778,
+  778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778,
+  250, 333, 500, 500, 500, 500, 220, 500, 333, 747, 300, 500, 570, 333, 747, 500,
+  400, 549, 300, 300, 333, 576, 540, 334, 333, 300, 330, 500, 750, 750, 750, 500,
+  722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 389, 389, 389, 389,
+  722, 722, 778, 778, 778, 778, 778, 570, 778, 722, 722, 722, 722, 722, 611, 556,
+  500, 500, 500, 500, 500, 500, 722, 444, 444, 444, 444, 444, 278, 278, 278, 278,
+  500, 556, 500, 500, 500, 500, 500, 549, 500, 556, 556, 556, 556, 500, 556, 500
+];
+
+const TIMES_ROMAN_WIDTHS = [
+  250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250, 278,
+  500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 278, 278, 564, 564, 564, 444,
+  921, 722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611, 889, 722, 722,
+  556, 722, 667, 556, 611, 722, 722, 944, 722, 722, 611, 333, 278, 333, 469, 500,
+  333, 444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 778, 500, 500,
+  500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541, 778,
+  778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778,
+  778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778,
+  250, 333, 500, 500, 500, 500, 200, 500, 333, 760, 276, 500, 564, 333, 760, 500,
+  400, 549, 300, 300, 333, 576, 453, 333, 333, 300, 310, 500, 750, 750, 750, 444,
+  722, 722, 722, 722, 722, 722, 889, 667, 611, 611, 611, 611, 333, 333, 333, 333,
+  722, 722, 722, 722, 722, 722, 722, 564, 722, 722, 722, 722, 722, 722, 556, 500,
+  444, 444, 444, 444, 444, 444, 667, 444, 444, 444, 444, 444, 278, 278, 278, 278,
+  500, 500, 500, 500, 500, 500, 500, 549, 500, 500, 500, 500, 500, 500, 500, 500
+];
+
+function fontWidth(text, size, table) {
+  let units = 0;
+  for (const ch of String(text || "")) {
+    let code = ch.charCodeAt(0);
+    if (code < 32 || code > 255) code = 63;
+    units += table[code - 32] || 500;
+  }
+  return (units * size) / 1000;
+}
+
 function helveticaWidth(text, size) {
   let units = 0;
   for (const ch of String(text || "")) {
@@ -187,58 +235,152 @@ function helveticaWidth(text, size) {
   return (units * size) / 1000;
 }
 
-/** Attestation de réussite : A4 paysage (842 x 595), Helvetica, logo comme le ticket. */
-export async function buildAttestationPdf({ name, course, date, code }) {
+function formatIssuedDate(value) {
+  const date = new Date(value || Date.now());
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Libreville" });
+}
+
+function drawQr(matrix, x, y, size) {
+  const count = matrix.length;
+  const cell = size / count;
+  const parts = [
+    "q",
+    "1 1 1 rg",
+    `${(x - 6).toFixed(2)} ${(y - 6).toFixed(2)} ${(size + 12).toFixed(2)} ${(size + 12).toFixed(2)} re f`,
+    "0.12 0.10 0.08 rg"
+  ];
+  for (let row = 0; row < count; row += 1) {
+    for (let col = 0; col < count; col += 1) {
+      if (!matrix[row][col]) continue;
+      const px = x + col * cell;
+      const py = y + (count - 1 - row) * cell;
+      parts.push(`${px.toFixed(2)} ${py.toFixed(2)} ${cell.toFixed(2)} ${cell.toFixed(2)} re f`);
+    }
+  }
+  parts.push("Q");
+  return parts.join("\n");
+}
+
+/** Attestation de réussite : parchemin A4 paysage, cachet et QR de vérification. */
+export async function buildAttestationPdf({ name, course, date, code, verifyUrl }) {
   const PAGE_W = 842;
   const PAGE_H = 595;
-  const logo = await decodeLogoRgb(b64ToBytes(LOGO_PNG_B64));
-  const drawW = 130;
+  const logo = await decodeLogoRgb(b64ToBytes(LOGO_PNG_B64), [242, 231, 206]);
+  const parchment = b64ToBytes(PARCHMENT_JPG_B64);
+  const drawW = 128;
   const drawH = Math.round((logo.height / logo.width) * drawW);
   const logoX = Math.round((PAGE_W - drawW) / 2);
-  const logoY = PAGE_H - 45 - drawH;
+  const logoY = PAGE_H - 48 - drawH;
+  const matrix = qrMatrix(String(verifyUrl || ""));
+  const qrSize = 100;
+  const qrX = PAGE_W - 88 - qrSize;
+  const qrY = 50;
 
-  const centered = (text, size, y) => {
-    const x = Math.max(40, Math.round((PAGE_W - helveticaWidth(text, size)) / 2));
-    return `BT /F1 ${size} Tf ${x} ${y} Td (${pdfEscape(text)}) Tj ET`;
+  const tableFor = (font) => (font === "F2" ? TIMES_BOLD_WIDTHS : font === "F3" ? TIMES_ROMAN_WIDTHS : null);
+  const widthOf = (text, size, font) => {
+    const table = tableFor(font);
+    return table ? fontWidth(text, size, table) : helveticaWidth(text, size);
   };
+  const fitSize = (text, font, start, maxWidth) => {
+    let size = start;
+    while (size > 12 && widthOf(text, size, font) > maxWidth) size -= 1;
+    return size;
+  };
+  const centered = (text, size, y, font, color = "0.16 0.12 0.08") => {
+    const x = Math.round((PAGE_W - widthOf(text, size, font)) / 2);
+    return `BT /${font} ${size} Tf ${color} rg ${x} ${y} Td (${pdfEscape(text)}) Tj ET`;
+  };
+  const place = (text, size, x, y, font, color = "0.16 0.12 0.08") => (
+    `BT /${font} ${size} Tf ${color} rg ${x} ${y} Td (${pdfEscape(text)}) Tj ET`
+  );
 
-  let cursor = logoY - 42;
+  const holder = String(name || "Apprenant");
+  const title = String(course || "Formation GocodE");
+  const nameSize = fitSize(holder, "F2", 28, 600);
+  const courseSize = fitSize(title, "F2", 20, 620);
+
+  let cursor = logoY - 26;
   const content = [
-    "q",
-    "0.2 0.4 0.35 RG 3 w 24 24 794 547 re S",
-    "0.2 0.4 0.35 RG 0.8 w 32 32 778 531 re S",
-    "Q",
+    `q\n${PAGE_W} 0 0 ${PAGE_H} 0 0 cm\n/Im2 Do\nQ`,
     `q\n${drawW} 0 0 ${drawH} ${logoX} ${logoY} cm\n/Im1 Do\nQ`,
-    centered("ATTESTATION DE FORMATION", 30, cursor)
+    centered("ÉCOLE EN LIGNE  ·  LIBREVILLE", 10, cursor, "F3", "0.27 0.35 0.31"),
+    centered("ATTESTATION DE FORMATION", 26, cursor - 30, "F2"),
+    "0.55 0.42 0.18 RG 1.1 w 276 " + (cursor - 42) + " m 566 " + (cursor - 42) + " l S"
   ];
-  cursor -= 42;
-  content.push(centered("GocodE certifie que", 14, cursor));
-  cursor -= 44;
-  content.push(centered(String(name || "Apprenant"), 28, cursor));
-  cursor -= 38;
-  content.push(centered("a validé tous les modules et le projet de la formation", 14, cursor));
-  cursor -= 40;
-  content.push(centered(String(course || "Formation GocodE"), 22, cursor));
-  cursor -= 56;
-  content.push(centered("Délivrée le " + String(date || ""), 13, cursor));
-  cursor -= 22;
-  content.push(centered("Code d'attestation : " + String(code || ""), 13, cursor));
-  content.push(centered("GocodE - gocode-ecole.pages.dev", 10, 52));
+  cursor -= 72;
+  content.push(centered("GocodE certifie que", 13, cursor, "F3"));
+  cursor -= 34;
+  content.push(centered(holder, nameSize, cursor, "F2"));
+  cursor -= 30;
+  content.push(centered("a validé tous les modules de la formation", 13, cursor, "F3"));
+  cursor -= 32;
+  content.push(centered(title, courseSize, cursor, "F2", "0.16 0.32 0.26"));
+  cursor -= 30;
+  content.push(centered("Délivrée le " + String(date || ""), 12, cursor, "F3"));
+  cursor -= 18;
+  content.push(centered("Code d'attestation : " + String(code || ""), 11, cursor, "F1"));
+
+  const seal = (cx, cy, r) => {
+    const k = 0.5522847498 * r;
+    return [
+      `${cx} ${cy + r} m`,
+      `${cx + k} ${cy + r} ${cx + r} ${cy + k} ${cx + r} ${cy} c`,
+      `${cx + r} ${cy - k} ${cx + k} ${cy - r} ${cx} ${cy - r} c`,
+      `${cx - k} ${cy - r} ${cx - r} ${cy - k} ${cx - r} ${cy} c`,
+      `${cx - r} ${cy + k} ${cx - k} ${cy + r} ${cx} ${cy + r} c`,
+      "S"
+    ].join("\n");
+  };
+  const sealX = 124;
+  const sealY = 112;
+  content.push("q");
+  content.push("0.55 0.42 0.18 RG 1.7 w");
+  content.push(seal(sealX, sealY, 42));
+  content.push("0.18 0.33 0.27 RG 0.9 w");
+  content.push(seal(sealX, sealY, 35));
+  content.push("Q");
+  const sealLine = (text, size, y, font) => {
+    const x = Math.round(sealX - widthOf(text, size, font) / 2);
+    return place(text, size, x, y, font, "0.18 0.33 0.27");
+  };
+  content.push(sealLine("GocodE", 11, sealY + 4, "F2"));
+  content.push(sealLine("Cachet officiel", 8, sealY - 10, "F3"));
+
+  const sign = "Fait à Libreville";
+  const signX = Math.round((PAGE_W - widthOf(sign, 11, "F3")) / 2);
+  content.push(place(sign, 11, signX, 92, "F3"));
+  content.push("0.35 0.30 0.22 RG 0.7 w 346 78 m 496 78 l S");
+  const role = "La direction";
+  content.push(place(role, 10, Math.round((PAGE_W - widthOf(role, 10, "F3")) / 2), 62, "F3"));
+  content.push(centered("gocode-ecole.pages.dev", 8, 40, "F3", "0.35 0.30 0.22"));
+
+  content.push(drawQr(matrix, qrX, qrY, qrSize));
+  const caption = "Scanner pour vérifier";
+  const capX = Math.round(qrX + (qrSize - helveticaWidth(caption, 8)) / 2);
+  content.push(place(caption, 8, capX, 36, "F1"));
   const streamBytes = encodeLatin1(content.join("\n"));
 
   const objects = [
     encodeLatin1("1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"),
     encodeLatin1("2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"),
-    encodeLatin1(`3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /XObject << /Im1 6 0 R >> >> >> endobj\n`),
+    encodeLatin1(`3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> /XObject << /Im1 8 0 R /Im2 9 0 R >> >> >> endobj\n`),
     concat([
       encodeLatin1(`4 0 obj << /Length ${streamBytes.length} >> stream\n`),
       streamBytes,
       encodeLatin1("\nendstream endobj\n")
     ]),
     encodeLatin1("5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\n"),
+    encodeLatin1("6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >> endobj\n"),
+    encodeLatin1("7 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >> endobj\n"),
     concat([
-      encodeLatin1(`6 0 obj << /Type /XObject /Subtype /Image /Width ${logo.width} /Height ${logo.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${logo.rgb.length} >> stream\n`),
+      encodeLatin1(`8 0 obj << /Type /XObject /Subtype /Image /Width ${logo.width} /Height ${logo.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${logo.rgb.length} >> stream\n`),
       logo.rgb,
+      encodeLatin1("\nendstream endobj\n")
+    ]),
+    concat([
+      encodeLatin1(`9 0 obj << /Type /XObject /Subtype /Image /Width ${PARCHMENT_JPG_WIDTH} /Height ${PARCHMENT_JPG_HEIGHT} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${parchment.length} >> stream\n`),
+      parchment,
       encodeLatin1("\nendstream endobj\n")
     ])
   ];
@@ -256,12 +398,16 @@ export async function buildAttestationPdf({ name, course, date, code }) {
   return concat([header, ...objects, encodeLatin1(xref)]);
 }
 
-export function attestationFields(learner) {
+export function attestationFields(learner, env) {
+  const badge = badgeForCourse(learner);
+  const code = storedCertificateCode(learner);
+  const base = String(env?.PUBLIC_APP_URL || "https://gocode-ecole.pages.dev").replace(/\/$/, "");
   return {
     name: learner.name || "Apprenant",
     course: COURSE_TITLES[learner.niveau] || learner.niveau || "Formation GocodE",
-    date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Libreville" }),
-    code: certificateCode(learner)
+    date: formatIssuedDate(badge?.earnedAt),
+    code,
+    verifyUrl: base + "/attestation.html?c=" + encodeURIComponent(code)
   };
 }
 
@@ -271,7 +417,7 @@ export async function sendAttestationMail(env, learner, inscription) {
   const to = String(inscription?.email || "").trim();
   if (!to) return { sent: false, reason: "no-email" };
 
-  const fields = attestationFields(learner);
+  const fields = attestationFields(learner, env);
   const pdf = await buildAttestationPdf(fields);
   const subject = "Votre attestation GocodE — " + fields.course;
   const html = `

@@ -18,9 +18,11 @@ import {
   sendLearnerMessage,
   notifyPaymentDue,
   sendAttestationMail,
-  buildAttestationPdf
+  buildAttestationPdf,
+  attestationFields
 } from "./lib/mail.js";
 import { COURSE_TITLES } from "./data/prices.js";
+import { COURSE_FACTS } from "./data/course-facts.js";
 import {
   normalizeCode,
   publicLearner,
@@ -33,6 +35,9 @@ import {
   awardBadges,
   hasCourseBadge,
   certificateCode,
+  storedCertificateCode,
+  badgeForCourse,
+  parseBadges,
   scoreAnswers,
   randomAccessCode,
   randomUnlockCode,
@@ -79,6 +84,11 @@ export default {
       // --- Inscription publique ---
       if (url.pathname === "/api/inscriptions" && request.method === "POST") {
         return await createPublicInscription(request, env);
+      }
+
+      // --- Vérification publique d'une attestation, appelée après scan du QR ---
+      if (url.pathname === "/api/attestations" && request.method === "GET") {
+        return await verifyAttestation(request, env);
       }
 
       // --- LMS : connexion par code ---
@@ -656,6 +666,7 @@ async function saveLmsProgress(user, request, env) {
   row.badges_json = JSON.stringify(awardBadges({ ...row, progress_json: row.progress_json }));
   await saveLearner(env, row);
   const refreshed = await getLearner(env, row.code);
+  if (hasCourseBadge(refreshed)) await ensureCertificate(env, refreshed);
   await maybeAlertPayment(env, refreshed);
   return json({ learner: publicLearner(refreshed, env) }, env);
 }
@@ -742,6 +753,7 @@ async function submitLmsQuiz(user, request, env) {
   row.badges_json = JSON.stringify(badges);
   await saveLearner(env, row);
   const refreshed = await getLearner(env, row.code);
+  if (hasCourseBadge(refreshed)) await ensureCertificate(env, refreshed);
   if (!hadBadge && hasCourseBadge(refreshed)) {
     try {
       const inscription = await inscriptionForLearner(env, refreshed);
@@ -753,6 +765,107 @@ async function submitLmsQuiz(user, request, env) {
   return json({ result, learner: publicLearner(refreshed, env) }, env);
 }
 
+function cleanCertificateCode(value) {
+  const code = String(value || "").trim().toUpperCase();
+  return /^GOC-[A-Z0-9-]{4,40}$/.test(code) ? code : "";
+}
+
+async function ensureCertificate(env, row) {
+  if (!row || !hasCourseBadge(row)) return null;
+  const badges = parseBadges(row);
+  const niveau = safeNiveau(row.niveau);
+  const badge = badges.find((item) => item.id === niveau);
+  if (!badge) return null;
+  let code = cleanCertificateCode(badge.certificateCode);
+  if (!code) {
+    code = certificateCode({ ...row, niveau });
+    badge.certificateCode = code;
+    row.badges_json = JSON.stringify(badges);
+    await saveLearner(env, row);
+    row = await getLearner(env, row.code);
+  }
+  const issued = badge.earnedAt || new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO certificates (code, learner_code, niveau, holder_name, issued_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(code) DO UPDATE SET
+       holder_name = excluded.holder_name,
+       issued_at = excluded.issued_at
+     WHERE certificates.learner_code = excluded.learner_code`
+  ).bind(code, row.code, niveau, row.name || "Apprenant", issued).run();
+  return { code, row };
+}
+
+async function findCertificate(env, code) {
+  const existing = await env.DB.prepare("SELECT * FROM certificates WHERE code = ?").bind(code).first();
+  if (existing) return existing;
+  const listed = await env.DB.prepare("SELECT code, name, niveau, badges_json FROM learners").all();
+  for (const learner of listed.results || []) {
+    const badges = parseBadges(learner);
+    const match = badges.some((badge) => {
+      const stored = cleanCertificateCode(badge.certificateCode);
+      const legacy = certificateCode({ code: learner.code, niveau: badge.id });
+      return stored === code || (!stored && legacy === code);
+    });
+    if (!match) continue;
+    const full = await getLearner(env, learner.code);
+    const badges = parseBadges(full);
+    const badge = badges.find((item) => {
+      const stored = cleanCertificateCode(item.certificateCode);
+      const legacy = certificateCode({ code: full.code, niveau: item.id });
+      return stored === code || (!stored && legacy === code);
+    });
+    if (!badge) continue;
+    if (!cleanCertificateCode(badge.certificateCode)) {
+      badge.certificateCode = code;
+      full.badges_json = JSON.stringify(badges);
+      await saveLearner(env, full);
+    }
+    await env.DB.prepare(
+      `INSERT INTO certificates (code, learner_code, niveau, holder_name, issued_at)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(code) DO UPDATE SET
+         holder_name = excluded.holder_name
+       WHERE certificates.learner_code = excluded.learner_code`
+    ).bind(code, full.code, safeNiveau(badge.id), full.name || "Apprenant", badge.earnedAt || new Date().toISOString()).run();
+    return env.DB.prepare("SELECT * FROM certificates WHERE code = ?").bind(code).first();
+  }
+  return null;
+}
+
+async function verifyAttestation(request, env) {
+  const limitKey = "attestation:" + clientIp(request);
+  await assertNotLocked(env, limitKey);
+  const url = new URL(request.url);
+  const code = cleanCertificateCode(url.searchParams.get("code") || url.searchParams.get("c"));
+  const cert = code ? await findCertificate(env, code) : null;
+  const learner = cert ? await getLearner(env, cert.learner_code) : null;
+  const badge = learner ? badgeForCourse(learner, cert.niveau) : null;
+  if (!cert || !learner || !badge) {
+    await recordFailure(env, limitKey, 20);
+    const denied = json({ valid: false }, env, 404);
+    denied.headers.set("cache-control", "no-store");
+    return denied;
+  }
+  await clearFailures(env, limitKey);
+  const facts = COURSE_FACTS[cert.niveau] || {};
+  const ok = json({
+    valid: true,
+    holder: cert.holder_name,
+    badge: facts.badge || badge.name || "",
+    course: facts.title || COURSE_TITLES[cert.niveau] || cert.niveau,
+    level: facts.level || "",
+    duration: facts.duration || "",
+    school: facts.school || "",
+    project: facts.project || "",
+    issuedAt: cert.issued_at,
+    code: cert.code,
+    issuer: "GocodE"
+  }, env);
+  ok.headers.set("cache-control", "no-store");
+  return ok;
+}
+
 async function downloadCertificate(user, env) {
   const row = await getLearner(env, user.id);
   if (!row) return error("Apprenant introuvable", 404, env);
@@ -760,11 +873,12 @@ async function downloadCertificate(user, env) {
     return error("Attestation disponible après validation de tous les modules.", 403, env);
   }
   const niveau = safeNiveau(row.niveau);
+  const ensured = await ensureCertificate(env, row);
+  const current = ensured?.row || row;
+  const fields = attestationFields(current, env);
   const pdf = await buildAttestationPdf({
-    name: row.name || "Apprenant",
-    course: COURSE_TITLES[niveau] || niveau,
-    date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Libreville" }),
-    code: certificateCode(row)
+    ...fields,
+    course: COURSE_TITLES[niveau] || fields.course
   });
   return new Response(pdf, {
     status: 200,
