@@ -63,7 +63,10 @@ export default {
           service: "gocode-api",
           env: env.APP_ENV || "production",
           auth: { jwtReady: !!String(env.JWT_SECRET || "").trim() },
-          mail: { sendReady: !!String(env.BREVO_API_KEY || "").trim() },
+          mail: {
+            sendReady: !!String(env.BREVO_API_KEY || "").trim(),
+            receiveReady: !!String(env.BREVO_INBOUND_SECRET || "").trim()
+          },
           ts: new Date().toISOString()
         }, env);
       }

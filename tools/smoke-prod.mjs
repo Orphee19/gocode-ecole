@@ -37,6 +37,9 @@ if (health.body?.mail && !health.body.mail.sendReady) {
 } else if (!health.body?.mail) {
   console.warn("WARN: /api/health sans champ mail — Worker à redéployer.");
 }
+if (health.body?.mail && health.body.mail.receiveReady === false) {
+  console.warn("WARN: BREVO_INBOUND_SECRET absent — les réponses ne peuvent pas entrer dans l'espace école.");
+}
 
 const site = await fetch(SITE + "/");
 assert(site.ok, "Site Pages KO : " + SITE);
