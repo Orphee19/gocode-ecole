@@ -69,7 +69,7 @@
     const q = query();
     if (q) return catalog.courses.filter((course) => matchesQuery(course, q));
     if (schoolId) return catalog.courses.filter((course) => course.schoolId === schoolId);
-    return catalog.cohortCourses ? catalog.cohortCourses() : catalog.courses.slice(0, 6);
+    return catalog.cohortCourses ? catalog.cohortCourses() : catalog.courses;
   }
 
   function pickSelected(courses) {

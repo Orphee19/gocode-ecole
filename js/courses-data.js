@@ -929,7 +929,7 @@ window.COURSES_DATA.byId = Object.fromEntries(window.COURSES_DATA.courses.map((c
 window.COURSES_DATA.schoolsById = Object.fromEntries(window.COURSES_DATA.schools.map((school) => [school.id, school]));
 window.COURSES_DATA.cohortIds = function () {
   const fromConfig = window.GOCODE && Array.isArray(window.GOCODE.cohortCourseIds) ? window.GOCODE.cohortCourseIds : [];
-  return fromConfig.length ? fromConfig : ["bur-1", "html-1", "js-1", "ux", "py-1", "data-1"];
+  return fromConfig.length ? fromConfig : ["bur-1", "bur-2", "bur-3", "auto-1", "auto-2", "auto-3", "algo-1", "algo-2", "algo-3", "ux", "html-1", "html-2", "html-3", "js-1", "js-2", "js-3", "dj-1", "dj-2", "dj-3", "py-1", "py-2", "py-3", "data-1", "data-2", "data-3"];
 };
 window.COURSES_DATA.isCohortOpen = function (courseId) {
   return window.COURSES_DATA.cohortIds().indexOf(courseId) !== -1;

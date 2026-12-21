@@ -90,17 +90,30 @@
     select.replaceChildren();
     const placeholder = document.createElement("option");
     placeholder.value = "";
-    placeholder.textContent = "Choisir une formation ouverte";
+    placeholder.textContent = "Choisir une formation et un niveau";
     select.append(placeholder);
-    catalog.cohortCourses().forEach((course) => {
+    const schools = Array.isArray(catalog.schools) ? catalog.schools : [];
+    const openCourses = catalog.cohortCourses();
+    const addOption = (parent, course) => {
       const option = document.createElement("option");
       option.value = course.id;
       const monthly = course.price && course.price.monthly
         ? Number(course.price.monthly).toLocaleString("fr-FR") + " FCFA / mois"
         : course.duration;
       option.textContent = course.title + " — " + course.duration + " (" + monthly + ")";
-      select.append(option);
-    });
+      parent.append(option);
+    };
+    if (schools.length) {
+      schools.forEach((school) => {
+        const group = document.createElement("optgroup");
+        group.label = school.shortTitle || school.title;
+        openCourses.filter((course) => course.schoolId === school.id).forEach((course) => addOption(group, course));
+        if (group.children.length) select.append(group);
+      });
+      openCourses.filter((course) => !schools.some((school) => school.id === course.schoolId)).forEach((course) => addOption(select, course));
+    } else {
+      openCourses.forEach((course) => addOption(select, course));
+    }
   }
   const niveauRaw = window.GocodESecurity
     ? GocodESecurity.safeNiveau(GocodESecurity.param("niveau"))

@@ -15,9 +15,16 @@
     return form.querySelector('[data-error-for="' + name + '"]');
   }
 
-  function setError(name, message) {
+  function fieldControl(name) {
     const input = form.elements[name];
-    const target = input?.length ? input[0] : input;
+    if (!input) return null;
+    // Un select a aussi une propriété length : ce n'est pas une liste de champs.
+    if (typeof RadioNodeList !== "undefined" && input instanceof RadioNodeList) return input[0] || null;
+    return input;
+  }
+
+  function setError(name, message) {
+    const target = fieldControl(name);
     if (target) target.setAttribute("aria-invalid", message ? "true" : "false");
     const node = slot(name);
     if (node) node.textContent = message || "";
@@ -109,15 +116,14 @@
     });
 
     if (first) {
-      const node = first.length ? first[0] : first;
-      node.focus();
+      const node = typeof first.focus === "function" ? first : fieldControl(first.name);
+      node?.focus();
     }
     return ok;
   }
 
   fields.forEach((name) => {
-    const input = form.elements[name];
-    const node = input?.length ? input[0] : input;
+    const node = fieldControl(name);
     node?.addEventListener("input", () => setError(name, ""));
     node?.addEventListener("change", () => setError(name, ""));
   });

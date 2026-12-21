@@ -29,7 +29,7 @@
   const enrollLessons = open ? "Commencer les 3 leçons gratuites" : "Demander la prochaine cohorte";
   const cohortNote = open
     ? ""
-    : "<p class='note' style='display:inline-block'>Cette formation reste au catalogue. L’inscription est ouverte pour 6 programmes de la première cohorte.</p>";
+    : "<p class='note' style='display:inline-block'>Cette formation reste au catalogue. Écrivez à l’école pour l’ouverture.</p>";
   document.title = course.title + " — GocodE";
   document.querySelectorAll("[data-enroll]").forEach((link) => {
     link.href = enrollHref;
