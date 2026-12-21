@@ -809,8 +809,8 @@ async function findCertificate(env, code) {
     });
     if (!match) continue;
     const full = await getLearner(env, learner.code);
-    const badges = parseBadges(full);
-    const badge = badges.find((item) => {
+    const held = parseBadges(full);
+    const badge = held.find((item) => {
       const stored = cleanCertificateCode(item.certificateCode);
       const legacy = certificateCode({ code: full.code, niveau: item.id });
       return stored === code || (!stored && legacy === code);
@@ -818,7 +818,7 @@ async function findCertificate(env, code) {
     if (!badge) continue;
     if (!cleanCertificateCode(badge.certificateCode)) {
       badge.certificateCode = code;
-      full.badges_json = JSON.stringify(badges);
+      full.badges_json = JSON.stringify(held);
       await saveLearner(env, full);
     }
     await env.DB.prepare(
