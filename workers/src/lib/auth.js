@@ -122,7 +122,7 @@ export async function authFromRequest(request, env) {
 
   if (payload.kind === "learner") {
     const learner = await env.DB.prepare(
-      "SELECT code, name, niveau, paid_month, access, badges_json, progress_json, paid_tracks_json, monthly_unlock_code FROM learners WHERE code = ?"
+      "SELECT code, name, niveau, paid_month, access, badges_json, progress_json, paid_tracks_json, paid_months_json, calendar_starts_json, monthly_unlock_code FROM learners WHERE code = ?"
     ).bind(payload.sub).first();
     if (!learner) return null;
     return {

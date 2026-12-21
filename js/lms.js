@@ -37,7 +37,18 @@
     return data.niveaux[niveau]?.aliasOf || niveau;
   }
 
-  function hasPaidAccess(learner) {
+  function paidMonthCount(learner) {
+    if (!learner) return 0;
+    if (typeof learner.paidMonths === "number") return learner.paidMonths;
+    return hasLegacyPaidAccess(learner) ? 99 : 0;
+  }
+
+  function calendarMonth(learner) {
+    if (learner && typeof learner.calendarMonth === "number") return learner.calendarMonth;
+    return 1;
+  }
+
+  function hasLegacyPaidAccess(learner) {
     if (!learner) return false;
     const courseId = resolveCourseId(learner);
     const tracks = Array.isArray(learner.paidTracks) ? learner.paidTracks : [];
@@ -47,34 +58,70 @@
     return !!(learner.paidMonth || learner.access === "paid");
   }
 
+  function hasPaidAccess(learner) {
+    return paidMonthCount(learner) > 0 && calendarMonth(learner) >= 1;
+  }
+
+  function monthOpen(learner, monthNumber) {
+    return paidMonthCount(learner) >= monthNumber && calendarMonth(learner) >= monthNumber;
+  }
+
+  function formatDay(ymd) {
+    const parts = String(ymd || "").split("-");
+    if (parts.length !== 3) return "";
+    return parts[2] + "/" + parts[1] + "/" + parts[0];
+  }
+
+  function monthLockReason(learner, monthNumber) {
+    if (paidMonthCount(learner) === 0 && monthNumber === 1) {
+      return "Payez le mois 1 pour ouvrir les cours et exercices de ce mois.";
+    }
+    if (calendarMonth(learner) < monthNumber) {
+      const opens = monthNumber === paidMonthCount(learner) + 1
+        ? learner?.nextMonthOpensOn
+        : "";
+      return opens
+        ? "Le mois " + monthNumber + " ouvre le " + formatDay(opens) + "."
+        : "Le mois " + monthNumber + " n'est pas encore ouvert dans le calendrier.";
+    }
+    if (paidMonthCount(learner) < monthNumber) {
+      return "Payez le mois " + monthNumber + " pour ouvrir les cours et exercices de ce mois.";
+    }
+    return "Ce mois n'est pas encore accessible.";
+  }
+
   function formatFcfa(value) {
     return new Intl.NumberFormat("fr-FR").format(Number(value) || 0).replace(/[\u202f\u00a0]/g, " ") + " FCFA";
   }
 
   function paywallHtml(reason, learner) {
-    const courseId = resolveCourseId(learner || getLearner());
+    const current = learner || getLearner();
+    const courseId = resolveCourseId(current);
     const meta = courseMeta(courseId);
     const pack = window.GOCODE?.prices?.[courseId];
     const monthly = pack?.monthly ? formatFcfa(pack.monthly) : "";
     const badgeName = meta?.badge || (meta?.title ? "Badge " + meta.title : "le badge de la formation");
+    const nextMonth = paidMonthCount(current) + 1;
+    const waiting = paidMonthCount(current) > 0 && calendarMonth(current) < nextMonth;
     return `
       <div class="panel paywall-panel">
-        <p class="eyebrow">Accès gratuit terminé</p>
-        <h2>Continuez avec le paiement du mois</h2>
-        <p>${reason || "Les 3 premières leçons du premier module sont gratuites après inscription. Pour la suite de cette formation (leçons, QCM, labs, modules), réglez le mois en cours."}</p>
+        <p class="eyebrow">${waiting ? "Mois suivant" : "Paiement du mois"}</p>
+        <h2>${waiting ? "Ce mois de cours n'est pas encore ouvert" : "Continuez avec le paiement du mois " + nextMonth}</h2>
+        <p>${reason || monthLockReason(current, nextMonth)}</p>
         ${monthly ? `<p><strong>Mensualité : ${monthly}</strong>${meta?.title ? " · " + meta.title : ""}</p>` : ""}
-        <p>Le paiement ouvre uniquement « ${meta?.title || "cette formation"} », pas les autres parcours du catalogue.</p>
-        <p>En terminant tous les modules et le projet, vous obtenez « ${badgeName} » et une attestation PDF téléchargeable.</p>
-        <p>1. Réglez le mois via le <a href="../index.html#contact">WhatsApp école</a> (paiements &amp; suivi — numéro en Contact).</p>
-        <p>2. Entrez le <strong>code personnel</strong> reçu après confirmation (unique à votre compte, pour cette formation).</p>
+        <p>Le paiement ouvre les cours et exercices du mois réglé, uniquement pour « ${meta?.title || "cette formation"} ».</p>
+        <p>Si vous terminez avant la fin du mois, vous attendez le mois suivant pour payer et continuer. Les mois déjà payés restent ouverts pour rattraper le travail.</p>
+        <p>Le badge « ${badgeName} » demande d'avoir terminé tous les mois du parcours.</p>
+        ${waiting ? "" : `<p>1. Réglez le mois via le <a href="../index.html#contact">WhatsApp école</a> (paiements &amp; suivi — numéro en Contact).</p>
+        <p>2. Entrez le <strong>code personnel</strong> reçu après confirmation. Il ouvre seulement le mois payé.</p>
         <form id="unlock-month-form" class="advise-form" style="max-width:420px;margin-top:16px">
           <label class="field">
             <span>Code de déblocage personnel</span>
             <input name="monthCode" autocomplete="off" spellcheck="false" placeholder="MU-XXXX-XXXX" required>
           </label>
           <p id="unlock-error" class="form-status" hidden></p>
-          <button class="btn btn-primary" type="submit">Débloquer cette formation</button>
-        </form>
+          <button class="btn btn-primary" type="submit">Débloquer le mois ${nextMonth}</button>
+        </form>`}
         <div class="hero-actions" style="margin-top:14px">
           <a class="btn btn-ghost" href="messages.html">Écrire à l’école</a>
           <a class="btn btn-ghost" href="../index.html#contact">Voir le contact</a>
@@ -106,11 +153,12 @@
   }
 
   function canAccessLesson(learner, course, moduleIndex, lessonIndex) {
-    if (hasPaidAccess(learner)) return true;
+    if (monthOpen(learner, moduleIndex + 1)) return true;
     return moduleIndex === 0 && lessonIndex < FREE_LESSONS;
   }
 
-  function canAccessPremium(learner) {
+  function canAccessPremium(learner, moduleIndex) {
+    if (typeof moduleIndex === "number") return monthOpen(learner, moduleIndex + 1);
     return hasPaidAccess(learner);
   }
 
@@ -243,9 +291,7 @@
 
   function isModuleUnlocked(learner, course, index) {
     if (index === 0) return true;
-    if (!hasPaidAccess(learner)) return false;
-    const previous = course.modules[index - 1];
-    return moduleProgress(learner, previous.id).validationPassed;
+    return monthOpen(learner, index + 1);
   }
 
   function qsModule() {
@@ -405,17 +451,25 @@
       } else {
         const hint = document.createElement("p");
         hint.className = "lock-hint";
-        hint.textContent = hasPaidAccess(learner)
-          ? "Validez le module précédent pour débloquer celui-ci."
-          : "Payez le mois pour débloquer la suite du parcours (après 3 leçons gratuites).";
+        hint.textContent = monthLockReason(learner, index + 1);
         actions.append(hint);
       }
       list.append(card);
     });
-    if (!hasPaidAccess(learner)) {
+    if (!monthOpen(learner, 1)) {
       const banner = document.createElement("aside");
       banner.className = "panel paywall-banner";
-      banner.innerHTML = `<strong>Essai gratuit :</strong> 3 leçons du premier module. Ensuite, paiement du mois requis pour continuer.`;
+      banner.innerHTML = `<strong>Essai gratuit :</strong> 3 leçons du premier module. Ensuite, le paiement du mois 1 ouvre les cours et exercices de ce mois.`;
+      list.parentNode?.insertBefore(banner, list);
+    } else if (paidMonthCount(learner) < (learner.courseMonths || course.modules.length) && calendarMonth(learner) > paidMonthCount(learner)) {
+      const banner = document.createElement("aside");
+      banner.className = "panel paywall-banner";
+      banner.innerHTML = `<strong>Mois ${paidMonthCount(learner) + 1} :</strong> ${monthLockReason(learner, paidMonthCount(learner) + 1)} Les mois déjà payés restent ouverts.`;
+      list.parentNode?.insertBefore(banner, list);
+    } else if (paidMonthCount(learner) >= calendarMonth(learner) && calendarMonth(learner) < course.modules.length) {
+      const banner = document.createElement("aside");
+      banner.className = "panel paywall-banner";
+      banner.innerHTML = `<strong>Mois ${calendarMonth(learner)} payé.</strong> Le mois suivant ouvre le ${formatDay(learner.nextMonthOpensOn)}.`;
       list.parentNode?.insertBefore(banner, list);
     }
   }
@@ -436,9 +490,7 @@
     }
     const index = course.modules.findIndex((item) => item.id === module.id);
     if (!isModuleUnlocked(learner, course, index)) {
-      root.innerHTML = hasPaidAccess(learner)
-        ? "<p class='empty panel'>Ce module est encore verrouillé. Validez le module précédent.</p>"
-        : paywallHtml("Ce module est réservé après le paiement du mois.", learner);
+      root.innerHTML = paywallHtml(monthLockReason(learner, index + 1), learner);
       bindUnlockForm(root);
       return;
     }
@@ -446,7 +498,7 @@
     const lessonsDone = new Set(progress.lessonsDone);
     const moduleLabs = labsForModule(module.id);
     const labsDone = new Set(progress.labsDone);
-    const paid = hasPaidAccess(learner);
+    const paid = monthOpen(learner, index + 1);
     const labsReady = paid && moduleLabs.every((lab) => labsDone.has(lab.id));
     root.innerHTML = `
       <p class="eyebrow">${module.month}</p>
@@ -468,7 +520,7 @@
       <p class="lede" style="margin-bottom:12px">Score minimum : ${data.passQuiz}%. ${paid ? (labsReady || !moduleLabs.length ? "" : "Terminez d'abord les labs code.") : "Disponible après paiement du mois."}</p>
       <a class="btn btn-ghost ${paid && (labsReady || !moduleLabs.length) ? "" : "is-disabled"}" href="${paid && (labsReady || !moduleLabs.length) ? `exercice.html?module=${module.id}&type=quiz` : "#"}">Lancer le QCM</a>
       <h2 style="margin-top:28px">Validation des compétences</h2>
-      <p class="lede" style="margin-bottom:12px">Score minimum : ${data.passValidation}%. Débloque le module suivant.</p>
+      <p class="lede" style="margin-bottom:12px">Score minimum : ${data.passValidation}%. Tous les mois validés donnent le badge.</p>
       <a class="btn btn-primary ${paid && progress.quizPassed ? "" : "is-disabled"}" href="${paid && progress.quizPassed ? `exercice.html?module=${module.id}&type=validation` : "#"}">Passer la validation</a>
       ${paid ? "" : paywallHtml("", learner)}
     `;
@@ -739,8 +791,9 @@
       return;
     }
     const progress = moduleProgress(learner, module.id);
-    if (!canAccessPremium(learner)) {
-      root.innerHTML = paywallHtml("Les QCM et validations sont inclus après le paiement du mois.", learner);
+    const moduleIndex = course.modules.findIndex((item) => item.id === module.id);
+    if (!canAccessPremium(learner, moduleIndex)) {
+      root.innerHTML = paywallHtml(monthLockReason(learner, moduleIndex + 1), learner);
       bindUnlockForm(root);
       return;
     }

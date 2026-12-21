@@ -49,34 +49,171 @@ export function parsePaidTracks(row) {
 
 export function hasPaidTrack(learner, courseId) {
   const id = safeNiveau(courseId || learner?.niveau);
+  if (paidMonthCount(learner, id) > 0) return true;
   const tracks = parsePaidTracks(learner);
   return tracks.includes(id) || tracks.includes("*");
 }
 
+function gabonYmd(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Libreville",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(date);
+}
+
+function addMonthsYmd(ymd, count) {
+  const [year, month, day] = String(ymd || "").split("-").map(Number);
+  const cursor = new Date(Date.UTC(year, month - 1 + count, 1));
+  const lastDay = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 0)).getUTCDate();
+  const safeDay = Math.min(day || 1, lastDay);
+  const out = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth(), safeDay));
+  return out.toISOString().slice(0, 10);
+}
+
+export function parseCalendarStarts(row) {
+  let parsed = {};
+  try {
+    const raw = JSON.parse(row?.calendar_starts_json || row?.learner_calendar_starts || "{}");
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) parsed = raw;
+  } catch (_) {}
+  const starts = {};
+  Object.keys(parsed).forEach((key) => {
+    const value = String(parsed[key] || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) starts[safeNiveau(key)] = value;
+  });
+  return starts;
+}
+
+export function learnerCalendarStart(row, courseId) {
+  const id = safeNiveau(courseId || row?.niveau);
+  const stored = parseCalendarStarts(row)[id];
+  if (stored) return stored;
+  if (paidMonthCount(row, id) > 0) return gabonYmd();
+  return "";
+}
+
+export function monthOpensOn(row, courseId, monthNumber) {
+  const start = learnerCalendarStart(row, courseId);
+  if (!start) return "";
+  return addMonthsYmd(start, Math.max(0, Number(monthNumber) - 1));
+}
+
+export function calendarMonth(row, courseId, now = new Date()) {
+  const id = safeNiveau(courseId || row?.niveau);
+  const start = learnerCalendarStart(row, id);
+  if (!start) return 0;
+  const today = gabonYmd(now);
+  if (today < start) return 0;
+  let month = 1;
+  while (month < 36 && today >= monthOpensOn(row, id, month + 1)) month += 1;
+  return month;
+}
+
+export function formatGabonDate(ymd) {
+  const [year, month, day] = String(ymd || "").split("-");
+  if (!year || !month || !day) return "";
+  return day + "/" + month + "/" + year;
+}
+
+export function parsePaidMonths(row) {
+  let parsed = {};
+  try {
+    const raw = JSON.parse(row?.paid_months_json || row?.learner_paid_months || "{}");
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) parsed = raw;
+  } catch (_) {}
+  const months = {};
+  Object.keys(parsed).forEach((key) => {
+    const id = safeNiveau(key);
+    const count = Math.max(0, Math.min(36, Number(parsed[key]) || 0));
+    if (count > (months[id] || 0)) months[id] = count;
+  });
+  if (!Object.keys(months).length && (row?.paid_month || row?.access === "paid" || row?.learner_paid)) {
+    parsePaidTracks(row).forEach((id) => {
+      months[id] = Math.max(months[id] || 0, 1);
+    });
+  }
+  return months;
+}
+
+export function paidMonthCount(row, courseId) {
+  const id = safeNiveau(courseId || row?.niveau);
+  return parsePaidMonths(row)[id] || 0;
+}
+
 export function grantPaidTrack(row, courseId) {
+  return grantNextPaidMonth(row, courseId, null, { ignoreCalendar: true });
+}
+
+export function grantNextPaidMonth(row, courseId, env, options = {}) {
   const id = safeNiveau(courseId || row.niveau);
+  const modules = courseModules(id);
+  const paid = paidMonthCount(row, id);
+  const next = paid + 1;
+  if (!modules.length || next > modules.length) {
+    const err = new Error("Tous les mois de cette formation sont déjà payés.");
+    err.status = 409;
+    err.expose = true;
+    throw err;
+  }
+  if (next === 1) {
+    const starts = parseCalendarStarts(row);
+    if (!starts[id]) starts[id] = gabonYmd();
+    row.calendar_starts_json = JSON.stringify(starts);
+  }
+  const openMonth = calendarMonth(row, id);
+  if (!options.ignoreCalendar && next > 1 && openMonth < next) {
+    const err = new Error(
+      "Le mois " + next + " se règle à partir du " + formatGabonDate(monthOpensOn(row, id, next)) + "."
+    );
+    err.status = 409;
+    err.expose = true;
+    throw err;
+  }
+  const months = parsePaidMonths(row);
+  months[id] = next;
+  row.paid_months_json = JSON.stringify(months);
   const tracks = parsePaidTracks(row);
   if (!tracks.includes(id)) tracks.push(id);
   row.paid_tracks_json = JSON.stringify(tracks);
   row.paid_month = 1;
   row.access = "paid";
-  return row;
+  return { month: next, opensOn: monthOpensOn(row, id, next) };
 }
 
-export function publicLearner(row) {
+function monthIsOpen(row, courseId, monthNumber, env) {
+  if (monthNumber < 1) return false;
+  return paidMonthCount(row, courseId) >= monthNumber && calendarMonth(row, courseId) >= monthNumber;
+}
+
+export function canAccessMonth(row, courseId, monthNumber, env) {
+  return monthIsOpen(row, courseId, monthNumber, env);
+}
+
+export function publicLearner(row, env) {
   let badges = [];
   let progress = {};
   try { badges = JSON.parse(row.badges_json || "[]"); } catch (_) {}
   try { progress = JSON.parse(row.progress_json || "{}"); } catch (_) {}
-  const paidTracks = parsePaidTracks(row);
-  const paid = hasPaidTrack(row, row.niveau);
+  const courseId = safeNiveau(row.niveau || "n1");
+  const paidMonthsMap = parsePaidMonths(row);
+  const paidTracks = Object.keys(paidMonthsMap).filter((id) => paidMonthsMap[id] > 0);
+  const paidMonths = paidMonthsMap[courseId] || 0;
+  const modules = courseModules(courseId);
+  const openMonth = calendarMonth(row, courseId);
   return {
     code: row.code,
     name: row.name,
     niveau: row.niveau || "n1",
     paidTracks,
-    paidMonth: paid,
-    access: paid ? "paid" : "free",
+    paidMonths,
+    paidMonth: paidMonths > 0,
+    access: paidMonths > 0 ? "paid" : "free",
+    calendarMonth: openMonth,
+    courseMonths: modules.length,
+    calendarStart: learnerCalendarStart(row, courseId) || null,
+    nextMonthOpensOn: paidMonths < modules.length ? monthOpensOn(row, courseId, paidMonths + 1) || null : null,
     badges: Array.isArray(badges) ? badges : [],
     progress: progress && typeof progress === "object" ? progress : {}
   };
@@ -87,8 +224,15 @@ export async function getLearner(env, code) {
 }
 
 export async function saveLearner(env, row) {
-  const paidTracks = parsePaidTracks(row);
+  const paidMonthsMap = parsePaidMonths(row);
+  const paidTracks = Object.keys(paidMonthsMap).filter((id) => paidMonthsMap[id] > 0);
   const paid = paidTracks.length > 0;
+  const starts = parseCalendarStarts(row);
+  paidTracks.forEach((id) => {
+    if (!starts[id]) starts[id] = gabonYmd();
+  });
+  row.calendar_starts_json = JSON.stringify(starts);
+  row.paid_months_json = JSON.stringify(paidMonthsMap);
   row.paid_tracks_json = JSON.stringify(paidTracks);
   row.paid_month = paid ? 1 : 0;
   row.access = paid ? "paid" : "free";
@@ -97,7 +241,7 @@ export async function saveLearner(env, row) {
   await env.DB.prepare(
     `UPDATE learners
      SET name = ?, niveau = ?, paid_month = ?, access = ?, badges_json = ?, progress_json = ?,
-         paid_tracks_json = ?, monthly_unlock_code = ?, updated_at = datetime('now')
+         paid_tracks_json = ?, paid_months_json = ?, calendar_starts_json = ?, monthly_unlock_code = ?, updated_at = datetime('now')
      WHERE code = ?`
   ).bind(
     row.name,
@@ -107,6 +251,8 @@ export async function saveLearner(env, row) {
     row.badges_json,
     row.progress_json,
     row.paid_tracks_json,
+    row.paid_months_json,
+    row.calendar_starts_json,
     row.monthly_unlock_code,
     row.code
   ).run();
@@ -117,23 +263,55 @@ export async function issueLearnerToken(env, row) {
     { sub: row.code, role: "eleve", kind: "learner", name: row.name },
     env.JWT_SECRET
   );
-  return { token, learner: publicLearner(row) };
+  return { token, learner: publicLearner(row, env) };
 }
 
 function courseModules(niveau) {
   return CATALOG.courses[safeNiveau(niveau)] || [];
 }
 
-export function canAccessLesson(learner, moduleId, lessonId) {
-  if (hasPaidTrack(learner, learner.niveau)) return true;
+function moduleMonthNumber(niveau, moduleId) {
+  const modules = courseModules(niveau);
+  const index = modules.findIndex((module) => module.id === moduleId);
+  return index >= 0 ? index + 1 : 0;
+}
+
+export function canAccessLesson(learner, moduleId, lessonId, env) {
   const modules = courseModules(learner.niveau);
+  const monthNumber = moduleMonthNumber(learner.niveau, moduleId);
+  if (monthNumber && monthIsOpen(learner, learner.niveau, monthNumber, env)) {
+    const module = modules[monthNumber - 1];
+    return !!module && module.lessons.includes(lessonId);
+  }
   if (!modules.length || modules[0].id !== moduleId) return false;
   const index = modules[0].lessons.indexOf(lessonId);
   return index >= 0 && index < (CATALOG.freeLessons || 3);
 }
 
-export function canAccessPremium(learner, courseId) {
-  return hasPaidTrack(learner, courseId || learner.niveau);
+export function canAccessPremium(learner, courseId, env, moduleId) {
+  const id = safeNiveau(courseId || learner.niveau);
+  if (moduleId) {
+    const monthNumber = moduleMonthNumber(id, moduleId);
+    return monthIsOpen(learner, id, monthNumber, env);
+  }
+  return paidMonthCount(learner, id) > 0 && calendarMonth(learner, id) >= 1;
+}
+
+export function monthAccessMessage(learner, moduleId, env) {
+  const courseId = safeNiveau(learner.niveau);
+  const monthNumber = moduleMonthNumber(courseId, moduleId) || 1;
+  const openMonth = calendarMonth(learner, courseId);
+  const paid = paidMonthCount(learner, courseId);
+  if (openMonth < monthNumber) {
+    const opens = monthOpensOn(learner, courseId, monthNumber);
+    return opens
+      ? "Le mois " + monthNumber + " ouvre le " + formatGabonDate(opens) + "."
+      : "Le mois " + monthNumber + " ouvre un mois après le début de votre calendrier.";
+  }
+  if (paid < monthNumber) {
+    return "Le mois " + monthNumber + " s'ouvre après le paiement de ce mois.";
+  }
+  return "Ce contenu appartient à un mois pas encore ouvert.";
 }
 
 function moduleProgress(progress, moduleId) {
@@ -243,7 +421,7 @@ export async function ensureLearner(env, { code, name, niveau, inscriptionId }) 
   return getLearner(env, normalized);
 }
 
-export function followUp(row) {
+export function followUp(row, env) {
   const empty = {
     percent: 0,
     lessonsDone: 0,
@@ -251,6 +429,9 @@ export function followUp(row) {
     lastLesson: "",
     paidMonth: false,
     paidTracks: [],
+    paidMonths: 0,
+    calendarMonth: 0,
+    courseMonths: 0,
     needsPayment: false
   };
   if (!row) return empty;
@@ -261,13 +442,19 @@ export function followUp(row) {
   })();
   const niveau = row.learner_niveau || row.niveau || "n1";
   const modules = courseModules(niveau);
-  const paidTracks = parsePaidTracks({
+  const paidSource = {
+    paid_months_json: row.learner_paid_months || row.paid_months_json,
+    calendar_starts_json: row.learner_calendar_starts || row.calendar_starts_json,
     paid_tracks_json: row.learner_paid_tracks || row.paid_tracks_json,
     paid_month: row.learner_paid ?? row.paid_month,
     access: row.learner_access || row.access,
     niveau
-  });
-  const paidMonth = hasPaidTrack({ paid_tracks_json: JSON.stringify(paidTracks), niveau }, niveau);
+  };
+  const paidMonthsMap = parsePaidMonths(paidSource);
+  const paidTracks = Object.keys(paidMonthsMap).filter((id) => paidMonthsMap[id] > 0);
+  const paidMonths = paidMonthCount(paidSource, niveau);
+  const paidMonth = paidMonths > 0;
+  const openMonth = calendarMonth(paidSource, niveau);
   let lessonsDone = 0;
   let lessons = 0;
   let lastLesson = "";
@@ -295,12 +482,19 @@ export function followUp(row) {
     lastLesson,
     paidMonth,
     paidTracks,
-    needsPayment: !paidMonth && freeFinished
+    paidMonths,
+    calendarMonth: openMonth,
+    courseMonths: modules.length,
+    nextMonthOpensOn: paidMonths < modules.length ? monthOpensOn(paidSource, niveau, paidMonths + 1) || null : null,
+    needsPayment: paidMonths < modules.length && (
+      (paidMonths === 0 && freeFinished) ||
+      (paidMonths > 0 && openMonth > paidMonths)
+    )
   };
 }
 
-export function mapInscription(row) {
-  const follow = followUp(row);
+export function mapInscription(row, env) {
+  const follow = followUp(row, env);
   return {
     id: row.id,
     prenom: row.prenom,
@@ -326,6 +520,10 @@ export function mapInscription(row) {
     lastLesson: follow.lastLesson,
     paidMonth: follow.paidMonth,
     paidTracks: follow.paidTracks,
+    paidMonths: follow.paidMonths,
+    calendarMonth: follow.calendarMonth,
+    courseMonths: follow.courseMonths,
+    nextMonthOpensOn: follow.nextMonthOpensOn,
     needsPayment: follow.needsPayment
   };
 }

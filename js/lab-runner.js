@@ -60,14 +60,18 @@
     const code = requireAuth();
     if (!code) return false;
     const learner = learnerCache;
-    if (learner && (learner.paidMonth || learner.access === "paid")) return true;
+    const paidMonths = typeof learner?.paidMonths === "number" ? learner.paidMonths : (learner?.paidMonth ? 99 : 0);
+    const openMonth = typeof learner?.calendarMonth === "number" ? learner.calendarMonth : 1;
+    const monthMatch = String(lab?.moduleId || "").match(/m(\d+)$/);
+    const monthNumber = monthMatch ? Number(monthMatch[1]) : 1;
+    if (paidMonths >= monthNumber && openMonth >= monthNumber) return true;
     const root = document.getElementById("lab-root");
     if (root) {
       root.innerHTML = `
         <div class="panel paywall-panel">
           <p class="eyebrow">Accès gratuit terminé</p>
-          <h1>Labs réservés au mois payé</h1>
-          <p>Les labs code se débloquent après le paiement du mois. Entrez le code reçu par e-mail dans l'espace cours.</p>
+          <h1>Lab réservé au mois payé</h1>
+          <p>Ce lab s'ouvre quand le mois correspondant est payé et que le calendrier l'a ouvert.</p>
           <a class="btn btn-primary" href="index.html">Retour à mes cours</a>
         </div>`;
     }

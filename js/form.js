@@ -48,11 +48,23 @@
 
   function phoneValid(value) {
     const digits = digitsOnly(value);
+    if (digits.startsWith("241")) return digits.length >= 11 && digits.length <= 15;
     return digits.length >= 8 && digits.length <= 15;
   }
 
+  function withGabonPrefix(value) {
+    const formatted = formatPhone(value);
+    const digits = digitsOnly(formatted);
+    if (!digits || digits === "2" || digits === "24" || digits === "241") return "+241 ";
+    if (!digits.startsWith("241")) return formatPhone("+241" + digits.replace(/^0+/, ""));
+    return formatted;
+  }
+
+  if (phoneInput && !digitsOnly(phoneInput.value)) phoneInput.value = "+241 ";
+  else if (phoneInput) phoneInput.value = withGabonPrefix(phoneInput.value);
+
   phoneInput?.addEventListener("input", () => {
-    const next = formatPhone(phoneInput.value);
+    const next = withGabonPrefix(phoneInput.value);
     if (phoneInput.value !== next) {
       const end = next.length;
       phoneInput.value = next;
@@ -64,7 +76,7 @@
   phoneInput?.addEventListener("paste", (event) => {
     event.preventDefault();
     const text = (event.clipboardData || window.clipboardData).getData("text");
-    phoneInput.value = formatPhone(text);
+    phoneInput.value = withGabonPrefix(text);
     setError("telephone", "");
   });
 

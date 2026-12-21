@@ -29,6 +29,7 @@ import {
   issueLearnerToken,
   canAccessLesson,
   canAccessPremium,
+  monthAccessMessage,
   awardBadges,
   hasCourseBadge,
   certificateCode,
@@ -37,7 +38,7 @@ import {
   randomUnlockCode,
   ensureLearner,
   ensureUnlockCode,
-  grantPaidTrack,
+  grantNextPaidMonth,
   followUp,
   mapInscription,
   moduleProgress,
@@ -106,7 +107,7 @@ export default {
 
       if (url.pathname === "/api/lms/me" && request.method === "GET") {
         if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
-        return json({ learner: publicLearner(user.learner) }, env);
+        return json({ learner: publicLearner(user.learner, env) }, env);
       }
       if (url.pathname === "/api/lms/progress" && request.method === "POST") {
         if (user.kind !== "learner") return error("Session apprenant requise", 403, env);
@@ -623,8 +624,8 @@ async function saveLmsProgress(user, request, env) {
   if (body.action === "lesson") {
     const moduleId = clean(body.moduleId, 40);
     const lessonId = clean(body.lessonId, 40);
-    if (!canAccessLesson(row, moduleId, lessonId)) {
-      return error("Cette leçon est réservée après le paiement de cette formation", 403, env);
+    if (!canAccessLesson(row, moduleId, lessonId, env)) {
+      return error(monthAccessMessage(row, moduleId, env), 403, env);
     }
     const current = moduleProgress(progress, moduleId);
     if (!current.lessonsDone.includes(lessonId)) current.lessonsDone.push(lessonId);
@@ -632,10 +633,14 @@ async function saveLmsProgress(user, request, env) {
   }
 
     if (body.action === "lab" || body.action === "practice") {
-    if (body.action === "lab" && !canAccessPremium(row, row.niveau)) {
-      return error("Labs réservés après le paiement de cette formation", 403, env);
-    }
     const moduleId = clean(body.moduleId, 40);
+    if (body.action === "lab" && !canAccessPremium(row, row.niveau, env, moduleId)) {
+      return error(monthAccessMessage(row, moduleId, env), 403, env);
+    }
+    if (body.action === "practice" && moduleId && !canAccessPremium(row, row.niveau, env, moduleId)) {
+      const monthOne = canAccessLesson(row, moduleId, "l1", env);
+      if (!monthOne) return error(monthAccessMessage(row, moduleId, env), 403, env);
+    }
     const labId = clean(body.labId, 40);
     const score = Math.max(0, Math.min(100, Number(body.score) || 0));
     const current = moduleProgress(progress, moduleId);
@@ -649,7 +654,7 @@ async function saveLmsProgress(user, request, env) {
   await saveLearner(env, row);
   const refreshed = await getLearner(env, row.code);
   await maybeAlertPayment(env, refreshed);
-  return json({ learner: publicLearner(refreshed) }, env);
+  return json({ learner: publicLearner(refreshed, env) }, env);
 }
 
 async function inscriptionForLearner(env, learner) {
@@ -664,7 +669,7 @@ async function inscriptionForLearner(env, learner) {
 
 async function maybeAlertPayment(env, learner) {
   if (!learner || learner.code === "DEMO-GOCODE") return;
-  const follow = followUp(learner);
+  const follow = followUp(learner, env);
   if (!follow.needsPayment) return;
   const inscription = await inscriptionForLearner(env, learner);
   if (!inscription) return;
@@ -705,12 +710,11 @@ async function postLearnerMessage(user, request, env) {
 async function submitLmsQuiz(user, request, env) {
   const row = await getLearner(env, user.id);
   if (!row) return error("Apprenant introuvable", 404, env);
-  if (!canAccessPremium(row, row.niveau)) {
-    return error("QCM réservé après le paiement de cette formation", 403, env);
-  }
-
   const body = await readJson(request);
   const moduleId = clean(body.moduleId, 40);
+  if (!canAccessPremium(row, row.niveau, env, moduleId)) {
+    return error(monthAccessMessage(row, moduleId, env), 403, env);
+  }
   const type = body.type === "validation" ? "validation" : "quiz";
   const progress = JSON.parse(row.progress_json || "{}");
   const current = moduleProgress(progress, moduleId);
@@ -743,7 +747,7 @@ async function submitLmsQuiz(user, request, env) {
       // L'e-mail d'attestation ne doit pas bloquer la validation du module.
     }
   }
-  return json({ result, learner: publicLearner(refreshed) }, env);
+  return json({ result, learner: publicLearner(refreshed, env) }, env);
 }
 
 async function downloadCertificate(user, env) {
@@ -786,12 +790,16 @@ async function unlockMonth(user, request, env) {
   }
   await clearFailures(env, limitKey);
   const courseId = safeNiveau(clean(body.courseId, 40) || refreshedCode.niveau);
-  grantPaidTrack(refreshedCode, courseId);
-  // Rotation : le code ne peut plus être réutilisé pour une autre formation.
+  try {
+    grantNextPaidMonth(refreshedCode, courseId, env);
+  } catch (err) {
+    return error(err.message || "Ce mois ne peut pas encore être ouvert.", err.status || 409, env);
+  }
+  // Rotation : le code ouvre seulement le mois suivant, après un nouveau paiement.
   refreshedCode.monthly_unlock_code = randomUnlockCode();
   await saveLearner(env, refreshedCode);
   const refreshed = await getLearner(env, refreshedCode.code);
-  return json({ learner: publicLearner(refreshed) }, env);
+  return json({ learner: publicLearner(refreshed, env) }, env);
 }
 
 async function listInscriptions(env) {
@@ -802,6 +810,8 @@ async function listInscriptions(env) {
             learners.access AS learner_access,
             learners.niveau AS learner_niveau,
             learners.paid_tracks_json AS learner_paid_tracks,
+            learners.paid_months_json AS learner_paid_months,
+            learners.calendar_starts_json AS learner_calendar_starts,
             learners.monthly_unlock_code AS learner_unlock_code
      FROM inscriptions
      LEFT JOIN learners ON learners.code = inscriptions.access_code
@@ -816,7 +826,7 @@ async function listInscriptions(env) {
         row.learner_unlock_code = (await getLearner(env, row.access_code))?.monthly_unlock_code || null;
       }
     }
-    students.push(mapInscription(row));
+    students.push(mapInscription(row, env));
   }
   return json({ students }, env);
 }
@@ -839,6 +849,20 @@ async function upsertInscription(id, request, env) {
     notes: clean(body.notes, 1000),
     access_code: normalizeCode(body.accessCode) || null
   };
+
+  const existingId = id;
+  if (body.recordPayment && existingId) {
+    const current = await env.DB.prepare("SELECT access_code, niveau FROM inscriptions WHERE id = ?").bind(id).first();
+    const learner = current?.access_code ? await getLearner(env, current.access_code) : null;
+    if (!learner) return error("Apprenant introuvable", 404, env);
+    try {
+      grantNextPaidMonth(learner, fields.niveau || current.niveau, env);
+    } catch (err) {
+      return error(err.message || "Paiement non enregistré.", err.status || 409, env);
+    }
+    learner.niveau = fields.niveau || learner.niveau;
+    await saveLearner(env, learner);
+  }
 
   if (id) {
     await env.DB.prepare(
@@ -869,8 +893,12 @@ async function upsertInscription(id, request, env) {
     });
     learner.niveau = fields.niveau;
     learner.name = (fields.prenom + " " + fields.nom).trim();
-    if (fields.statut === "actif") {
-      grantPaidTrack(learner, fields.niveau);
+    if (body.recordPayment && !existingId) {
+      try {
+        grantNextPaidMonth(learner, fields.niveau, env);
+      } catch (err) {
+        return error(err.message || "Paiement non enregistré.", err.status || 409, env);
+      }
     }
     await saveLearner(env, learner);
   }
@@ -882,10 +910,12 @@ async function upsertInscription(id, request, env) {
             learners.access AS learner_access,
             learners.niveau AS learner_niveau,
             learners.paid_tracks_json AS learner_paid_tracks,
+            learners.paid_months_json AS learner_paid_months,
+            learners.calendar_starts_json AS learner_calendar_starts,
             learners.monthly_unlock_code AS learner_unlock_code
      FROM inscriptions
      LEFT JOIN learners ON learners.code = inscriptions.access_code
      WHERE inscriptions.id = ?`
   ).bind(id).first();
-  return json({ student: mapInscription(row) }, env, request.method === "POST" ? 201 : 200);
+  return json({ student: mapInscription(row, env) }, env, request.method === "POST" ? 201 : 200);
 }

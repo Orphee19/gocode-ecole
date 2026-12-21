@@ -66,6 +66,8 @@ jobs:
           test -f migrations/0005_security.sql
           test -f migrations/0006_followup.sql
           test -f migrations/0007_paid_tracks.sql
+          test -f migrations/0008_paid_months.sql
+          test -f migrations/0009_calendar_starts.sql
           node --check js/messages.js
           node tools/check-public-secrets.mjs
           # Contrôles frontend critiques

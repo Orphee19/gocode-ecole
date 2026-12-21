@@ -79,8 +79,9 @@
     const name = (student.prenom || "").trim() || "Bonjour";
     const course = LEVELS[student.niveau] || "votre formation";
     const code = student.accessCode ? "Votre code d'accès : " + student.accessCode + ". " : "";
-    return "Bonjour " + name + ", votre paiement GocodE pour « " + course + " » est bien reçu. "
-      + "L'accès à cette formation est ouvert (leçons, QCM, validations). "
+    const month = (Number(student.paidMonths) || 0) + 1;
+    return "Bonjour " + name + ", votre paiement GocodE du mois " + month + " pour « " + course + " » est bien reçu. "
+      + "Les cours et exercices du mois " + month + " sont ouverts. Les mois déjà payés restent accessibles. "
       + code
       + "Connectez-vous sur " + location.origin + "/cours/ avec votre code. Bon apprentissage !";
   }
@@ -89,13 +90,15 @@
     const name = (student.prenom || "").trim() || "Bonjour";
     const course = LEVELS[student.niveau] || "votre formation";
     const wa = (window.GOCODE?.whatsappDisplay || "").trim();
+    const month = (Number(student.paidMonths) || 0) + 1;
     const unlock = student.unlockCode
-      ? "Après paiement, entrez ce code personnel pour débloquer uniquement « " + course + " » : " + student.unlockCode + ". "
-      : "Après paiement, l'école ouvrira l'accès à « " + course + " ». ";
-    return "Bonjour " + name + ", votre essai gratuit GocodE sur « " + course + " » est terminé. "
+      ? "Après paiement, entrez ce code personnel pour ouvrir le mois " + month + " de « " + course + " » : " + student.unlockCode + ". "
+      : "Après paiement, l'école ouvrira le mois " + month + " de « " + course + " ». ";
+    return "Bonjour " + name + ", le mois " + month + " de « " + course + " » est à régler. "
       + "Ce WhatsApp sert aux paiements FCFA et au suivi des cours. "
       + (wa ? "Numéro école : " + wa + ". " : "")
-      + "Réglez le mois pour continuer. "
+      + "Le paiement ouvre les cours et exercices de ce mois. "
+      + unlock
       + unlock
       + "Connexion : " + location.origin + "/cours/";
   }
@@ -113,15 +116,15 @@
     try {
       await api.request("/api/admin/inscriptions/" + encodeURIComponent(student.id), {
         method: "PATCH",
-        body: { ...student, statut: "actif" }
+        body: { ...student, statut: "actif", recordPayment: true }
       });
       const message = whatsappAccessMessage(student);
       const copied = await copyText(message);
       await refreshStudents();
       render();
       alert(copied
-        ? "Accès ouvert. Le message WhatsApp est copié : collez-le dans la conversation avec l'apprenant."
-        : "Accès ouvert. Copiez ce message WhatsApp :\n\n" + message);
+        ? "Mois ouvert. Le message WhatsApp est copié : collez-le dans la conversation avec l'apprenant."
+        : "Mois ouvert. Copiez ce message WhatsApp :\n\n" + message);
     } catch (err) {
       alert(err.message || "Accès non ouvert.");
     }
@@ -299,15 +302,15 @@
       progress.append(progressMain, progressMeta);
 
       const month = document.createElement("td");
-      const tracks = Array.isArray(student.paidTracks) ? student.paidTracks : [];
-      if (student.paidMonth) {
-        month.textContent = tracks.length > 1
-          ? "Payé (" + tracks.length + " formations)"
-          : "Payé · " + (LEVELS[student.niveau] || student.niveau || "formation");
+      const paidMonths = Number(student.paidMonths) || 0;
+      const courseMonths = Number(student.courseMonths) || 0;
+      if (paidMonths > 0) {
+        month.textContent = "Mois payés " + paidMonths + (courseMonths ? "/" + courseMonths : "")
+          + " · calendrier mois " + (student.calendarMonth || "—");
       } else {
-        month.textContent = student.needsPayment ? "À payer" : "Essai gratuit";
+        month.textContent = student.needsPayment ? "À payer · mois 1" : "Essai gratuit";
       }
-      if (student.unlockCode && !student.paidMonth) {
+      if (student.unlockCode && student.needsPayment) {
         const unlockMeta = document.createElement("div");
         unlockMeta.textContent = "Code : " + student.unlockCode;
         month.append(unlockMeta);
@@ -352,7 +355,7 @@
       edit.textContent = "Fiche";
       edit.addEventListener("click", () => openDialog(student.id));
       actions.append(edit);
-      if (student.statut !== "actif" || student.needsPayment || !student.paidMonth) {
+      if (student.needsPayment || !student.paidMonths) {
         const pay = document.createElement("button");
         pay.type = "button";
         pay.className = "linkish";
@@ -387,7 +390,7 @@
 
   function openDialog(id) {
     const student = id ? load().find((item) => item.id === id) : null;
-    const defaults = { niveau: "n1", formule: "conseil", statut: "nouveau" };
+    const defaults = { niveau: "n1", formule: "conseil", statut: "nouveau", telephone: "+241 " };
     studentForm.reset();
     studentForm.elements.id.value = student?.id || "";
     ["prenom", "nom", "email", "telephone", "ville", "accessCode", "niveau", "formule", "statut", "notes"].forEach((name) => {
