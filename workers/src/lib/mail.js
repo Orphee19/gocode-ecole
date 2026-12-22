@@ -604,6 +604,24 @@ async function recordMail(env, row) {
   }
 }
 
+async function mailAlreadyStored(env, row) {
+  if (!env.DB) return false;
+  if (row.messageId) {
+    const byId = await env.DB.prepare(
+      "SELECT id FROM mail_messages WHERE message_id = ?"
+    ).bind(row.messageId).first();
+    if (byId) return true;
+  }
+  if (!row.learnerCode || !row.body) return false;
+  const same = await env.DB.prepare(
+    `SELECT id FROM mail_messages
+     WHERE direction = ? AND learner_code = ? AND body = ?
+       AND created_at >= datetime('now', '-2 days')
+     LIMIT 1`
+  ).bind(row.direction, row.learnerCode, row.body).first();
+  return !!same;
+}
+
 function inboundItems(payload) {
   if (Array.isArray(payload?.items)) return payload.items;
   if (Array.isArray(payload)) return payload;
@@ -664,23 +682,53 @@ export async function receiveInboundMail(request, env) {
       ).bind(fromEmail).first();
       inscriptionId = found?.id || "";
     }
-    if (!fromEmail || fromEmail === school || (gmailSync && !inscriptionId)) {
+    const toList = []
+      .concat(item.To || item.to || [])
+      .concat(item.Cc || item.cc || [])
+      .map(mailboxAddress)
+      .filter(Boolean);
+    const fromSchool = fromEmail === school || fromEmail === senderEmail(env);
+    let learnerCode = "";
+    let direction = "in";
+    let toEmail = toList.join(", ") || school;
+
+    if (fromSchool) {
+      const studentEmail = toList.find((address) => address && address !== school && address !== senderEmail(env));
+      if (studentEmail && env.DB) {
+        const linked = await env.DB.prepare(
+          "SELECT id, access_code FROM inscriptions WHERE email = ? ORDER BY created_at DESC"
+        ).bind(studentEmail).first();
+        inscriptionId = linked?.id || "";
+        learnerCode = linked?.access_code || "";
+      }
+      if (!inscriptionId || !learnerCode) {
+        skipped += 1;
+        continue;
+      }
+      direction = "out";
+      toEmail = studentEmail;
+    } else {
+      if (!fromEmail || (gmailSync && !inscriptionId)) {
+        skipped += 1;
+        continue;
+      }
+      if (inscriptionId && env.DB) {
+        const linked = await env.DB.prepare(
+          "SELECT access_code FROM inscriptions WHERE id = ?"
+        ).bind(inscriptionId).first();
+        learnerCode = linked?.access_code || "";
+      }
+    }
+
+    if (await mailAlreadyStored(env, { messageId, direction, learnerCode, body })) {
       skipped += 1;
       continue;
     }
-    const toList = [].concat(item.To || item.to || []).map(mailboxAddress).filter(Boolean);
-    let learnerCode = "";
-    if (inscriptionId && env.DB) {
-      const linked = await env.DB.prepare(
-        "SELECT access_code FROM inscriptions WHERE id = ?"
-      ).bind(inscriptionId).first();
-      learnerCode = linked?.access_code || "";
-    }
     await recordMail(env, {
-      direction: "in",
+      direction,
       fromEmail,
-      fromName: mailboxName(item.From || item.from),
-      toEmail: toList.join(", ") || school,
+      fromName: fromSchool ? "GocodE" : mailboxName(item.From || item.from),
+      toEmail,
       subject,
       body,
       messageId,
@@ -702,12 +750,14 @@ export async function listMailMessages(env) {
 }
 
 export async function listLearnerMessages(env, learner, inscription) {
+  const school = schoolEmail(env);
   const { results } = await env.DB.prepare(
     `SELECT id, direction, from_name, subject, body, created_at
      FROM mail_messages
-     WHERE learner_code = ? OR (? != '' AND inscription_id = ?)
+     WHERE (learner_code = ? OR (? != '' AND inscription_id = ?))
+       AND NOT (lower(ifnull(from_email, '')) = ? AND lower(ifnull(to_email, '')) = ?)
      ORDER BY created_at ASC LIMIT 100`
-  ).bind(learner.code, inscription?.id || "", inscription?.id || "").all();
+  ).bind(learner.code, inscription?.id || "", inscription?.id || "", school, school).all();
   return results || [];
 }
 
@@ -840,12 +890,6 @@ export async function notifyPaymentDue(env, inscription, learner) {
 
 export async function sendSchoolReply(env, input) {
   const key = String(env.BREVO_API_KEY || "").trim();
-  if (!key) {
-    const err = new Error("Envoi Brevo non configuré");
-    err.status = 503;
-    err.expose = true;
-    throw err;
-  }
   const to = clip(input.to, 160).toLowerCase();
   const subject = clip(input.subject, 200) || "Message GocodE";
   const body = clip(input.body, 8000);
@@ -856,52 +900,66 @@ export async function sendSchoolReply(env, input) {
     throw err;
   }
 
-  const html = "<p>" + htmlEscape(body).replace(/\n/g, "<br>") + "</p>";
-  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "content-type": "application/json", "api-key": key, accept: "application/json" },
-    body: JSON.stringify({
-      sender: { name: "GocodE", email: senderEmail(env) },
-      to: [{ email: to }],
-      replyTo: { email: replyMailbox(env, input.inscriptionId), name: "GocodE" },
-      subject,
-      htmlContent: html
-    })
-  });
-  if (!response.ok) {
-    const detail = await response.text();
-    const err = new Error("Brevo a refusé l'envoi");
-    err.status = 502;
-    err.expose = true;
-    err.detail = detail.slice(0, 180);
-    throw err;
-  }
-
+  let inscriptionId = clip(input.inscriptionId, 40);
   let learnerCode = "";
-  if (input.inscriptionId && env.DB) {
+  let studentEmail = "";
+  if (inscriptionId && env.DB) {
     const linked = await env.DB.prepare(
-      "SELECT access_code FROM inscriptions WHERE id = ?"
-    ).bind(input.inscriptionId).first();
-    learnerCode = linked?.access_code || "";
-  } else if (env.DB) {
-    const linked = await env.DB.prepare(
-      "SELECT id, access_code FROM inscriptions WHERE email = ? ORDER BY created_at DESC"
-    ).bind(to).first();
+      "SELECT id, email, access_code FROM inscriptions WHERE id = ?"
+    ).bind(inscriptionId).first();
     if (linked) {
-      input.inscriptionId = linked.id;
+      studentEmail = String(linked.email || "").trim().toLowerCase();
       learnerCode = linked.access_code || "";
     }
   }
+  if (!learnerCode && env.DB) {
+    const linked = await env.DB.prepare(
+      "SELECT id, email, access_code FROM inscriptions WHERE email = ? ORDER BY created_at DESC"
+    ).bind(to).first();
+    if (linked) {
+      inscriptionId = linked.id;
+      studentEmail = String(linked.email || "").trim().toLowerCase();
+      learnerCode = linked.access_code || "";
+    }
+  }
+  if (!learnerCode) {
+    const err = new Error("Cette réponse doit partir vers la fiche d'un élève, pour apparaître dans son espace cours.");
+    err.status = 400;
+    err.expose = true;
+    throw err;
+  }
+  const recipient = studentEmail || to;
 
-  await recordMail(env, {
-    direction: "out",
-    fromEmail: senderEmail(env),
-    fromName: "GocodE",
-    toEmail: to,
+  await env.DB.prepare(
+    `INSERT INTO mail_messages
+     (id, direction, from_email, from_name, to_email, subject, body, inscription_id, learner_code)
+     VALUES (?, 'out', ?, 'GocodE', ?, ?, ?, ?, ?)`
+  ).bind(
+    "mail_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16),
+    senderEmail(env),
+    recipient,
     subject,
     body,
-    inscriptionId: input.inscriptionId || null,
+    inscriptionId || null,
     learnerCode
-  });
-  return { ok: true };
+  ).run();
+
+  if (!key) return { ok: true, emailed: false };
+  const html = "<p>" + htmlEscape(body).replace(/\n/g, "<br>") + "</p>";
+  try {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "content-type": "application/json", "api-key": key, accept: "application/json" },
+      body: JSON.stringify({
+        sender: { name: "GocodE", email: senderEmail(env) },
+        to: [{ email: recipient }],
+        replyTo: { email: replyMailbox(env, inscriptionId), name: "GocodE" },
+        subject,
+        htmlContent: html
+      })
+    });
+    return { ok: true, emailed: response.ok };
+  } catch (_) {
+    return { ok: true, emailed: false };
+  }
 }

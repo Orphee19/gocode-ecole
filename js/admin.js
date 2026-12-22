@@ -548,12 +548,10 @@
     try {
       const info = await api.request("/api/admin/mail-status");
       const messages = (await api.request("/api/admin/mails")).messages || [];
-      status.textContent = (info.sendReady ? "Envoi Brevo prêt. " : "Envoi Brevo pas encore configuré. ")
-        + (info.receiveMode === "domain"
-          ? "Réception branchée sur " + info.replyDomain + "."
-          : info.receiveMode === "gmail"
-            ? "Réception Gmail active. Les réponses des étudiants arrivées sur " + info.schoolEmail + " sont recopiées ici."
-            : "Les réponses arrivent sur " + info.schoolEmail + ". La recopie vers cette boîte attend le secret de réception.");
+      status.textContent = (info.sendReady ? "Envoi prêt. " : "Envoi pas encore configuré. ")
+        + (info.receiveReady
+          ? "Réception automatique active. Gmail et l'espace cours restent alignés."
+          : "Réception automatique pas encore active. Les réponses Gmail n'arrivent pas encore dans l'espace cours.");
       list.replaceChildren();
       if (!messages.length) {
         const empty = document.createElement("p");
@@ -570,13 +568,25 @@
         title.textContent = (message.direction === "in" ? "Reçu · " : "Envoyé · ") + (message.subject || "(sans objet)");
         const meta = document.createElement("span");
         meta.textContent = [message.from_email, message.to_email, message.created_at].filter(Boolean).join(" · ");
-        button.append(title, meta);
+        const excerpt = document.createElement("span");
+        excerpt.textContent = String(message.body || "").replace(/\s+/g, " ").slice(0, 140);
+        button.append(title, meta, excerpt);
         button.addEventListener("click", () => {
           const form = document.getElementById("mail-reply");
+          const preview = document.getElementById("mail-preview");
           form.elements.to.value = message.direction === "in" ? (message.from_email || "") : (message.to_email || "");
           form.elements.subject.value = message.subject && message.subject.indexOf("Re:") === 0 ? message.subject : "Re: " + (message.subject || "Message GocodE");
           form.elements.body.value = "";
           form.elements.inscriptionId.value = message.inscription_id || "";
+          if (preview) {
+            preview.hidden = false;
+            preview.replaceChildren();
+            const heading = document.createElement("strong");
+            heading.textContent = message.subject || "Message";
+            const body = document.createElement("p");
+            body.textContent = message.body || "";
+            preview.append(heading, body);
+          }
           form.elements.body.focus();
         });
         list.append(button);
@@ -591,7 +601,7 @@
     const form = event.currentTarget;
     const status = document.getElementById("mail-reply-status");
     try {
-      await api.request("/api/admin/mails/reply", {
+      const result = await api.request("/api/admin/mails/reply", {
         method: "POST",
         body: {
           to: form.elements.to.value,
@@ -601,7 +611,9 @@
         }
       });
       status.hidden = false;
-      status.textContent = "Réponse envoyée.";
+      status.textContent = result.emailed === false
+        ? "Réponse visible dans l'espace cours. L'e-mail n'a pas pu partir."
+        : "Réponse envoyée. L'élève la voit dans Messages de son espace cours.";
       form.elements.body.value = "";
       await loadMail();
     } catch (err) {

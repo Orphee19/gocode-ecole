@@ -28,7 +28,7 @@ Les réponses restent adressées à `gocode21@gmail.com`. Le script `tools/gmail
 5. Exécute `installGocodeInboxTrigger`, puis autorise Gmail et l'appel externe quand Google le demande.
 6. Exécute une fois `syncGocodeInbox`.
 
-Le script tourne ensuite toutes les 5 minutes. Il ne recopie que les messages dont l'expéditeur correspond à une inscription.
+Le script tourne ensuite toutes les 5 minutes. Il recopie les messages des élèves vers la boîte du site, et les réponses envoyées depuis Gmail vers Messages de l'espace cours. Un message déjà enregistré depuis le site n'est pas ajouté une deuxième fois.
 
 ## 3) Réception avec un nom de domaine, plus tard
 

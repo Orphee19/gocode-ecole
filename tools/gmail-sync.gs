@@ -1,5 +1,7 @@
 /**
- * Copie les réponses des étudiants depuis Gmail vers la boîte de l'espace école.
+ * Copie Gmail vers l'espace école et l'espace cours.
+ * Les messages des élèves arrivent dans la boîte du site.
+ * Les réponses envoyées depuis Gmail arrivent dans Messages de l'élève.
  * À coller dans https://script.google.com, connecté avec gocode21@gmail.com.
  * Le secret se met dans Propriétés du script, jamais dans le site public.
  */
@@ -15,16 +17,26 @@ function syncGocodeInbox() {
   let label = GmailApp.getUserLabelByName(GOCODE_LABEL);
   if (!label) label = GmailApp.createLabel(GOCODE_LABEL);
 
-  const threads = GmailApp.search("in:inbox newer_than:14d -label:" + GOCODE_LABEL, 0, 30);
-  threads.forEach(function (thread) {
+  const queries = [
+    "in:inbox newer_than:14d -label:" + GOCODE_LABEL,
+    "in:sent newer_than:14d -label:" + GOCODE_LABEL
+  ];
+  queries.forEach(function (query) {
+    const threads = GmailApp.search(query, 0, 30);
+    threads.forEach(function (thread) {
     const messages = thread.getMessages();
     const items = [];
     messages.forEach(function (message) {
       const from = parseMailbox(message.getFrom());
-      if (!from.Address || from.Address === GOCODE_SCHOOL) return;
+      if (!from.Address) return;
+      const recipients = parseMailboxList(message.getTo()).concat(parseMailboxList(message.getCc()));
+      if (from.Address === GOCODE_SCHOOL) {
+        const student = recipients.some(function (box) { return box.Address && box.Address !== GOCODE_SCHOOL; });
+        if (!student) return;
+      }
       items.push({
         From: from,
-        To: [{ Address: GOCODE_SCHOOL, Name: "GocodE" }],
+        To: recipients.length ? recipients : [{ Address: GOCODE_SCHOOL, Name: "GocodE" }],
         Subject: message.getSubject(),
         RawTextBody: message.getPlainBody(),
         MessageId: message.getId()
@@ -44,6 +56,7 @@ function syncGocodeInbox() {
       }
     }
     thread.addLabel(label);
+    });
   });
 }
 
@@ -62,4 +75,11 @@ function parseMailbox(value) {
     Name: match[1].replace(/"/g, "").trim(),
     Address: match[2].trim().toLowerCase()
   };
+}
+
+function parseMailboxList(value) {
+  return String(value || "")
+    .split(",")
+    .map(function (part) { return parseMailbox(part); })
+    .filter(function (box) { return box.Address; });
 }

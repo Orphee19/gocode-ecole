@@ -1846,6 +1846,13 @@ body[data-page="tarifs"] .catalog-spotlight-visual img {
 }
 .mail-item strong, .mail-item span { display: block; }
 .mail-item span { color: var(--muted); font-size: 0.88rem; }
+.mail-preview {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f7f5f0;
+  padding: 12px 14px;
+}
+.mail-preview p { margin: 8px 0 0; white-space: pre-wrap; }
 .mail-reply { display: grid; gap: 10px; }
 .sheet {
   width: 100%;

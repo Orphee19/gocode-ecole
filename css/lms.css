@@ -39,6 +39,7 @@
 }
 .message-item.is-school { background: #f4f7fb; }
 .message-item p { margin: 6px 0; white-space: pre-wrap; }
+.message-subject { font-weight: 700; }
 .message-item span { color: var(--muted); font-size: 0.85rem; }
 .message-form { display: grid; gap: 10px; margin-top: 8px; }
 .lms-top {
